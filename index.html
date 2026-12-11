@@ -27,13 +27,11 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E");
         }
 
-        /* --- ФОНЫ --- */
         .bg-meme { position: fixed; z-index: -1; pointer-events: none; opacity: 0.15; filter: grayscale(100%) contrast(150%); }
         .bg-eye { top: 10%; left: -10%; width: 200px; height: 100px; background: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=400&auto=format&fit=crop') no-repeat center/contain; transform: rotate(-15deg); }
         .bg-tv { bottom: 20%; right: -20%; width: 250px; height: 250px; background: url('https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=400&auto=format&fit=crop') no-repeat center/cover; transform: rotate(20deg); }
         .bg-schizo { top: 40%; right: 10%; width: 150px; height: 150px; background: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop') no-repeat center/contain; transform: rotate(5deg); }
 
-        /* --- ЭКРАНЫ --- */
         #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--red-dust); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
         #splash-screen h1 { font-family: 'Impact', sans-serif; font-size: 42px; color: #000; text-align: center; padding: 20px; text-transform: uppercase;}
 
@@ -42,7 +40,6 @@
         .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 26px; color: var(--red-dust); margin-bottom: 15px; text-transform: uppercase;}
         .welcome-content p { font-weight: bold; font-size: 15px; line-height: 1.4; margin-bottom: 20px; color: #333;}
 
-        /* --- ФИЛЬТР --- */
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
         .modal.active { display: flex; }
         .modal-content { background: var(--paper); border: 4px solid var(--black); padding: 20px; box-shadow: 8px 8px 0 var(--red-dust); width: 100%; max-width: 350px;}
@@ -58,7 +55,6 @@
         .filter-btn { font-family: 'Impact', sans-serif; font-size: 16px; border: 2px solid var(--black); background: var(--paper); padding: 6px 12px; cursor: pointer; box-shadow: 3px 3px 0 var(--red-dust);}
         .filter-btn:active { transform: translate(3px, 3px); box-shadow: none; }
 
-        /* --- ФОРМА --- */
         .onboarding-header { text-align: center; margin-bottom: 20px; }
         .onboarding-header h1 { font-family: 'Impact', sans-serif; font-size: 34px; color: var(--red-dust); text-transform: uppercase; margin-bottom: 5px; text-shadow: 2px 2px 0 #000;}
         .onboarding-header p { font-size: 16px; font-weight: bold; color: var(--black); background: var(--paper); display: inline-block; padding: 2px 8px;}
@@ -66,25 +62,15 @@
         .form-container { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust);}
         
         .photos-section { margin-bottom: 15px; }
-        .main-photo { 
-            width: 100%; height: 200px; border: 3px solid var(--black); background: #b0b0b0; 
-            display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; 
-            margin-bottom: 5px; background-size: cover; background-position: center;
-        }
+        .main-photo { width: 100%; height: 200px; border: 3px solid var(--black); background: #b0b0b0; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; margin-bottom: 5px; background-size: cover; background-position: center; }
         .photo-row { display: flex; gap: 5px; }
-        .photo-rect { 
-            flex: 1; height: 80px; border: 2px solid var(--black); background: #b0b0b0; 
-            display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer;
-            background-size: cover; background-position: center;
-        }
+        .photo-rect { flex: 1; height: 80px; border: 2px solid var(--black); background: #b0b0b0; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; background-size: cover; background-position: center; }
 
         .input-group { margin-bottom: 10px; }
         .input-group label { display: block; font-family: 'Impact', sans-serif; font-size: 15px; margin-bottom: 3px; background: var(--black); color: var(--paper); padding: 2px 6px; display: inline-block;}
         input, textarea, select { width: 100%; background: var(--paper); border: 2px solid var(--black); padding: 10px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 15px;}
 
-        /* --- ПРОФИЛЬ --- */
         .profile-view { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); margin-bottom: 15px;}
-        
         .view-main-photo { width: 100%; height: 250px; border: 3px solid var(--black); background: #ccc; margin-bottom: 10px; background-size: cover; background-position: center;}
         .view-photo-row { display: flex; gap: 5px; margin-bottom: 15px; }
         .view-photo-rect { flex: 1; height: 90px; border: 2px solid var(--black); background: #ccc; background-size: cover; background-position: center;}
@@ -99,12 +85,10 @@
         .view-note { background: var(--red-dust); border-color: var(--black); color: #fff; transform: rotate(-1deg);}
         .view-note .view-q { background: #000; color: var(--red-dust); }
 
-        /* --- ПУСТОТА --- */
         .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1;}
         .empty-state h2 { font-size: 40px; color: #888; text-transform: uppercase; font-family: 'Impact';}
         .green-elephant { font-size: 100px; margin-top: 10px; filter: sepia(1) hue-rotate(90deg) saturate(2) brightness(0.8); }
 
-        /* --- МЕНЮ --- */
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: var(--paper); border-top: 3px solid var(--black); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
         .nav-item { color: #777; font-family: 'Impact', sans-serif; font-size: 12px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
         .nav-item.active { color: var(--black); text-shadow: 2px 2px 0 var(--red-dust); }
@@ -277,13 +261,15 @@
         tg.setHeaderColor('#c9c6c1');
         tg.setBackgroundColor('#c9c6c1');
 
+        // Я УЖЕ ВПИСАЛ ТВОЙ ДОМЕН АМВЕРЫ СЮДА!
+        const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
+
         let userProfile = {
             name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки',
             photoMain: null, photo1: null, photo2: null, photo3: null
         };
         let isFirstTime = true;
 
-        // Загрузка сохраненных данных (Анкета + Фильтры)
         window.onload = function() {
             try {
                 const saved = localStorage.getItem('dimka_saved_profile');
@@ -293,8 +279,6 @@
                     loadProfileData();
                     updatePhotoUI();
                 }
-                
-                // Загружаем фильтры
                 const savedFilters = localStorage.getItem('dimka_filters');
                 if (savedFilters) {
                     const f = JSON.parse(savedFilters);
@@ -302,7 +286,7 @@
                     document.getElementById('f-age').value = f.age || '';
                     document.getElementById('f-gender').value = f.gender || 'Все равно';
                 }
-            } catch(e) { console.log("Ошибка загрузки:", e); }
+            } catch(e) {}
 
             setTimeout(() => {
                 document.getElementById('splash-screen').style.opacity = '0';
@@ -323,11 +307,10 @@
             switchTab('onboarding'); 
         }
 
-        // --- ОТПРАВКА БОТУ ---
+        // --- ОТПРАВКА БОТУ ЧЕРЕЗ API (НЕ ЗАКРЫВАЕТ ПРИЛОЖЕНИЕ) ---
         function sendDataToBot() {
-            alert("Отправляем данные боту... Если приложение сейчас закроется — значит, всё работает.");
             const dataToSend = {
-                action: 'save_profile',
+                user_id: tg.initDataUnsafe?.user?.id || 0,
                 name: userProfile.name,
                 age: userProfile.age,
                 gender: userProfile.gender,
@@ -336,10 +319,25 @@
                 q2: userProfile.q2,
                 note: userProfile.note
             };
-            tg.sendData(JSON.stringify(dataToSend));
+            
+            fetch(API_URL + '/save_profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataToSend)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    tg.showAlert("✅ Анкета успешно сохранена в базу!");
+                } else {
+                    tg.showAlert("❌ Ошибка сервера: " + data.message);
+                }
+            })
+            .catch(error => {
+                tg.showAlert("❌ Ошибка сети. Проверь интернет.");
+            });
         }
 
-        // --- СОХРАНЕНИЕ В ПАМЯТЬ ---
         function saveToStorage() {
             try { localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile)); } catch(e) {}
         }
@@ -406,7 +404,7 @@
             isFirstTime = false;
             saveToStorage();
             loadProfileData();
-            sendDataToBot(); // Отправляем боту
+            sendDataToBot();
             
             switchTab('profile', document.querySelectorAll('.nav-item')[3]);
         }
@@ -449,7 +447,7 @@
 
             saveToStorage();
             loadProfileData();
-            sendDataToBot(); // Отправляем боту
+            sendDataToBot();
             cancelEditMode();
         }
 
@@ -468,7 +466,6 @@
             document.getElementById('feed-profiles').style.display = 'block';
         }
 
-        // --- ФИЛЬТРЫ (С СОХРАНЕНИЕМ) ---
         function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
         function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
         
@@ -478,10 +475,8 @@
                 age: document.getElementById('f-age').value,
                 gender: document.getElementById('f-gender').value
             };
-            // Сохраняем фильтры
             try { localStorage.setItem('dimka_filters', JSON.stringify(filterData)); } catch(e) {}
-            
-            alert(`Фильтр применен!\nГород: ${filterData.city || 'Любой'}\nВозраст: ${filterData.age || 'Любой'}`);
+            tg.showAlert("Фильтр применен!");
             closeFilter();
         }
     </script>
