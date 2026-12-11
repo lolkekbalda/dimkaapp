@@ -261,6 +261,7 @@
         tg.setHeaderColor('#c9c6c1');
         tg.setBackgroundColor('#c9c6c1');
 
+        // ТВОЙ ДОМЕН АМВЕРЫ (вписан правильно)
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
 
         let userProfile = {
@@ -306,7 +307,7 @@
             switchTab('onboarding'); 
         }
 
-        // --- ОТПРАВКА НА СЕРВЕР (С ДЕТАЛЬНОЙ ОШИБКОЙ) ---
+        // --- ОТПРАВКА НА СЕРВЕР ---
         function sendDataToBot() {
             const dataToSend = {
                 user_id: tg.initDataUnsafe?.user?.id || 0,
@@ -338,8 +339,7 @@
                 }
             })
             .catch(error => {
-                // ТЕПЕРЬ МЫ ВИДИМ САМУ ОШИБКУ
-                tg.showAlert("❌ Ошибка: " + error.message + "\n\nСкорее всего, сервер на Амвере выключен или ссылка неверная.");
+                tg.showAlert("❌ Ошибка: " + error.message + "\n\nСервер выключен или ссылка неверная.");
             });
         }
 
