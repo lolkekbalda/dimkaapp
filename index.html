@@ -120,7 +120,6 @@
 </head>
 <body>
 
-    <!-- СКРЫТЫЕ ИНПУТЫ -->
     <input type="file" id="input-main-photo" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'main')">
     <input type="file" id="input-photo-1" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p1')">
     <input type="file" id="input-photo-2" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p2')">
@@ -284,17 +283,26 @@
         };
         let isFirstTime = true;
 
+        // Загрузка сохраненных данных (Анкета + Фильтры)
         window.onload = function() {
             try {
                 const saved = localStorage.getItem('dimka_saved_profile');
                 if (saved) {
-                    const parsed = JSON.parse(saved);
-                    userProfile = { ...userProfile, ...parsed };
+                    userProfile = JSON.parse(saved);
                     isFirstTime = false;
                     loadProfileData();
                     updatePhotoUI();
                 }
-            } catch(e) {}
+                
+                // Загружаем фильтры
+                const savedFilters = localStorage.getItem('dimka_filters');
+                if (savedFilters) {
+                    const f = JSON.parse(savedFilters);
+                    document.getElementById('f-city').value = f.city || '';
+                    document.getElementById('f-age').value = f.age || '';
+                    document.getElementById('f-gender').value = f.gender || 'Все равно';
+                }
+            } catch(e) { console.log("Ошибка загрузки:", e); }
 
             setTimeout(() => {
                 document.getElementById('splash-screen').style.opacity = '0';
@@ -315,15 +323,9 @@
             switchTab('onboarding'); 
         }
 
-        // --- СОХРАНЕНИЕ И ОТПРАВКА БОТУ ---
-        function saveToStorage() {
-            try {
-                localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile));
-            } catch(e) {}
-        }
-
+        // --- ОТПРАВКА БОТУ ---
         function sendDataToBot() {
-            // Отправляем данные в Telegram, чтобы бот их поймал
+            alert("Отправляем данные боту... Если приложение сейчас закроется — значит, всё работает.");
             const dataToSend = {
                 action: 'save_profile',
                 name: userProfile.name,
@@ -334,23 +336,25 @@
                 q2: userProfile.q2,
                 note: userProfile.note
             };
-            
             tg.sendData(JSON.stringify(dataToSend));
         }
 
-        // --- ЗАГРУЗКА ФОТО ---
+        // --- СОХРАНЕНИЕ В ПАМЯТЬ ---
+        function saveToStorage() {
+            try { localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile)); } catch(e) {}
+        }
+
+        // --- ФОТО ---
         function uploadPhoto(event, type) {
             const file = event.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     const base64Img = e.target.result;
-                    
                     if (type === 'main') { userProfile.photoMain = base64Img; }
                     else if (type === 'p1') { userProfile.photo1 = base64Img; }
                     else if (type === 'p2') { userProfile.photo2 = base64Img; }
                     else if (type === 'p3') { userProfile.photo3 = base64Img; }
-
                     updatePhotoUI();
                     saveToStorage();
                 };
@@ -389,7 +393,7 @@
             }
         }
 
-        // --- СОХРАНЕНИЕ ТЕКСТА ---
+        // --- СОХРАНЕНИЕ АНКЕТЫ ---
         function saveOnboarding() {
             userProfile.name = document.getElementById('onb-name').value || 'Аноним';
             userProfile.age = document.getElementById('onb-age').value || '?';
@@ -402,7 +406,7 @@
             isFirstTime = false;
             saveToStorage();
             loadProfileData();
-            sendDataToBot(); // <--- ОТПРАВЛЯЕМ БОТУ
+            sendDataToBot(); // Отправляем боту
             
             switchTab('profile', document.querySelectorAll('.nav-item')[3]);
         }
@@ -445,7 +449,7 @@
 
             saveToStorage();
             loadProfileData();
-            sendDataToBot(); // <--- ОТПРАВЛЯЕМ БОТУ
+            sendDataToBot(); // Отправляем боту
             cancelEditMode();
         }
 
@@ -453,7 +457,6 @@
         function switchTab(tabId, element) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById('screen-' + tabId).classList.add('active');
-            
             if (tabId !== 'onboarding' && tabId !== 'chat-view') {
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
                 if(element) element.classList.add('active');
@@ -465,9 +468,22 @@
             document.getElementById('feed-profiles').style.display = 'block';
         }
 
+        // --- ФИЛЬТРЫ (С СОХРАНЕНИЕМ) ---
         function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
         function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
-        function applyFilter() { alert('Фильтр применен! (Пока только визуально)'); closeFilter(); }
+        
+        function applyFilter() {
+            const filterData = {
+                city: document.getElementById('f-city').value,
+                age: document.getElementById('f-age').value,
+                gender: document.getElementById('f-gender').value
+            };
+            // Сохраняем фильтры
+            try { localStorage.setItem('dimka_filters', JSON.stringify(filterData)); } catch(e) {}
+            
+            alert(`Фильтр применен!\nГород: ${filterData.city || 'Любой'}\nВозраст: ${filterData.age || 'Любой'}`);
+            closeFilter();
+        }
     </script>
 </body>
 </html>
