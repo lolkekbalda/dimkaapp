@@ -336,7 +336,6 @@
             };
             
             tg.sendData(JSON.stringify(dataToSend));
-            // tg.close(); // Закрываем приложение после отправки (опционально)
         }
 
         // --- ЗАГРУЗКА ФОТО ---
@@ -405,7 +404,6 @@
             loadProfileData();
             sendDataToBot(); // <--- ОТПРАВЛЯЕМ БОТУ
             
-            // Возвращаемся в профиль, но бот уже получил данные
             switchTab('profile', document.querySelectorAll('.nav-item')[3]);
         }
 
