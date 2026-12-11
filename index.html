@@ -261,7 +261,6 @@
         tg.setHeaderColor('#c9c6c1');
         tg.setBackgroundColor('#c9c6c1');
 
-        // Я УЖЕ ВПИСАЛ ТВОЙ ДОМЕН АМВЕРЫ СЮДА!
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
 
         let userProfile = {
@@ -307,7 +306,7 @@
             switchTab('onboarding'); 
         }
 
-        // --- ОТПРАВКА БОТУ ЧЕРЕЗ API (НЕ ЗАКРЫВАЕТ ПРИЛОЖЕНИЕ) ---
+        // --- ОТПРАВКА НА СЕРВЕР (С ДЕТАЛЬНОЙ ОШИБКОЙ) ---
         function sendDataToBot() {
             const dataToSend = {
                 user_id: tg.initDataUnsafe?.user?.id || 0,
@@ -325,7 +324,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(dataToSend)
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ошибка: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(data => {
                 if (data.status === 'success') {
                     tg.showAlert("✅ Анкета успешно сохранена в базу!");
@@ -334,7 +338,8 @@
                 }
             })
             .catch(error => {
-                tg.showAlert("❌ Ошибка сети. Проверь интернет.");
+                // ТЕПЕРЬ МЫ ВИДИМ САМУ ОШИБКУ
+                tg.showAlert("❌ Ошибка: " + error.message + "\n\nСкорее всего, сервер на Амвере выключен или ссылка неверная.");
             });
         }
 
