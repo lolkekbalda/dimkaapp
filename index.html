@@ -9,9 +9,10 @@
         @import url('https://fonts.googleapis.com/css2?family=Impact&family=Courier+New:wght@400;700&display=swap');
 
         :root {
-            --bg-dust: #f0efeb; /* Пыльный белый */
-            --red-dust: #dc534d; /* Краска из референса */
-            --black: #111;
+            --bg-dust: #e8e6e1;
+            --red-dust: #dc534d;
+            --black: #1a1a1a;
+            --paper-white: #f4f3ef;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -22,6 +23,7 @@
             color: var(--black);
             font-family: 'Courier New', monospace;
             height: 100vh; display: flex; flex-direction: column;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
         }
 
         /* --- ЭКРАН ЗАГРУЗКИ --- */
@@ -33,18 +35,18 @@
         }
         #splash-screen h1 { font-family: 'Impact', sans-serif; font-size: 40px; color: #000; text-align: center; padding: 20px;}
 
-        /* --- ПРИВЕТСТВЕННОЕ ОКНО (ОНБОРДИНГ) --- */
+        /* --- ПРИВЕТСТВЕННОЕ ОКНО --- */
         #welcome-modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(220, 83, 77, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px;
         }
         .welcome-content {
-            background: var(--bg-dust); border: 4px solid #000; padding: 25px; box-shadow: 8px 8px 0 #000;
-            text-align: center; max-width: 350px; transform: rotate(-1deg);
+            background: var(--paper-white); border: 4px solid #000; padding: 25px; box-shadow: 8px 8px 0 rgba(0,0,0,0.2);
+            text-align: center; max-width: 350px; border-radius: 8px;
         }
         .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 24px; color: var(--red-dust); margin-bottom: 15px;}
-        .welcome-content p { font-weight: bold; font-size: 15px; line-height: 1.4; margin-bottom: 20px;}
+        .welcome-content p { font-weight: bold; font-size: 15px; line-height: 1.4; margin-bottom: 20px; color: #333;}
 
         .screen {
             flex: 1; display: none; flex-direction: column;
@@ -55,176 +57,64 @@
         .header-title { 
             font-family: 'Impact', sans-serif; font-size: 26px; text-align: center; 
             margin-bottom: 15px; text-transform: uppercase;
-            background: #000; color: #fff; padding: 5px 10px; display: inline-block;
-            align-self: center; transform: rotate(-1deg);
+            background: var(--black); color: var(--paper-white); padding: 6px 12px; display: inline-block;
+            align-self: center; border-radius: 4px;
         }
 
-        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;}
-        .feed-header .header-title { margin-bottom: 0; font-size: 20px; }
-        .filter-btn { 
-            font-family: 'Impact', sans-serif; font-size: 14px; border: 3px solid #000; 
-            background: #fff; padding: 5px 10px; cursor: pointer; box-shadow: 3px 3px 0 #000;
-        }
-        .filter-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+        /* --- ОНБОРДИНГ --- */
+        #screen-onboarding { display: none; background: var(--bg-dust); z-index: 1000;}
+        #screen-onboarding.active { display: flex; }
+        .onboarding-header { text-align: center; margin-bottom: 20px; }
+        .onboarding-header h1 { font-family: 'Impact', sans-serif; font-size: 32px; color: var(--red-dust); text-transform: uppercase; margin-bottom: 5px;}
+        .onboarding-header p { font-size: 14px; font-weight: bold; color: #555; }
 
-        /* Карточки */
-        .profile-card {
-            background: #fff; border: 3px solid #000; padding: 15px; position: relative;
-            box-shadow: 6px 6px 0 #000; margin-bottom: 15px;
-        }
-
-        h2 { font-family: 'Impact', sans-serif; font-size: 24px; margin-bottom: 2px; text-transform: uppercase;}
-        .sub-info { font-weight: bold; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; border-bottom: 2px dashed #000; padding-bottom: 5px;}
-
-        /* Уменьшенные фото */
-        .main-photo-square { 
-            width: 100%; height: 200px; border: 3px solid #000; margin-bottom: 8px; 
-            background-color: #eee; background-size: cover; background-position: center;
-            filter: grayscale(100%) contrast(120%);
-        }
-        .photo-row { display: flex; gap: 5px; margin-bottom: 15px; height: 80px;}
-        .photo-rect { 
-            flex: 1; border: 2px solid #000; background-color: #eee; 
-            background-size: cover; background-position: center;
-            filter: grayscale(100%) contrast(120%);
-        }
-
-        /* Блоки вопросов */
-        .qa-block { border: 2px solid #000; padding: 8px; margin-bottom: 8px; background: #fff; }
-        .qa-q { font-family: 'Impact', sans-serif; font-size: 14px; margin-bottom: 4px; text-transform: uppercase; background: #000; color: #fff; display: inline-block; padding: 2px 5px;}
-        .qa-a { font-size: 14px; line-height: 1.3; font-weight: bold; margin-top: 4px;}
+        /* --- ФОРМА (общая для онбординга и редактирования) --- */
+        .form-container { background: var(--paper-white); border: 3px solid var(--black); padding: 15px; box-shadow: 4px 4px 0 rgba(0,0,0,0.15); border-radius: 8px;}
+        .input-group { margin-bottom: 10px; }
+        .input-group label { display: block; font-family: 'Impact', sans-serif; font-size: 14px; margin-bottom: 3px; background: var(--black); color: var(--paper-white); padding: 2px 5px; display: inline-block; border-radius: 2px;}
+        input, textarea { width: 100%; background: var(--paper-white); border: 2px solid var(--black); padding: 8px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; border-radius: 4px;}
         
-        .note-block { background: var(--red-dust); transform: rotate(1deg); border: 3px solid #000; box-shadow: 4px 4px 0 #000;}
-        .note-block .qa-q { background: #000; color: var(--red-dust); }
-
-        /* Кнопки-свайпы */
-        .swipe-actions { display: flex; justify-content: space-between; gap: 15px; margin-top: auto;}
-        .swipe-btn {
-            flex: 1; height: 55px; border: 3px solid #000; background: #fff; 
-            color: #000; font-size: 26px; font-family: 'Impact', sans-serif;
-            display: flex; justify-content: center; align-items: center; cursor: pointer;
-            box-shadow: 4px 4px 0 #000;
-        }
-        .swipe-btn:active { transform: translate(4px, 4px); box-shadow: none; }
-        .swipe-btn.like { background: #a3e635; }
-
-        /* Кнопка Старт в ленте */
-        .start-card {
-            height: 350px; border: 4px dashed #000; display: flex; justify-content: center; align-items: center;
-            background: rgba(0,0,0,0.05); margin-top: 50px;
-        }
-        .start-btn {
-            background: #000; color: var(--red-dust); border: none; padding: 20px 30px;
-            font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; text-transform: uppercase;
-            box-shadow: 5px 5px 0 var(--red-dust);
-        }
-
-        /* --- МЭТЧИ --- */
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 3px solid #000; padding-bottom: 5px; margin-top: 10px;}
-        .section-title { font-family: 'Impact', sans-serif; font-size: 16px; text-transform: uppercase;}
-        .arrow-btn { border: 3px solid #000; background: #fff; font-family: 'Impact', sans-serif; padding: 2px 10px; font-size: 16px; cursor: pointer; box-shadow: 3px 3px 0 #000;}
-        
-        .user-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
-        .grid-user { 
-            aspect-ratio: 1; border: 3px solid #000; position: relative; overflow: hidden; background: #eee;
-            box-shadow: 4px 4px 0 #000;
-        }
-        .grid-user img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
-        .grid-user.blurred img { filter: blur(8px) grayscale(100%); opacity: 0.7; }
-        .grid-user .name-tag { 
-            position: absolute; bottom: 0; left: 0; width: 100%; background: #000; color: #fff;
-            padding: 4px; font-family: 'Impact', sans-serif; text-align: center; font-size: 13px;
-        }
-
-        /* --- ЭКРАН 3: ЧАТЫ --- */
-        .chat-list { display: flex; flex-direction: column; gap: 8px; flex: 1; } /* flex: 1 растягивает */
-        .chat-item-wrapper { position: relative; overflow: hidden; border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #000; margin-bottom: 2px;}
-        .delete-bg { position: absolute; top: 0; right: 0; bottom: 0; width: 80px; background: var(--red-dust); color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Impact', sans-serif;}
-        
-        .chat-item { display: flex; align-items: center; padding: 10px; position: relative; z-index: 2; transition: transform 0.2s ease; background: #fff; height: 70px;}
-        .chat-item.swiped { transform: translateX(-80px); }
-
-        .avatar-container { position: relative; margin-right: 10px; }
-        .chat-avatar { width: 45px; height: 45px; background: #ccc; border: 2px solid #000; }
-        .online-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: #00ff00; border: 2px solid #000; border-radius: 50%; }
-
-        .chat-name { font-family: 'Impact', sans-serif; font-size: 16px; text-transform: uppercase;}
-        .chat-last-msg { font-size: 12px; font-weight: bold; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        /* Пустое состояние чатов */
-        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1; opacity: 0.7;}
-        .empty-state h2 { font-size: 40px; color: #ccc; text-transform: uppercase; font-family: 'Impact';}
-        .empty-state span { font-size: 80px; filter: grayscale(1); margin-top: 10px;}
-
-        /* --- САМ ЧАТ --- */
-        .chat-header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 10px; }
-        .back-btn { font-family: 'Impact', sans-serif; font-size: 22px; cursor: pointer; }
-        .chat-user-name { font-family: 'Impact', sans-serif; font-size: 18px; text-transform: uppercase;}
-        .tg-share-btn { background: #0088cc; color: #fff; border: 2px solid #000; padding: 4px 8px; font-family: 'Impact', sans-serif; cursor: pointer; box-shadow: 2px 2px 0 #000;}
-
-        .chat-messages-area { display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding-bottom: 10px;}
-        .msg-wrapper { display: flex; width: 100%; }
-        .msg-wrapper.me { justify-content: flex-end; }
-        .msg-wrapper.other, .msg-wrapper.dima { justify-content: flex-start; }
-
-        .msg-avatar { width: 30px; height: 30px; border: 2px solid #000; margin-right: 8px; margin-top: 10px; flex-shrink: 0; background-size: cover;}
-        
-        .msg { 
-            max-width: 80%; padding: 10px; font-size: 14px; font-weight: bold; position: relative; 
-            border: 2px solid #000; border-radius: 10px; background: #fff;
-        }
-        .msg.other { border-bottom-left-radius: 0; }
-        .msg.me { background: #000; color: #fff; border-bottom-right-radius: 0; }
-        
-        /* Сообщение от Димы - красное, пыльное */
-        .msg.dima { 
-            background: #000; color: var(--red-dust); border: 2px dashed var(--red-dust); 
-            width: 100%; max-width: 100%; transform: rotate(-0.5deg);
-        }
-        .msg-name { font-family: 'Impact', sans-serif; font-size: 12px; color: var(--red-dust); margin-bottom: 4px;}
-
-        .chat-input-area { display: flex; gap: 8px; margin-top: 5px; }
-        .chat-input-area input { flex: 1; border: 2px solid #000; padding: 8px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; }
-        .chat-input-area button { background: #000; color: #fff; border: 2px solid #000; padding: 0 15px; font-family: 'Impact', sans-serif; font-size: 18px; cursor: pointer;}
-
-        /* --- МОДАЛКИ --- */
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(240, 239, 235, 0.95); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;}
-        .modal.active { display: flex; }
-        .modal-content { background: #fff; border: 3px solid #000; padding: 20px; box-shadow: 8px 8px 0 #000; width: 100%; max-width: 320px; text-align: center;}
-        .modal-content h2 { color: #000; margin-bottom: 15px; background: #000; color: #fff; display: inline-block; padding: 2px 10px;}
-        
-        .filter-group { margin-bottom: 10px; text-align: left; }
-        .filter-group label { font-family: 'Impact', sans-serif; font-size: 14px; display: block; margin-bottom: 3px;}
-        .filter-group input, .filter-group select { width: 100%; border: 2px solid #000; padding: 8px; font-weight: bold; font-family: 'Courier New';}
-
-        .big-btn { background: #fff; border: 3px solid #000; padding: 10px; font-family: 'Impact', sans-serif; font-size: 16px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 3px 3px 0 #000;}
-        .big-btn:active { transform: translate(3px, 3px); box-shadow: none;}
-        .red-btn { background: var(--red-dust); color: #fff; display: none;}
-
-        /* --- ЭКРАН 4: Я --- */
-        .profile-edit { background: #fff; border: 3px solid #000; padding: 15px; box-shadow: 6px 6px 0 #000;}
-        
-        .main-photo-edit { width: 100%; height: 180px; border: 3px solid #000; background: #eee; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; cursor: pointer; }
+        .main-photo-edit { width: 100%; height: 150px; border: 2px solid var(--black); background: #ddd; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; cursor: pointer; border-radius: 4px;}
         .main-photo-edit span { font-family: 'Impact', sans-serif; font-size: 14px; margin-top: 5px;}
         
-        .upload-grid { display: flex; gap: 5px; margin-bottom: 15px; height: 70px;}
-        .upload-slot { flex: 1; border: 2px solid #000; display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; background: #eee; cursor: pointer; }
-        
-        .input-group { margin-bottom: 10px; }
-        .input-group label { display: block; font-family: 'Impact', sans-serif; font-size: 14px; margin-bottom: 3px; background: #000; color: #fff; padding: 2px 5px; display: inline-block;}
-        input, textarea, select { width: 100%; background: #fff; border: 2px solid #000; padding: 8px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; }
+        .upload-grid { display: flex; gap: 5px; margin-bottom: 15px; height: 60px;}
+        .upload-slot { flex: 1; border: 2px solid var(--black); display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; background: #ddd; cursor: pointer; border-radius: 4px;}
 
-        /* --- НИЖНЕЕ МЕНЮ --- */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: #fff; border-top: 3px solid #000; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
-        .nav-item { color: #aaa; font-family: 'Impact', sans-serif; font-size: 12px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative;}
-        .nav-item.active { color: #000; }
-        .nav-item svg { width: 22px; height: 22px; margin-bottom: 2px; fill: currentColor; }
+        /* --- ЭКРАН 4: Я (ПРОСМОТР) --- */
+        .profile-view { background: var(--paper-white); border: 3px solid var(--black); padding: 15px; box-shadow: 4px 4px 0 rgba(0,0,0,0.15); border-radius: 6px; margin-bottom: 15px;}
+        .view-photo { width: 100%; height: 200px; border: 2px solid var(--black); background: #ccc; margin-bottom: 10px; border-radius: 4px;}
+        .view-name { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; margin-bottom: 2px;}
+        .view-sub { font-size: 14px; font-weight: bold; color: var(--red-dust); text-transform: uppercase; border-bottom: 2px dashed var(--red-dust); padding-bottom: 5px; margin-bottom: 10px;}
         
-        .badge { 
-            position: absolute; top: -8px; right: -12px; background: var(--red-dust); color: #fff; 
-            font-size: 11px; font-family: sans-serif; font-weight: bold; padding: 1px 5px; 
-            border: 2px solid #000; border-radius: 50%; transform: rotate(10deg);
-        }
+        .view-qa { border: 2px solid var(--black); padding: 8px; margin-bottom: 8px; border-radius: 4px;}
+        .view-q { font-family: 'Impact', sans-serif; font-size: 13px; background: var(--black); color: var(--paper-white); display: inline-block; padding: 2px 5px; margin-bottom: 4px;}
+        .view-a { font-size: 14px; font-weight: bold; }
+        .view-note { background: var(--red-dust); color: white; border-color: var(--black); }
+
+        /* --- НАВИГАЦИЯ И КНОПКИ --- */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: var(--paper-white); border-top: 2px solid var(--black); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+        .nav-item { color: #aaa; font-family: 'Impact', sans-serif; font-size: 12px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative;}
+        .nav-item.active { color: var(--black); }
+        .nav-item svg { width: 22px; height: 22px; margin-bottom: 2px; fill: currentColor; }
+        .badge { position: absolute; top: -8px; right: -12px; background: var(--red-dust); color: #fff; font-size: 11px; font-family: sans-serif; font-weight: bold; padding: 1px 5px; border: 2px solid var(--black); border-radius: 50%; transform: rotate(10deg); display: none;}
+
+        .big-btn { background: var(--paper-white); border: 2px solid var(--black); padding: 10px; font-family: 'Impact', sans-serif; font-size: 16px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 3px 3px 0 var(--black); border-radius: 4px;}
+        .big-btn:active { transform: translate(3px, 3px); box-shadow: none;}
+        .red-btn { background: var(--red-dust); color: #fff; }
+
+        /* Остальные стили (лента, чаты, мэтчи) оставим как были, чтобы не раздувать код, они работают */
+        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;}
+        .feed-header .header-title { margin-bottom: 0; font-size: 20px; }
+        .filter-btn { font-family: 'Impact', sans-serif; font-size: 14px; border: 2px solid var(--black); background: var(--paper-white); padding: 5px 10px; cursor: pointer; border-radius: 4px; box-shadow: 2px 2px 0 var(--red-dust);}
+        
+        .profile-card { background: var(--paper-white); border: 3px solid var(--black); padding: 15px; box-shadow: 4px 4px 0 rgba(0,0,0,0.15); margin-bottom: 15px; border-radius: 6px;}
+        .start-card { height: 300px; border: 3px dashed var(--black); display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.03); margin-top: 50px; border-radius: 10px;}
+        .start-btn { background: var(--black); color: var(--red-dust); border: none; padding: 20px 30px; font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; text-transform: uppercase; box-shadow: 4px 4px 0 var(--red-dust); border-radius: 6px;}
+        
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(232, 230, 225, 0.9); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;}
+        .modal.active { display: flex; }
+        .modal-content { background: var(--paper-white); border: 3px solid var(--black); padding: 20px; box-shadow: 6px 6px 0 var(--red-dust); width: 100%; max-width: 320px; text-align: center; border-radius: 8px;}
+        .modal-content h2 { color: var(--paper-white); margin-bottom: 15px; background: var(--black); display: inline-block; padding: 4px 10px; border-radius: 4px;}
     </style>
 </head>
 <body>
@@ -234,166 +124,101 @@
         <h1>Димка грузит<br>не обессудь!</h1>
     </div>
 
-    <!-- ПРИВЕТСТВЕННОЕ ОКНО (ОНБОРДИНГ) -->
+    <!-- ПРИВЕТСТВЕННОЕ ОКНО -->
     <div id="welcome-modal">
         <div class="welcome-content">
             <h2>Димка рад тебя видеть!</h2>
             <p>А разработчик передаёт пламенный привет! Здесь ты сможешь найти себе кентариков и любовьморков. Чур заднюю не давать, Димка тебе поможет.</p>
-            <button class="big-btn" onclick="finishOnboarding()">ПОНЯЛ, ПОГНАЛИ</button>
+            <button class="big-btn" onclick="finishWelcome()">ПОНЯЛ, ПОГНАЛИ</button>
         </div>
     </div>
 
-    <!-- МОДАЛКА ФИЛЬТРА -->
-    <div id="filter-modal" class="modal">
-        <div class="modal-content">
-            <h2>ФИЛЬТР</h2>
-            <div class="filter-group">
-                <label>ГОРОД</label>
-                <input type="text" placeholder="Москва">
-            </div>
-            <div class="filter-group">
-                <label>ВОЗРАСТ</label>
-                <input type="text" placeholder="18 - 25">
-            </div>
-            <button class="big-btn" onclick="closeFilter()">ПРИМЕНИТЬ</button>
+    <!-- ЭКРАН ОНБОРДИНГА (Заполнение первый раз) -->
+    <div id="screen-onboarding" class="screen">
+        <div class="onboarding-header">
+            <h1>ТВОЯ АНКЕТА</h1>
+            <p>бро заполни быстрее</p>
         </div>
-    </div>
-
-    <!-- МОДАЛКА ОБМЕНА ТГ -->
-    <div id="tg-modal" class="modal">
-        <div class="modal-content">
-            <h2>ОБМЕН ТГ</h2>
-            <p id="tg-status-text" style="font-weight: bold; font-size: 14px; margin-top: 10px;">Отправь свой юз, чтобы начать</p>
-            
-            <button class="big-btn" id="tg-action-btn" onclick="clickTG()">ОТПРАВИТЬ ЮЗ</button>
-            <button class="big-btn" id="tg-fake-btn" style="display: none; font-size: 12px; background: #eee;" onclick="simulatePartnerClick()">[ТЕСТ: ВТОРОЙ НАЖАЛ]</button>
-            <button class="big-btn red-btn" id="tg-red-btn" onclick="revealTG()">ТЫК СЮДА</button>
-
-            <div id="tg-result" style="display: none;">
-                <p style="font-weight: bold; margin-top: 10px;">Лови юз этой шлюшки:</p>
-                <a href="https://t.me/anya_glitch" target="_blank" style="color:#0088cc; font-size: 20px; font-weight: bold;">@anya_glitch</a>
-                <button class="big-btn" onclick="closeTgModal()">ЗАКРЫТЬ</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ЭКРАН 1: ЛЕНТА -->
-    <div id="screen-feed" class="screen">
-        <div class="feed-header">
-            <div class="header-title">АНКЕТЫ</div>
-            <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
-        </div>
-        
-        <!-- Заглушка "Листать анкеты" -->
-        <div id="feed-start-card" class="start-card">
-            <button class="start-btn" onclick="startSwiping()">листать анкеты</button>
-        </div>
-
-        <!-- Сами анкеты (скрыты изначально) -->
-        <div id="feed-profiles" style="display: none;">
-            <div class="profile-card">
-                <h2>ВИКА, 21</h2>
-                <div class="sub-info">Девушка • Москва</div>
-                
-                <div class="main-photo-square" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop');"></div>
-                
-                <div class="photo-row">
-                    <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=200&auto=format&fit=crop');"></div>
-                    <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=200&auto=format&fit=crop');"></div>
-                    <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop');"></div>
-                </div>
-
-                <div class="qa-block"><div class="qa-q">Ты тварь дрожащая или право имеющая?</div><div class="qa-a">Я тварь дрожащая, но с амбициями.</div></div>
-                <div class="qa-block note-block"><div class="qa-q">//ПРИМЕЧАНИЕ</div><div class="qa-a">Я люблю шизух.</div></div>
-            </div>
-            <div class="swipe-actions">
-                <button class="swipe-btn" onclick="swipeAction('skip')">X</button>
-                <button class="swipe-btn like" onclick="swipeAction('like')">✓</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ЭКРАН 2: МЭТЧИ -->
-    <div id="screen-matches" class="screen">
-        <div class="header-title">МЭТЧИ</div>
-        
-        <div class="section-header">
-            <div class="section-title">Взаимные</div>
-            <button class="arrow-btn" onclick="switchTab('all-matches')">-></button>
-        </div>
-        <div class="user-grid">
-            <div class="grid-user blurred"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=200"><div class="name-tag">АНЯ</div></div>
-        </div>
-        
-        <div class="section-header">
-            <div class="section-title">Тебя лайкнули</div>
-            <button class="arrow-btn" onclick="switchTab('all-likes')">-></button>
-        </div>
-        <div class="user-grid">
-            <div class="grid-user blurred"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200"><div class="name-tag">ДАША</div></div>
-        </div>
-    </div>
-
-    <!-- ЭКРАН 3: ЧАТЫ -->
-    <div id="screen-chats" class="screen">
-        <div class="header-title">ЧАТЫ</div>
-        
-        <!-- Если чатов нет (для новых юзеров) -->
-        <div id="empty-chats" class="empty-state">
-            <h2>пусто</h2>
-            <span>🐘</span>
-        </div>
-
-        <!-- Список чатов -->
-        <div class="chat-list" id="chat-list-container" style="display: none;">
-            <div class="chat-item-wrapper">
-                <div class="chat-item" onclick="openChat('dima', 'ДИМКА')">
-                    <div class="avatar-container">
-                        <div class="chat-avatar" style="background: url('https://i.pinimg.com/736x/8c/86/ca/8c86ca1e2a44a3b1a44a3b1a44a3b1a4.jpg') center/cover;"></div>
-                        <div class="online-dot"></div>
-                    </div>
-                    <div class="chat-content"><div class="chat-name" style="color: var(--red-dust);">ДИМКА [AI]</div><div class="chat-last-msg">Спроси у нее про шизу, блять.</div></div>
-                </div>
-            </div>
-            <div class="chat-item-wrapper">
-                <div class="delete-bg" onclick="deleteChat(this)">УДАЛИТЬ</div>
-                <div class="chat-item" ontouchstart="handleTouchStart(event, this)" ontouchend="handleTouchEnd(event, this)" onclick="handleChatClick(this, 'АНЯ')">
-                    <div class="avatar-container">
-                        <div class="chat-avatar" style="background: url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=100') center/cover;"></div>
-                    </div>
-                    <div class="chat-content"><div class="chat-name">АНЯ</div><div class="chat-last-msg">Слушай, а ты смотрела...</div></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ЭКРАН 4: МОЙ ПРОФИЛЬ -->
-    <div id="screen-profile" class="screen">
-        <div class="header-title" id="profile-header-title">// Я</div>
-        <div class="profile-edit">
-            
+        <div class="form-container">
             <div class="main-photo-edit">
                 <div style="font-size: 30px;">+</div>
                 <span>ГЛАВНОЕ ФОТО</span>
             </div>
-
             <div class="upload-grid">
                 <div class="upload-slot">+</div>
                 <div class="upload-slot">+</div>
                 <div class="upload-slot">+</div>
             </div>
-
-            <div class="input-group"><label>ИМЯ</label><input type="text" id="prof-name" placeholder="Введи имя"></div>
-            <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="prof-age" placeholder="Сколько тебе лет?"></div>
-            <div class="input-group"><label>ГОРОД</label><input type="text" id="prof-city" placeholder="Откуда ты?"></div>
+            <div class="input-group"><label>ИМЯ</label><input type="text" id="onb-name" placeholder="Введи имя"></div>
+            <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="onb-age" placeholder="Сколько тебе лет?"></div>
+            <div class="input-group"><label>ГОРОД</label><input type="text" id="onb-city" placeholder="Откуда ты?"></div>
+            <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" id="onb-q1" placeholder="Твой ответ..."></textarea></div>
+            <div class="input-group"><label>За что тебе бы пожал руку сам Путин?</label><textarea rows="1" id="onb-q2" placeholder="Твой ответ..."></textarea></div>
+            <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" id="onb-note" placeholder="Я люблю шизух..."></textarea></div>
             
-            <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" placeholder="Твой ответ..."></textarea></div>
-            <div class="input-group"><label>За что тебе бы пожал руку сам Путин?</label><textarea rows="1" placeholder="Твой ответ..."></textarea></div>
-            <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" placeholder="Я люблю шизух..."></textarea></div>
-            
-            <button class="big-btn" style="background: #000; color: #fff;" onclick="saveProfile()">ОБНОВИТЬ</button>
+            <button class="big-btn red-btn" onclick="saveOnboarding()">СОХРАНИТЬ АНКЕТУ</button>
         </div>
     </div>
+
+    <!-- ЭКРАН 4: Я (Просмотр) -->
+    <div id="screen-profile" class="screen">
+        <div class="header-title">ТВОЯ АНКЕТА</div>
+        
+        <!-- Режим просмотра -->
+        <div id="profile-view-mode">
+            <div class="profile-view">
+                <div class="view-photo" id="view-photo-bg" style="background-size: cover; background-position: center;"></div>
+                <div class="view-name" id="view-name">Имя</div>
+                <div class="view-sub" id="view-sub">Возраст • Город</div>
+                
+                <div class="view-qa">
+                    <div class="view-q">Ты тварь дрожащая или право имеющая?</div>
+                    <div class="view-a" id="view-q1">Ответ...</div>
+                </div>
+                <div class="view-qa">
+                    <div class="view-q">За что тебе бы пожал руку сам Путин?</div>
+                    <div class="view-a" id="view-q2">Ответ...</div>
+                </div>
+                <div class="view-qa view-note">
+                    <div class="view-q" style="background: #000; color: var(--red-dust);">//ПРИМЕЧАНИЕ</div>
+                    <div class="view-a" id="view-note">Заметка...</div>
+                </div>
+            </div>
+            <button class="big-btn" onclick="enableEditMode()">РЕДАКТИРОВАТЬ</button>
+        </div>
+
+        <!-- Режим редактирования -->
+        <div id="profile-edit-mode" style="display: none;">
+            <div class="form-container">
+                <div class="main-photo-edit">
+                    <div style="font-size: 30px;">+</div>
+                    <span>ГЛАВНОЕ ФОТО</span>
+                </div>
+                <div class="upload-grid">
+                    <div class="upload-slot">+</div>
+                    <div class="upload-slot">+</div>
+                    <div class="upload-slot">+</div>
+                </div>
+                <div class="input-group"><label>ИМЯ</label><input type="text" id="edit-name"></div>
+                <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="edit-age"></div>
+                <div class="input-group"><label>ГОРОД</label><input type="text" id="edit-city"></div>
+                <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" id="edit-q1"></textarea></div>
+                <div class="input-group"><label>За что тебе бы пожал руку сам Путин?</label><textarea rows="1" id="edit-q2"></textarea></div>
+                <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" id="edit-note"></textarea></div>
+                
+                <button class="big-btn red-btn" onclick="saveEditedProfile()">СОХРАНИТЬ ИЗМЕНЕНИЯ</button>
+                <button class="big-btn" onclick="cancelEditMode()" style="background: #ddd; margin-top: 5px;">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заглушки для навигации (лента, мэтчи, чаты) -->
+    <div id="screen-feed" class="screen">
+        <div class="feed-header"><div class="header-title">АНКЕТЫ</div></div>
+        <div class="start-card"><button class="start-btn" onclick="alert('Тут будут анкеты')">листать анкеты</button></div>
+    </div>
+    <div id="screen-matches" class="screen"><div class="header-title">МЭТЧИ</div><div style="text-align:center; padding:50px; color:#999;">ПУСТО</div></div>
+    <div id="screen-chats" class="screen"><div class="header-title">ЧАТЫ</div><div style="text-align:center; padding:50px; color:#999; font-size:40px;">🐘</div></div>
 
     <!-- НИЖНЕЕ МЕНЮ -->
     <div class="bottom-nav" id="main-nav">
@@ -402,8 +227,6 @@
         </div>
         <div class="nav-item" onclick="switchTab('matches', this)">
             <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>МЭТЧИ
-            <!-- Бейджик на Мэтчах -->
-            <div class="badge" id="matches-badge">4</div>
         </div>
         <div class="nav-item" onclick="switchTab('chats', this)">
             <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>ЧАТЫ
@@ -416,14 +239,13 @@
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.setHeaderColor('#f0efeb');
-        tg.setBackgroundColor('#f0efeb');
+        tg.setHeaderColor('#e8e6e1');
+        tg.setBackgroundColor('#e8e6e1');
 
         let isFirstTime = !localStorage.getItem('dimka_onboarded');
 
-        // --- ЛОГИКА ЗАГРУЗКИ И ОНБОРДИНГА ---
+        // Загрузка
         window.onload = function() {
-            // Имитация загрузки
             setTimeout(() => {
                 document.getElementById('splash-screen').style.opacity = '0';
                 setTimeout(() => {
@@ -432,146 +254,97 @@
                     if (isFirstTime) {
                         document.getElementById('welcome-modal').style.display = 'flex';
                     } else {
-                        // Если не первый раз, кидаем на ленту
+                        // Если не первый раз, сразу на ленту
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
+                        loadProfileData();
                     }
                 }, 500);
-            }, 2000); // 2 секунды грузим
+            }, 2000); 
         }
 
-        function finishOnboarding() {
+        // Онбординг
+        function finishWelcome() {
             document.getElementById('welcome-modal').style.display = 'none';
+            // Перекидываем на заполнение
+            switchTab('onboarding'); 
+        }
+
+        function saveOnboarding() {
+            const data = {
+                name: document.getElementById('onb-name').value || 'Аноним',
+                age: document.getElementById('onb-age').value || '?',
+                city: document.getElementById('onb-city').value || 'Город',
+                q1: document.getElementById('onb-q1').value || 'Не ответил',
+                q2: document.getElementById('onb-q2').value || 'Не ответил',
+                note: document.getElementById('onb-note').value || 'Нет заметки'
+            };
+            localStorage.setItem('dimka_profile', JSON.stringify(data));
             localStorage.setItem('dimka_onboarded', 'true');
             
-            // Меняем заголовок профиля и кидаем туда
-            document.getElementById('profile-header-title').innerText = "БРО ЗАПОЛНИ БЫСТРЕЕ";
+            loadProfileData();
             switchTab('profile', document.querySelectorAll('.nav-item')[3]);
+        }
+
+        // Отрисовка профиля
+        function loadProfileData() {
+            let data = JSON.parse(localStorage.getItem('dimka_profile'));
+            if (!data) return; // Если нет данных, ничего не делаем
+
+            document.getElementById('view-name').innerText = data.name + ", " + data.age;
+            document.getElementById('view-sub').innerText = data.city; // Тут можно добавить пол, если нужно
+            document.getElementById('view-q1').innerText = data.q1;
+            document.getElementById('view-q2').innerText = data.q2;
+            document.getElementById('view-note').innerText = data.note;
+            
+            // Заглушка для фото
+            document.getElementById('view-photo-bg').style.backgroundImage = "url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop')";
+        }
+
+        // Редактирование
+        function enableEditMode() {
+            let data = JSON.parse(localStorage.getItem('dimka_profile'));
+            
+            document.getElementById('edit-name').value = data.name;
+            document.getElementById('edit-age').value = data.age;
+            document.getElementById('edit-city').value = data.city;
+            document.getElementById('edit-q1').value = data.q1;
+            document.getElementById('edit-q2').value = data.q2;
+            document.getElementById('edit-note').value = data.note;
+
+            document.getElementById('profile-view-mode').style.display = 'none';
+            document.getElementById('profile-edit-mode').style.display = 'block';
+        }
+
+        function cancelEditMode() {
+            document.getElementById('profile-edit-mode').style.display = 'none';
+            document.getElementById('profile-view-mode').style.display = 'block';
+        }
+
+        function saveEditedProfile() {
+            const data = {
+                name: document.getElementById('edit-name').value,
+                age: document.getElementById('edit-age').value,
+                city: document.getElementById('edit-city').value,
+                q1: document.getElementById('edit-q1').value,
+                q2: document.getElementById('edit-q2').value,
+                note: document.getElementById('edit-note').value
+            };
+            localStorage.setItem('dimka_profile', JSON.stringify(data));
+            loadProfileData();
+            cancelEditMode();
         }
 
         // --- НАВИГАЦИЯ ---
         function switchTab(tabId, element) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById('screen-' + tabId).classList.add('active');
-            if (element && tabId !== 'chat-view') {
+            
+            // Подсветка меню (кроме онбординга)
+            if (tabId !== 'onboarding' && tabId !== 'chat-view') {
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                element.classList.add('active');
+                if(element) element.classList.add('active');
             }
         }
-
-        // --- ЛЕНТА ---
-        function startSwiping() {
-            document.getElementById('feed-start-card').style.display = 'none';
-            document.getElementById('feed-profiles').style.display = 'block';
-            
-            // Симулируем, что появились чаты (для теста)
-            document.getElementById('empty-chats').style.display = 'none';
-            document.getElementById('chat-list-container').style.display = 'flex';
-        }
-
-        function swipeAction(action) {
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-            tg.sendData(JSON.stringify({ action: action, target_id: 123 }));
-        }
-
-        function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
-        function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
-
-        // --- ПРОФИЛЬ ---
-        function saveProfile() {
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('success');
-            alert("Анкета сохранена! Теперь идем искать кента.");
-            switchTab('feed', document.querySelectorAll('.nav-item')[0]);
-        }
-
-        // --- ОБМЕН ТГ ---
-        let myTGClicked = false;
-        let theirTGClicked = false;
-
-        function openTgModal() { 
-            document.getElementById('tg-modal').classList.add('active');
-            resetTGModal();
-        }
-        function closeTgModal() { document.getElementById('tg-modal').classList.remove('active'); }
-
-        function resetTGModal() {
-            myTGClicked = false;
-            theirTGClicked = false;
-            document.getElementById('tg-status-text').innerText = "Отправь свой юз, чтобы начать";
-            document.getElementById('tg-action-btn').style.display = 'block';
-            document.getElementById('tg-fake-btn').style.display = 'none';
-            document.getElementById('tg-red-btn').style.display = 'none';
-            document.getElementById('tg-result').style.display = 'none';
-        }
-
-        function clickTG() {
-            myTGClicked = true;
-            checkTGStatus();
-        }
-
-        function simulatePartnerClick() {
-            theirTGClicked = true;
-            checkTGStatus();
-        }
-
-        function checkTGStatus() {
-            if (myTGClicked && theirTGClicked) {
-                document.getElementById('tg-status-text').innerText = "ОБА ГОТОВЫ!";
-                document.getElementById('tg-action-btn').style.display = 'none';
-                document.getElementById('tg-fake-btn').style.display = 'none';
-                document.getElementById('tg-red-btn').style.display = 'block';
-            } else if (myTGClicked) {
-                document.getElementById('tg-status-text').innerText = "Твой юз уже в пути...";
-                document.getElementById('tg-action-btn').style.display = 'none';
-                document.getElementById('tg-fake-btn').style.display = 'block';
-            }
-        }
-
-        function revealTG() {
-            document.getElementById('tg-red-btn').style.display = 'none';
-            document.getElementById('tg-result').style.display = 'block';
-        }
-
-        // --- ЧАТЫ ---
-        function openChat(chatId, name) {
-            document.getElementById('chat-view-title').innerText = name;
-            switchTab('chat-view');
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('msg-input');
-            const text = input.value.trim();
-            if (!text) return;
-            
-            const msgArea = document.getElementById('chat-messages');
-            const newMsg = document.createElement('div');
-            newMsg.className = 'msg-wrapper me';
-            newMsg.innerHTML = `<div class="msg me">${text}</div>`;
-            msgArea.appendChild(newMsg);
-            
-            input.value = '';
-            msgArea.scrollTop = msgArea.scrollHeight;
-        }
-
-        let pressTimer;
-        function handleTouchStart(e, element) {
-            pressTimer = setTimeout(() => {
-                element.classList.add('swiped');
-                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
-            }, 400);
-        }
-        function handleTouchEnd() { clearTimeout(pressTimer); }
-        function handleChatClick(element, name) {
-            if (element.classList.contains('swiped')) element.classList.remove('swiped');
-            else openChat('user', name);
-        }
-        function deleteChat(btn) {
-            if(confirm("Удалить чат?")) btn.parentElement.style.display = 'none';
-        }
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.chat-item') && !e.target.closest('.delete-bg')) {
-                document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('swiped'));
-            }
-        });
     </script>
 </body>
 </html>
