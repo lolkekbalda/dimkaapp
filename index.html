@@ -29,9 +29,9 @@
 
         /* --- ФОНЫ --- */
         .bg-meme { position: fixed; z-index: -1; pointer-events: none; opacity: 0.15; filter: grayscale(100%) contrast(150%); }
-        .bg-eye { top: 10%; left: -10%; width: 200px; height: 100px; background: url('https://i.imgur.com/k7Y1Y8w.jpeg') no-repeat center/contain; transform: rotate(-15deg); }
-        .bg-tv { bottom: 20%; right: -20%; width: 250px; height: 250px; background: url('https://i.imgur.com/z4X2x8y.jpeg') no-repeat center/cover; transform: rotate(20deg); opacity: 0.08; }
-        .bg-schizo { top: 40%; right: 10%; width: 150px; height: 150px; background: url('https://i.imgur.com/L1r4z2b.jpeg') no-repeat center/contain; transform: rotate(5deg); opacity: 0.1; }
+        .bg-eye { top: 10%; left: -10%; width: 200px; height: 100px; background: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=400&auto=format&fit=crop') no-repeat center/contain; transform: rotate(-15deg); }
+        .bg-tv { bottom: 20%; right: -20%; width: 250px; height: 250px; background: url('https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=400&auto=format&fit=crop') no-repeat center/cover; transform: rotate(20deg); }
+        .bg-schizo { top: 40%; right: 10%; width: 150px; height: 150px; background: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop') no-repeat center/contain; transform: rotate(5deg); }
 
         /* --- ЭКРАНЫ --- */
         #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--red-dust); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
@@ -284,24 +284,17 @@
         };
         let isFirstTime = true;
 
-        // --- ЗАГРУЗКА ПРИ СТАРТЕ ---
         window.onload = function() {
-            // Пытаемся загрузить данные из памяти
             try {
                 const saved = localStorage.getItem('dimka_saved_profile');
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    // Восстанавливаем объект
                     userProfile = { ...userProfile, ...parsed };
                     isFirstTime = false;
-                    
-                    // Сразу обновляем интерфейс
                     loadProfileData();
                     updatePhotoUI();
                 }
-            } catch(e) {
-                console.log("Ошибка загрузки данных: ", e);
-            }
+            } catch(e) {}
 
             setTimeout(() => {
                 document.getElementById('splash-screen').style.opacity = '0';
@@ -311,7 +304,6 @@
                     if (isFirstTime) {
                         document.getElementById('welcome-modal').style.display = 'flex';
                     } else {
-                        // Если данные есть, кидаем сразу на анкету
                         switchTab('profile', document.querySelectorAll('.nav-item')[3]);
                     }
                 }, 500);
@@ -323,13 +315,28 @@
             switchTab('onboarding'); 
         }
 
-        // --- СОХРАНЕНИЕ В ПАМЯТЬ ---
+        // --- СОХРАНЕНИЕ И ОТПРАВКА БОТУ ---
         function saveToStorage() {
             try {
                 localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile));
-            } catch(e) {
-                alert("Не удалось сохранить данные. Возможно, память телефона переполнена фотографиями.");
-            }
+            } catch(e) {}
+        }
+
+        function sendDataToBot() {
+            // Отправляем данные в Telegram, чтобы бот их поймал
+            const dataToSend = {
+                action: 'save_profile',
+                name: userProfile.name,
+                age: userProfile.age,
+                gender: userProfile.gender,
+                city: userProfile.city,
+                q1: userProfile.q1,
+                q2: userProfile.q2,
+                note: userProfile.note
+            };
+            
+            tg.sendData(JSON.stringify(dataToSend));
+            // tg.close(); // Закрываем приложение после отправки (опционально)
         }
 
         // --- ЗАГРУЗКА ФОТО ---
@@ -346,7 +353,7 @@
                     else if (type === 'p3') { userProfile.photo3 = base64Img; }
 
                     updatePhotoUI();
-                    saveToStorage(); // Сохраняем в память
+                    saveToStorage();
                 };
                 reader.readAsDataURL(file);
             }
@@ -394,8 +401,11 @@
             userProfile.note = document.getElementById('onb-note').value || 'Нет заметки';
             
             isFirstTime = false;
-            saveToStorage(); // Сохраняем в память
+            saveToStorage();
             loadProfileData();
+            sendDataToBot(); // <--- ОТПРАВЛЯЕМ БОТУ
+            
+            // Возвращаемся в профиль, но бот уже получил данные
             switchTab('profile', document.querySelectorAll('.nav-item')[3]);
         }
 
@@ -419,8 +429,6 @@
 
             document.getElementById('profile-view-mode').style.display = 'none';
             document.getElementById('profile-edit-mode').style.display = 'block';
-            
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         }
 
         function cancelEditMode() {
@@ -437,8 +445,9 @@
             userProfile.q2 = document.getElementById('edit-q2').value || 'Не ответил';
             userProfile.note = document.getElementById('edit-note').value || 'Нет заметки';
 
-            saveToStorage(); // Сохраняем в память
+            saveToStorage();
             loadProfileData();
+            sendDataToBot(); // <--- ОТПРАВЛЯЕМ БОТУ
             cancelEditMode();
         }
 
@@ -458,7 +467,6 @@
             document.getElementById('feed-profiles').style.display = 'block';
         }
 
-        // --- ФИЛЬТР ---
         function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
         function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
         function applyFilter() { alert('Фильтр применен! (Пока только визуально)'); closeFilter(); }
