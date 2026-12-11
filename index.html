@@ -3,20 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>АНКЕТА</title>
+    <title>АНКЕТЫ</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        /* --- СТИЛЬ: ШИТПОСТ / MS PAINT / КСЕРОКС --- */
+        /* --- СТИЛЬ: ЛЮТЫЙ ШИТПОСТ / ГАЗЕТА / МЕМ --- */
         @import url('https://fonts.googleapis.com/css2?family=Impact&family=Courier+New:wght@400;700&display=swap');
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body { overflow-x: hidden; }
 
         body {
-            background-color: #e8e8e8;
-            /* Эффект мятой бумаги / грязного фона */
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-            color: #000;
+            background-color: #ffffff; /* Чистый белый */
+            color: #000000;
             font-family: 'Courier New', monospace;
             height: 100vh; display: flex; flex-direction: column;
         }
@@ -27,63 +25,72 @@
         }
         .screen.active { display: flex; }
 
-        /* Заголовки как в мемах */
+        /* Заголовки в черных плашках */
         .header-title { 
-            font-family: 'Impact', sans-serif; font-size: 32px; text-align: center; 
-            margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;
+            font-family: 'Impact', sans-serif; font-size: 30px; text-align: center; 
+            margin-bottom: 15px; text-transform: uppercase;
             background: #000; color: #fff; padding: 5px 10px; display: inline-block;
             align-self: center; transform: rotate(-1deg);
         }
 
+        /* Верхняя панель ленты с фильтром */
+        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;}
+        .feed-header .header-title { margin-bottom: 0; font-size: 22px; }
+        .filter-btn { 
+            font-family: 'Impact', sans-serif; font-size: 16px; border: 3px solid #000; 
+            background: #fff; padding: 5px 10px; cursor: pointer; box-shadow: 3px 3px 0 #000;
+        }
+        .filter-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
         /* Карточки (Анкеты) */
         .profile-card {
-            background: #fff; border: 3px solid #000; padding: 15px; position: relative;
-            box-shadow: 6px 6px 0 #000; margin-bottom: 20px;
+            background: #fff; border: 4px solid #000; padding: 15px; position: relative;
+            box-shadow: 8px 8px 0 #000; margin-bottom: 20px;
         }
 
         /* Текст */
-        h2 { font-family: 'Impact', sans-serif; font-size: 28px; margin-bottom: 2px; text-transform: uppercase;}
-        .sub-info { font-weight: bold; font-size: 14px; margin-bottom: 15px; text-transform: uppercase; border-bottom: 2px dashed #000; padding-bottom: 5px;}
+        h2 { font-family: 'Impact', sans-serif; font-size: 26px; margin-bottom: 2px; text-transform: uppercase;}
+        .sub-info { font-weight: bold; font-size: 14px; margin-bottom: 15px; text-transform: uppercase; border-bottom: 3px dashed #000; padding-bottom: 5px;}
 
-        /* Фоточки (с эффектом плохой печати) */
+        /* Фоточки (Ч/Б для постиронии) */
         .main-photo-square { 
             width: 100%; aspect-ratio: 1; border: 3px solid #000; margin-bottom: 10px; 
-            background-color: #ddd; background-size: cover; background-position: center;
-            filter: grayscale(100%) contrast(120%); /* Ч/Б фильтр */
+            background-color: #eee; background-size: cover; background-position: center;
+            filter: grayscale(100%) contrast(120%);
         }
-        .photo-row { display: flex; gap: 5px; margin-bottom: 20px; }
+        .photo-row { display: flex; gap: 5px; margin-bottom: 15px; }
         .photo-rect { 
             flex: 1; aspect-ratio: 3/4; border: 2px solid #000; background-color: #eee; 
-            display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; color: #aaa;
+            background-size: cover; background-position: center;
             filter: grayscale(100%) contrast(120%);
         }
 
-        /* Блоки вопросов (как записки) */
+        /* Блоки вопросов (как газетные вырезки) */
         .qa-block { border: 2px solid #000; padding: 10px; margin-bottom: 10px; background: #fff; }
-        .qa-q { font-family: 'Impact', sans-serif; font-size: 16px; margin-bottom: 5px; text-transform: uppercase; color: #d00;} /* Красный цвет для вопросов */
-        .qa-a { font-size: 15px; line-height: 1.3; font-weight: bold;}
+        .qa-q { font-family: 'Impact', sans-serif; font-size: 16px; margin-bottom: 5px; text-transform: uppercase; background: #000; color: #fff; display: inline-block; padding: 2px 5px;}
+        .qa-a { font-size: 15px; line-height: 1.3; font-weight: bold; margin-top: 5px;}
         
-        .note-block { background: #ffeb3b; transform: rotate(1deg); border: 3px solid #000;} /* Желтая записка */
+        .note-block { background: #ffeb3b; transform: rotate(1deg); border: 3px solid #000; box-shadow: 4px 4px 0 #000;}
 
-        /* Кнопки-свайпы (МС Пейнт) */
+        /* Кнопки-свайпы */
         .swipe-actions { display: flex; justify-content: space-between; gap: 15px; }
         .swipe-btn {
-            flex: 1; height: 60px; border: 3px solid #000; background: #fff; 
+            flex: 1; height: 60px; border: 4px solid #000; background: #fff; 
             color: #000; font-size: 30px; font-family: 'Impact', sans-serif;
             display: flex; justify-content: center; align-items: center; cursor: pointer;
-            box-shadow: 4px 4px 0 #000;
+            box-shadow: 5px 5px 0 #000;
         }
-        .swipe-btn:active { transform: translate(4px, 4px); box-shadow: none; }
-        .swipe-btn.like { background: #a3e635; /* Ядовито-зеленый */ }
+        .swipe-btn:active { transform: translate(5px, 5px); box-shadow: none; }
+        .swipe-btn.like { background: #a3e635; }
 
         /* --- ЭКРАН 2: МЭТЧИ --- */
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 3px solid #000; padding-bottom: 5px; margin-top: 15px;}
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 4px solid #000; padding-bottom: 5px; margin-top: 15px;}
         .section-title { font-family: 'Impact', sans-serif; font-size: 18px; text-transform: uppercase;}
-        .arrow-btn { border: 2px solid #000; background: #fff; font-family: 'Impact', sans-serif; padding: 2px 10px; font-size: 18px; cursor: pointer; box-shadow: 2px 2px 0 #000;}
+        .arrow-btn { border: 3px solid #000; background: #fff; font-family: 'Impact', sans-serif; padding: 2px 10px; font-size: 18px; cursor: pointer; box-shadow: 3px 3px 0 #000;}
         
         .user-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
         .grid-user { 
-            aspect-ratio: 1; border: 3px solid #000; position: relative; overflow: hidden; background: #ddd;
+            aspect-ratio: 1; border: 3px solid #000; position: relative; overflow: hidden; background: #eee;
             box-shadow: 4px 4px 0 #000;
         }
         .grid-user img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
@@ -93,8 +100,8 @@
             padding: 5px; font-family: 'Impact', sans-serif; text-align: center; font-size: 14px;
         }
 
-        /* --- СПИСКИ (Все мэтчи/лайки) --- */
-        .list-card { display: flex; gap: 10px; background: #fff; border: 3px solid #000; padding: 10px; margin-bottom: 10px; box-shadow: 4px 4px 0 #000;}
+        /* --- СПИСКИ --- */
+        .list-card { display: flex; gap: 10px; background: #fff; border: 3px solid #000; padding: 10px; margin-bottom: 10px; box-shadow: 5px 5px 0 #000;}
         .list-img { width: 80px; height: 80px; background-size: cover; background-position: center; border: 2px solid #000; flex-shrink: 0; filter: grayscale(100%);}
         .list-info h3 { font-family: 'Impact', sans-serif; font-size: 18px; margin-bottom: 4px; }
 
@@ -107,17 +114,17 @@
         .chat-item.swiped { transform: translateX(-80px); }
 
         .avatar-container { position: relative; margin-right: 12px; }
-        .chat-avatar { width: 45px; height: 45px; background: #ccc; border: 2px solid #000; }
+        .chat-avatar { width: 50px; height: 50px; background: #ccc; border: 2px solid #000; }
         .online-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: #00ff00; border: 2px solid #000; border-radius: 50%; }
 
         .chat-name { font-family: 'Impact', sans-serif; font-size: 18px; text-transform: uppercase;}
         .chat-last-msg { font-size: 13px; font-weight: bold; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* --- САМ ЧАТ --- */
-        .chat-header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
+        .chat-header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
         .back-btn { font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; }
         .chat-user-name { font-family: 'Impact', sans-serif; font-size: 22px; text-transform: uppercase;}
-        .tg-share-btn { background: #0088cc; color: #fff; border: 2px solid #000; padding: 4px 8px; font-family: 'Impact', sans-serif; cursor: pointer; box-shadow: 2px 2px 0 #000;}
+        .tg-share-btn { background: #0088cc; color: #fff; border: 3px solid #000; padding: 4px 8px; font-family: 'Impact', sans-serif; cursor: pointer; box-shadow: 3px 3px 0 #000;}
 
         .chat-messages-area { display: flex; flex-direction: column; gap: 15px; flex: 1; overflow-y: auto; padding-bottom: 10px;}
         .msg-wrapper { display: flex; width: 100%; }
@@ -126,7 +133,6 @@
 
         .msg-avatar { width: 30px; height: 30px; border: 2px solid #000; margin-right: 8px; margin-top: 10px; flex-shrink: 0; background-size: cover;}
         
-        /* Пузыри как в комиксах */
         .msg { 
             max-width: 80%; padding: 10px 14px; font-size: 15px; font-weight: bold; position: relative; 
             border: 3px solid #000; border-radius: 15px; background: #fff;
@@ -134,28 +140,30 @@
         .msg.other { border-bottom-left-radius: 0; }
         .msg.me { background: #000; color: #fff; border-bottom-right-radius: 0; }
         
-        /* Дима выглядит как токсичный комментатор */
         .msg.dima { background: #ffeb3b; color: #000; border: 3px dashed #000; width: 100%; max-width: 100%; transform: rotate(-0.5deg);}
-        .msg-name { font-family: 'Impact', sans-serif; font-size: 14px; color: #d00; margin-bottom: 3px;}
+        .msg-name { font-family: 'Impact', sans-serif; font-size: 14px; background: #000; color: #fff; padding: 2px 5px; display: inline-block; margin-bottom: 5px;}
 
         .chat-input-area { display: flex; gap: 10px; margin-top: 10px; }
         .chat-input-area input { flex: 1; border: 3px solid #000; padding: 10px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 16px; }
         .chat-input-area button { background: #000; color: #fff; border: 3px solid #000; padding: 0 20px; font-family: 'Impact', sans-serif; font-size: 20px; cursor: pointer;}
 
-        /* --- МОДАЛКА TG (ОБМЕН) --- */
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;}
+        /* --- МОДАЛКИ (ФИЛЬТР И ТГ) --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;}
         .modal.active { display: flex; }
-        .modal-content { background: #fff; border: 4px solid #000; padding: 20px; box-shadow: 8px 8px 0 #000; width: 100%; max-width: 350px; text-align: center; transform: rotate(1deg);}
-        .modal-content h2 { color: #d00; margin-bottom: 10px;}
+        .modal-content { background: #fff; border: 4px solid #000; padding: 20px; box-shadow: 10px 10px 0 #000; width: 100%; max-width: 350px; text-align: center; transform: rotate(1deg);}
+        .modal-content h2 { color: #000; margin-bottom: 15px; background: #000; color: #fff; display: inline-block; padding: 2px 10px;}
         
-        .tg-link { color: #0088cc; font-size: 24px; font-weight: bold; margin: 15px 0; display: block; text-decoration: underline; word-break: break-all;}
-        
-        .big-btn { background: #fff; border: 3px solid #000; padding: 12px; font-family: 'Impact', sans-serif; font-size: 20px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 4px 4px 0 #000;}
+        /* Фильтр поля */
+        .filter-group { margin-bottom: 10px; text-align: left; }
+        .filter-group label { font-family: 'Impact', sans-serif; font-size: 14px; display: block; margin-bottom: 3px;}
+        .filter-group input, .filter-group select { width: 100%; border: 2px solid #000; padding: 8px; font-weight: bold; font-family: 'Courier New';}
+
+        .big-btn { background: #fff; border: 3px solid #000; padding: 12px; font-family: 'Impact', sans-serif; font-size: 18px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 4px 4px 0 #000;}
         .big-btn:active { transform: translate(4px, 4px); box-shadow: none;}
         .red-btn { background: #ff0044; color: #fff; display: none;}
 
         /* --- ЭКРАН 4: МОЙ ПРОФИЛЬ --- */
-        .profile-edit { background: #fff; border: 3px solid #000; padding: 15px; box-shadow: 6px 6px 0 #000;}
+        .profile-edit { background: #fff; border: 4px solid #000; padding: 15px; box-shadow: 8px 8px 0 #000;}
         
         .main-photo-edit { width: 100%; aspect-ratio: 1; border: 3px solid #000; background: #eee; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; cursor: pointer; }
         .main-photo-edit span { font-family: 'Impact', sans-serif; font-size: 16px; margin-top: 5px;}
@@ -165,24 +173,41 @@
         
         .input-group { margin-bottom: 15px; }
         .input-group label { display: block; font-family: 'Impact', sans-serif; font-size: 16px; margin-bottom: 5px; background: #000; color: #fff; padding: 2px 5px; display: inline-block;}
-        input, textarea { width: 100%; background: #fff; border: 3px solid #000; padding: 10px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 15px; }
-        
-        /* Табличка МОЖНО/НЕЗА */
-        .permission-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; border: 3px solid #000; }
-        .permission-table th, .permission-table td { border: 2px solid #000; padding: 8px; text-align: center; font-weight: bold;}
-        .permission-table th { background: #ddd; font-family: 'Impact', sans-serif;}
+        input, textarea, select { width: 100%; background: #fff; border: 3px solid #000; padding: 10px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 15px; }
 
         /* --- НИЖНЕЕ МЕНЮ --- */
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: #fff; border-top: 4px solid #000; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
         .nav-item { color: #aaa; font-family: 'Impact', sans-serif; font-size: 14px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
         .nav-item.active { color: #000; text-shadow: 1px 1px 0 #d00; }
         .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; fill: currentColor; }
-        
-        /* Бейджики */
         .badge { position: absolute; top: -5px; right: -10px; background: #d00; color: #fff; font-size: 12px; font-family: sans-serif; font-weight: bold; padding: 2px 6px; border: 2px solid #000; border-radius: 50%; transform: rotate(10deg);}
     </style>
 </head>
 <body>
+
+    <!-- МОДАЛКА ФИЛЬТРА -->
+    <div id="filter-modal" class="modal">
+        <div class="modal-content">
+            <h2>ФИЛЬТР</h2>
+            <div class="filter-group">
+                <label>ГОРОД</label>
+                <input type="text" placeholder="Москва">
+            </div>
+            <div class="filter-group">
+                <label>ВОЗРАСТ (ОТ И ДО)</label>
+                <input type="text" placeholder="18 - 25">
+            </div>
+            <div class="filter-group">
+                <label>ПОЛ</label>
+                <select>
+                    <option>Все равно</option>
+                    <option>Девушки</option>
+                    <option>Парни</option>
+                </select>
+            </div>
+            <button class="big-btn" onclick="closeFilter()">ПРИМЕНИТЬ</button>
+        </div>
+    </div>
 
     <!-- МОДАЛКА ОБМЕНА ТГ -->
     <div id="tg-modal" class="modal">
@@ -191,15 +216,12 @@
             <p id="tg-status-text" style="font-weight: bold; font-size: 14px; margin-top: 10px;">Отправь свой юз, чтобы начать</p>
             
             <button class="big-btn" id="tg-action-btn" onclick="clickTG()">ОТПРАВИТЬ ЮЗ</button>
-            
-            <!-- Тестовая кнопка -->
             <button class="big-btn" id="tg-fake-btn" style="display: none; font-size: 12px; background: #eee;" onclick="simulatePartnerClick()">[ТЕСТ: ВТОРОЙ НАЖАЛ]</button>
-
             <button class="big-btn red-btn" id="tg-red-btn" onclick="revealTG()">ТЫК СЮДА</button>
 
             <div id="tg-result" style="display: none;">
                 <p style="font-weight: bold; margin-top: 10px;">Лови юз этой шлюшки:</p>
-                <a href="https://t.me/anya_glitch" target="_blank" class="tg-link">@anya_glitch</a>
+                <a href="https://t.me/anya_glitch" target="_blank" class="tg-link" style="color:#0088cc; font-size: 20px; font-weight: bold;">@anya_glitch</a>
                 <button class="big-btn" onclick="closeTgModal()">ЗАКРЫТЬ</button>
             </div>
         </div>
@@ -207,7 +229,11 @@
 
     <!-- ЭКРАН 1: ЛЕНТА -->
     <div id="screen-feed" class="screen active">
-        <div class="header-title">АНКЕТА</div>
+        <div class="feed-header">
+            <div class="header-title">АНКЕТЫ ЮЗЕРОВ</div>
+            <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
+        </div>
+        
         <div class="profile-card">
             <h2>ВИКА, 21</h2>
             <div class="sub-info">Девушка • Москва</div>
@@ -215,14 +241,14 @@
             <div class="main-photo-square" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop');"></div>
             
             <div class="photo-row">
-                <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=200&auto=format&fit=crop'); background-size: cover;"></div>
-                <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=200&auto=format&fit=crop'); background-size: cover;"></div>
-                <div class="photo-rect">+</div>
+                <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=200&auto=format&fit=crop');"></div>
+                <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=200&auto=format&fit=crop');"></div>
+                <div class="photo-rect" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop');"></div>
             </div>
 
             <div class="qa-block"><div class="qa-q">Ты тварь дрожащая или право имеющая?</div><div class="qa-a">Я тварь дрожащая, но с амбициями.</div></div>
             <div class="qa-block"><div class="qa-q">За что тебе бы пожал руку сам Путин?</div><div class="qa-a">За то, что я ни разу не опоздала на самолет.</div></div>
-            <div class="qa-block note-block"><div class="qa-q">//ПРИМЕЧАНИЕ</div><div class="qa-a">Я люблю шизух.</div></div>
+            <div class="qa-block note-block"><div class="qa-q" style="background: #d00;">//ПРИМЕЧАНИЕ</div><div class="qa-a">Я люблю шизух.</div></div>
         </div>
         <div class="swipe-actions">
             <button class="swipe-btn" onclick="swipeAction('skip')">X</button>
@@ -318,6 +344,33 @@
                     <div class="chat-content"><div class="chat-name">АНЯ</div><div class="chat-last-msg">Слушай, а ты смотрела...</div></div>
                 </div>
             </div>
+            <div class="chat-item-wrapper">
+                <div class="delete-bg" onclick="deleteChat(this)">УДАЛИТЬ</div>
+                <div class="chat-item" onclick="openChat('kirill', 'КИРИЛЛ')">
+                    <div class="avatar-container">
+                        <div class="chat-avatar" style="background: url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=100') center/cover;"></div>
+                    </div>
+                    <div class="chat-content"><div class="chat-name">КИРИЛЛ</div><div class="chat-last-msg">Ты реально смотрела этот фильм?</div></div>
+                </div>
+            </div>
+            <div class="chat-item-wrapper">
+                <div class="delete-bg" onclick="deleteChat(this)">УДАЛИТЬ</div>
+                <div class="chat-item" onclick="openChat('dasha', 'ДАША')">
+                    <div class="avatar-container">
+                        <div class="chat-avatar" style="background: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100') center/cover;"></div>
+                    </div>
+                    <div class="chat-content"><div class="chat-name">ДАША</div><div class="chat-last-msg">Хорошо, договорились!</div></div>
+                </div>
+            </div>
+            <div class="chat-item-wrapper">
+                <div class="delete-bg" onclick="deleteChat(this)">УДАЛИТЬ</div>
+                <div class="chat-item" onclick="openChat('max', 'МАКС')">
+                    <div class="avatar-container">
+                        <div class="chat-avatar" style="background: url('https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=100') center/cover;"></div>
+                    </div>
+                    <div class="chat-content"><div class="chat-name">МАКС</div><div class="chat-last-msg">Скинь тот трек пж</div></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -350,7 +403,7 @@
             
             <div class="main-photo-edit">
                 <div style="font-size: 30px;">+</div>
-                <span>ГЛАВНОЕ ФОТО (КВАДРАТ)</span>
+                <span>ГЛАВНОЕ ФОТО</span>
             </div>
 
             <div class="upload-grid">
@@ -361,17 +414,8 @@
 
             <div class="input-group"><label>ИМЯ</label><input type="text" value="Вика"></div>
             <div class="input-group"><label>ВОЗРАСТ</label><input type="number" value="21"></div>
+            <div class="input-group"><label>ГОРОД</label><input type="text" value="Москва"></div>
             
-            <!-- ТАБЛИЧКА МОЖНО/НЕЗА -->
-            <table class="permission-table">
-                <tr><th>ЧТО</th><th>МОЖНО?</th></tr>
-                <tr><td>👁️</td><td>МОЖНО</td></tr>
-                <tr><td>🤐</td><td>МОЖНО</td></tr>
-                <tr><td>🧍‍♂️</td><td>НЕЗА</td></tr>
-                <tr><td>67</td><td>НЕЗА</td></tr>
-                <tr><td>👙</td><td>НЕЗА</td></tr>
-            </table>
-
             <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="2" placeholder="Твой ответ..."></textarea></div>
             <div class="input-group"><label>За что тебе бы пожал руку сам Путин?</label><textarea rows="2" placeholder="Твой ответ..."></textarea></div>
             <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" placeholder="Я люблю шизух..."></textarea></div>
@@ -401,8 +445,8 @@
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.setHeaderColor('#e8e8e8');
-        tg.setBackgroundColor('#e8e8e8');
+        tg.setHeaderColor('#ffffff');
+        tg.setBackgroundColor('#ffffff');
 
         function switchTab(tabId, element) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -412,6 +456,10 @@
                 element.classList.add('active');
             }
         }
+
+        // --- ФИЛЬТР ---
+        function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
+        function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
 
         // --- ЛОГИКА ОБМЕНА ТГ ---
         let myTGClicked = false;
