@@ -292,7 +292,6 @@
 
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         
-        // Привязка к аккаунту TG или генерация локального ID для веб-версии
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
         if (MY_USER_ID === 0) {
             let localId = localStorage.getItem('dimka_web_user_id');
@@ -309,7 +308,7 @@
         let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null };
         let profilesList = [];
         let currentProfile = null;
-        let isSwiping = false; // Защита от двойных кликов
+        let isSwiping = false; 
 
         window.onload = function() {
             try {
@@ -502,6 +501,10 @@
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
                 if(element) element.classList.add('active');
             }
+            
+            // Проверяем бейджик при каждом переключении вкладки!
+            checkBadge();
+
             if (tabId === 'matches') {
                 loadMatches();
             }
@@ -521,7 +524,6 @@
             if (fAge) url += '&age=' + encodeURIComponent(fAge);
             if (fGender && fGender !== 'Все равно') url += '&gender=' + encodeURIComponent(fGender);
 
-            // ДОБАВЛЕН cache: 'no-store', ЧТОБЫ НЕ БЫЛО СТАРЫХ АНКЕТ
             fetch(url, { cache: 'no-store' })
             .then(response => response.json())
             .then(profiles => {
@@ -579,7 +581,7 @@
                     <div class="view-qa view-note"><div class="view-q">//ПРИМЕЧАНИЕ</div><div class="view-a">${escapeHtml(currentProfile.note)}</div></div>
                 </div>
             `;
-            isSwiping = false; // Разблокируем кнопки для новой анкеты
+            isSwiping = false; 
         }
 
         function swipeAction(action) {
@@ -595,12 +597,11 @@
                 return;
             }
 
-            if (isSwiping) return; // Защита от двойного клика
+            if (isSwiping) return; 
             isSwiping = true;
 
             if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
             
-            // Блокируем кнопки визуально
             document.getElementById('btn-skip').style.opacity = '0.5';
             document.getElementById('btn-like').style.opacity = '0.5';
 
@@ -615,7 +616,6 @@
                 return response.json();
             })
             .then(data => {
-                // Возвращаем кнопки
                 document.getElementById('btn-skip').style.opacity = '1';
                 document.getElementById('btn-like').style.opacity = '1';
                 
@@ -629,7 +629,6 @@
                 document.getElementById('btn-like').style.opacity = '1';
                 isSwiping = false;
                 tg.showAlert("Ошибка сети при лайке: " + error.message);
-                // Не листаем анкету, чтобы можно было попробовать снова
             });
         }
 
