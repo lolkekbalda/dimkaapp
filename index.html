@@ -291,19 +291,30 @@
         tg.setBackgroundColor('#c9c6c1');
 
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
+        
+        // --- ЖЕСТКАЯ ПРИВЯЗКА К АККАУНТУ ---
+        // Берем ID из телеги. Если открыто в браузере, берем из памяти или генерим новый.
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
+        if (MY_USER_ID === 0) {
+            let localId = localStorage.getItem('dimka_web_user_id');
+            if (!localId) {
+                localId = Math.floor(100000 + Math.random() * 900000);
+                localStorage.setItem('dimka_web_user_id', localId);
+            }
+            MY_USER_ID = parseInt(localId);
+        }
+
+        // У каждого свой уникальный ключ в памяти!
+        const PROFILE_KEY = 'dimka_profile_' + MY_USER_ID;
+        const WELCOME_KEY = 'dimka_welcome_' + MY_USER_ID;
 
         let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null };
         let profilesList = [];
         let currentProfile = null;
 
         window.onload = function() {
-            if (MY_USER_ID !== 0) {
-                localStorage.setItem('dimka_tg_id', MY_USER_ID);
-            }
-
             try {
-                const saved = localStorage.getItem('dimka_saved_profile');
+                const saved = localStorage.getItem(PROFILE_KEY);
                 if (saved) { userProfile = JSON.parse(saved); loadProfileData(); updatePhotoUI(); }
             } catch(e) {}
             
@@ -312,30 +323,30 @@
                 setTimeout(() => { 
                     document.getElementById('splash-screen').style.display = 'none'; 
                     
-                    const welcomeShown = localStorage.getItem('dimka_welcome_shown');
+                    const welcomeShown = localStorage.getItem(WELCOME_KEY);
                     if (!welcomeShown) {
                         document.getElementById('welcome-modal').style.display = 'flex'; 
-                    } else if (!localStorage.getItem('dimka_saved_profile')) {
+                    } else if (!localStorage.getItem(PROFILE_KEY)) {
                         switchTab('onboarding'); 
                     } else {
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
-                        checkBadge(); // Проверяем уведомления при старте
+                        checkBadge(); 
                     }
                 }, 500);
             }, 2500);
         }
 
         function finishWelcome() { 
-            localStorage.setItem('dimka_welcome_shown', 'true');
+            localStorage.setItem(WELCOME_KEY, 'true');
             document.getElementById('welcome-modal').style.display = 'none'; 
-            if (localStorage.getItem('dimka_saved_profile')) {
+            if (localStorage.getItem(PROFILE_KEY)) {
                 switchTab('profile', document.querySelectorAll('.nav-item')[3]);
             } else {
                 switchTab('onboarding'); 
             }
         }
 
-        function saveToStorage() { try { localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile)); } catch(e) {} }
+        function saveToStorage() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile)); } catch(e) {} }
 
         function updateMatchesBadge(count) {
             const badge = document.getElementById('matches-badge');
@@ -424,10 +435,6 @@
             fetch(API_URL + '/save_profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataToSend) })
             .then(res => res.json()).then(data => { 
                 if (data.status === 'success') {
-                    if(data.my_id && MY_USER_ID === 0) {
-                        MY_USER_ID = data.my_id;
-                        localStorage.setItem('dimka_tg_id', MY_USER_ID);
-                    }
                     tg.showAlert("✅ Анкета сохранена!"); 
                 } else {
                     tg.showAlert("❌ Ошибка: " + data.message); 
@@ -579,11 +586,11 @@
             })
             .then(response => response.json())
             .then(data => {
-                // Убрали надоедливый алерт, просто листаем дальше
+                // ВСЁ, НИКАКИХ АЛЕРТОВ, ПРОСТО ЛИСТАЕМ ДАЛЬШЕ
                 showNextProfile();
             })
             .catch(error => {
-                tg.showAlert("Ошибка: " + error.message);
+                tg.showAlert("Ошибка сети: " + error.message);
                 showNextProfile();
             });
         }
@@ -604,7 +611,7 @@
             .then(likes => {
                 const block = document.getElementById('likes-me-block');
                 document.getElementById('likes-count').innerText = likes.length;
-                updateMatchesBadge(likes.length); // Обновляем бейджик
+                updateMatchesBadge(likes.length); 
 
                 if (likes.length > 0) {
                     block.style.display = 'block';
@@ -670,10 +677,8 @@
             })
             .then(r => r.json())
             .then(data => {
-                if (data.status === 'match') {
-                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                }
-                loadMatches(); // Перезагружаем список (он сразу перескочит в "Взаимно")
+                // При лайке из мэтчей просто перезагружаем список, чтобы он перепрыгнул в "Взаимно"
+                loadMatches(); 
             })
             .catch(e => tg.showAlert("Ошибка: " + e.message));
         }
