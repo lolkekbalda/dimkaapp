@@ -102,7 +102,7 @@
         .start-btn { background: var(--black); color: var(--red-dust); border: 2px solid var(--red-dust); padding: 20px 30px; font-family: 'Impact', sans-serif; font-size: 26px; cursor: pointer; text-transform: uppercase; box-shadow: 5px 5px 0 var(--red-dust); }
         
         .swipe-controls { display: flex; justify-content: space-around; margin-top: 20px; }
-        .swipe-btn { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--black); font-family: 'Impact'; font-size: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.2); }
+        .swipe-btn { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--black); font-family: 'Impact'; font-size: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.2); transition: opacity 0.2s; }
         .swipe-btn.skip { background: #ccc; color: var(--black); }
         .swipe-btn.like { background: #a3e635; color: var(--black); }
         
@@ -222,8 +222,8 @@
         <div id="feed-profiles" style="display: none;">
             <div id="current-profile-card"></div>
             <div class="swipe-controls">
-                <div class="swipe-btn skip" onclick="swipeAction('skip')">✖</div>
-                <div class="swipe-btn like" onclick="swipeAction('like')">✓</div>
+                <div class="swipe-btn skip" id="btn-skip" onclick="swipeAction('skip')">✖</div>
+                <div class="swipe-btn like" id="btn-like" onclick="swipeAction('like')">✓</div>
             </div>
         </div>
     </div>
@@ -292,8 +292,7 @@
 
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         
-        // --- ЖЕСТКАЯ ПРИВЯЗКА К АККАУНТУ ---
-        // Берем ID из телеги. Если открыто в браузере, берем из памяти или генерим новый.
+        // Привязка к аккаунту TG или генерация локального ID для веб-версии
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
         if (MY_USER_ID === 0) {
             let localId = localStorage.getItem('dimka_web_user_id');
@@ -304,13 +303,13 @@
             MY_USER_ID = parseInt(localId);
         }
 
-        // У каждого свой уникальный ключ в памяти!
         const PROFILE_KEY = 'dimka_profile_' + MY_USER_ID;
         const WELCOME_KEY = 'dimka_welcome_' + MY_USER_ID;
 
         let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null };
         let profilesList = [];
         let currentProfile = null;
+        let isSwiping = false; // Защита от двойных кликов
 
         window.onload = function() {
             try {
@@ -361,7 +360,7 @@
 
         function checkBadge() {
             if (!MY_USER_ID) return;
-            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID)
+            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
             .then(likes => updateMatchesBadge(likes.length))
             .catch(e => console.error('Badge check error:', e));
@@ -432,7 +431,12 @@
                 photo2: userProfile.photo2,
                 photo3: userProfile.photo3
             };
-            fetch(API_URL + '/save_profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataToSend) })
+            fetch(API_URL + '/save_profile', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(dataToSend),
+                cache: 'no-store'
+            })
             .then(res => res.json()).then(data => { 
                 if (data.status === 'success') {
                     tg.showAlert("✅ Анкета сохранена!"); 
@@ -440,7 +444,7 @@
                     tg.showAlert("❌ Ошибка: " + data.message); 
                 }
             })
-            .catch(err => tg.showAlert("❌ Ошибка сети."));
+            .catch(err => tg.showAlert("❌ Ошибка сети при сохранении."));
         }
 
         function saveOnboarding() {
@@ -517,7 +521,8 @@
             if (fAge) url += '&age=' + encodeURIComponent(fAge);
             if (fGender && fGender !== 'Все равно') url += '&gender=' + encodeURIComponent(fGender);
 
-            fetch(url)
+            // ДОБАВЛЕН cache: 'no-store', ЧТОБЫ НЕ БЫЛО СТАРЫХ АНКЕТ
+            fetch(url, { cache: 'no-store' })
             .then(response => response.json())
             .then(profiles => {
                 profilesList = profiles;
@@ -574,24 +579,57 @@
                     <div class="view-qa view-note"><div class="view-q">//ПРИМЕЧАНИЕ</div><div class="view-a">${escapeHtml(currentProfile.note)}</div></div>
                 </div>
             `;
+            isSwiping = false; // Разблокируем кнопки для новой анкеты
         }
 
         function swipeAction(action) {
-            if (!currentProfile) return;
+            if (!currentProfile) {
+                tg.showAlert("Ошибка: анкета не загружена, подожди...");
+                return;
+            }
+            
+            const targetId = currentProfile.user_id;
+            if (!targetId) {
+                tg.showAlert("Ошибка: некорректный ID анкеты");
+                showNextProfile();
+                return;
+            }
+
+            if (isSwiping) return; // Защита от двойного клика
+            isSwiping = true;
+
             if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            
+            // Блокируем кнопки визуально
+            document.getElementById('btn-skip').style.opacity = '0.5';
+            document.getElementById('btn-like').style.opacity = '0.5';
+
             fetch(API_URL + '/swipe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: MY_USER_ID, target_id: currentProfile.user_id, action: action })
+                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
+                cache: 'no-store'
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
             .then(data => {
-                // ВСЁ, НИКАКИХ АЛЕРТОВ, ПРОСТО ЛИСТАЕМ ДАЛЬШЕ
+                // Возвращаем кнопки
+                document.getElementById('btn-skip').style.opacity = '1';
+                document.getElementById('btn-like').style.opacity = '1';
+                
+                if (data.status === 'error') {
+                    tg.showAlert("Ошибка сервера: " + data.message);
+                }
                 showNextProfile();
             })
             .catch(error => {
-                tg.showAlert("Ошибка сети: " + error.message);
-                showNextProfile();
+                document.getElementById('btn-skip').style.opacity = '1';
+                document.getElementById('btn-like').style.opacity = '1';
+                isSwiping = false;
+                tg.showAlert("Ошибка сети при лайке: " + error.message);
+                // Не листаем анкету, чтобы можно было попробовать снова
             });
         }
 
@@ -606,7 +644,7 @@
                 return;
             }
 
-            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID)
+            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
             .then(likes => {
                 const block = document.getElementById('likes-me-block');
@@ -635,7 +673,7 @@
             })
             .catch(e => console.error('likes_me:', e));
 
-            fetch(API_URL + '/get_matches?user_id=' + MY_USER_ID)
+            fetch(API_URL + '/get_matches?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
             .then(matches => {
                 const block = document.getElementById('mutual-block');
@@ -673,11 +711,11 @@
             fetch(API_URL + '/swipe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action })
+                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
+                cache: 'no-store'
             })
             .then(r => r.json())
             .then(data => {
-                // При лайке из мэтчей просто перезагружаем список, чтобы он перепрыгнул в "Взаимно"
                 loadMatches(); 
             })
             .catch(e => tg.showAlert("Ошибка: " + e.message));
