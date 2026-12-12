@@ -11,62 +11,30 @@
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body { overflow-x: hidden; }
         body { background-color: var(--bg-dust); color: var(--black); font-family: 'Courier New', monospace; height: 100vh; display: flex; flex-direction: column; position: relative; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E"); }
-
+        
         /* --- КИБЕРПАНК ЗАГРУЗКА --- */
-        #splash-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #050505; z-index: 9999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            transition: opacity 0.5s ease;
-            background-image:
-                linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px);
-            background-size: 30px 30px;
-        }
-        #splash-screen::before {
-            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
-        }
-        .glitch-text {
-            font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold;
-            color: var(--neon); text-transform: uppercase; text-align: center;
-            position: relative; text-shadow: 0 0 10px var(--neon);
-            animation: glitch 1.5s infinite;
-        }
-        .glitch-text::before, .glitch-text::after {
-            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-        }
-        .glitch-text::before {
-            left: 2px; text-shadow: -2px 0 var(--red-dust); clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse;
-        }
-        .glitch-text::after {
-            left: -2px; text-shadow: -2px 0 blue; clip: rect(85px, 550px, 140px, 0); animation: glitch-anim2 2.5s infinite linear alternate-reverse;
-        }
-        @keyframes glitch-anim {
-            0% { clip: rect(10px, 9999px, 83px, 0); } 20% { clip: rect(62px, 9999px, 12px, 0); }
-            40% { clip: rect(33px, 9999px, 74px, 0); } 60% { clip: rect(86px, 9999px, 34px, 0); }
-            80% { clip: rect(51px, 9999px, 92px, 0); } 100% { clip: rect(21px, 9999px, 55px, 0); }
-        }
-        @keyframes glitch-anim2 {
-            0% { clip: rect(65px, 9999px, 100px, 0); } 20% { clip: rect(12px, 9999px, 60px, 0); }
-            40% { clip: rect(85px, 9999px, 20px, 0); } 60% { clip: rect(45px, 9999px, 80px, 0); }
-            80% { clip: rect(10px, 9999px, 50px, 0); } 100% { clip: rect(70px, 9999px, 30px, 0); }
-        }
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050505; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; background-image: linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px); background-size: 30px 30px; }
+        #splash-screen::before { content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none; }
+        .glitch-text { font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; color: var(--neon); text-transform: uppercase; text-align: center; position: relative; text-shadow: 0 0 10px var(--neon); animation: glitch 1.5s infinite; }
+        .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .glitch-text::before { left: 2px; text-shadow: -2px 0 var(--red-dust); clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse; }
+        .glitch-text::after { left: -2px; text-shadow: -2px 0 blue; clip: rect(85px, 550px, 140px, 0); animation: glitch-anim2 2.5s infinite linear alternate-reverse; }
+        @keyframes glitch-anim { 0% { clip: rect(10px, 9999px, 83px, 0); } 20% { clip: rect(62px, 9999px, 12px, 0); } 40% { clip: rect(33px, 9999px, 74px, 0); } 60% { clip: rect(86px, 9999px, 34px, 0); } 80% { clip: rect(51px, 9999px, 92px, 0); } 100% { clip: rect(21px, 9999px, 55px, 0); } }
+        @keyframes glitch-anim2 { 0% { clip: rect(65px, 9999px, 100px, 0); } 20% { clip: rect(12px, 9999px, 60px, 0); } 40% { clip: rect(85px, 9999px, 20px, 0); } 60% { clip: rect(45px, 9999px, 80px, 0); } 80% { clip: rect(10px, 9999px, 50px, 0); } 100% { clip: rect(70px, 9999px, 30px, 0); } }
         .loading-bar { width: 50%; height: 4px; background: #222; margin-top: 30px; border-radius: 2px; overflow: hidden; }
         .loading-bar-inner { width: 0%; height: 100%; background: var(--red-dust); box-shadow: 0 0 10px var(--red-dust); animation: load 2s forwards; }
         @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
-
+        
         #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(220, 83, 77, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
         .welcome-content { background: var(--paper); border: 4px solid var(--black); padding: 25px; box-shadow: 10px 10px 0 rgba(0,0,0,0.3); text-align: center; max-width: 350px; }
         .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 26px; color: var(--red-dust); margin-bottom: 15px; text-transform: uppercase;}
         .welcome-content p { font-weight: bold; font-size: 15px; line-height: 1.4; margin-bottom: 20px; color: #333; }
-
+        
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
         .modal.active { display: flex; }
         .modal-content { background: var(--paper); border: 4px solid var(--black); padding: 20px; box-shadow: 8px 8px 0 var(--red-dust); width: 100%; max-width: 350px;}
         .modal-content h2 { font-family: 'Impact'; font-size: 24px; color: var(--red-dust); text-align: center; margin-bottom: 15px; text-transform: uppercase;}
-
+        
         .screen { flex: 1; display: none; flex-direction: column; padding: 15px; padding-bottom: 75px; overflow-y: auto; }
         .screen.active { display: flex; }
         .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;}
@@ -74,11 +42,11 @@
         .feed-header .header-title { margin-bottom: 0; font-size: 20px; }
         .filter-btn { font-family: 'Impact', sans-serif; font-size: 16px; border: 2px solid var(--black); background: var(--paper); padding: 6px 12px; cursor: pointer; box-shadow: 3px 3px 0 var(--red-dust); }
         .filter-btn:active { transform: translate(3px, 3px); box-shadow: none; }
-
+        
         .onboarding-header { text-align: center; margin-bottom: 20px; }
         .onboarding-header h1 { font-family: 'Impact', sans-serif; font-size: 34px; color: var(--red-dust); text-transform: uppercase; margin-bottom: 5px; text-shadow: 2px 2px 0 #000;}
         .onboarding-header p { font-size: 16px; font-weight: bold; color: var(--black); background: var(--paper); display: inline-block; padding: 2px 8px; }
-
+        
         .form-container { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); }
         .photos-section { margin-bottom: 15px; }
         .main-photo { width: 100%; height: 200px; border: 3px solid var(--black); background: #b0b0b0; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; margin-bottom: 5px; background-size: cover; background-position: center; }
@@ -87,11 +55,17 @@
         .input-group { margin-bottom: 10px; }
         .input-group label { display: block; font-family: 'Impact', sans-serif; font-size: 15px; margin-bottom: 3px; background: var(--black); color: var(--paper); padding: 2px 6px; display: inline-block;}
         input, textarea, select { width: 100%; background: var(--paper); border: 2px solid var(--black); padding: 10px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 15px; }
-
+        
         .profile-view { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); margin-bottom: 15px;}
-        .view-main-photo { width: 100%; height: 250px; border: 3px solid var(--black); background: #ccc; margin-bottom: 10px; background-size: cover; background-position: center;}
-        .view-photo-row { display: flex; gap: 5px; margin-bottom: 15px; }
-        .view-photo-rect { flex: 1; height: 90px; border: 2px solid var(--black); background: #ccc; background-size: cover; background-position: center;}
+        
+        /* --- НОВАЯ СЕТКА ДЛЯ ФОТОК --- */
+        .photo-grid-main { width: 100%; height: 250px; border: 3px solid var(--black); background: #ccc center/cover no-repeat; margin-bottom: 5px; }
+        .extra-photos-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+        .extra-photo-row { display: flex; gap: 5px; width: 100%; }
+        .extra-photo-item { border: 2px solid var(--black); background: #ccc center/cover no-repeat; }
+        .extra-photo-full { width: 100%; height: 120px; }
+        .extra-photo-half { flex: 1; height: 90px; }
+
         .view-name { font-family: 'Impact', sans-serif; font-size: 28px; text-transform: uppercase; margin-bottom: 2px;}
         .view-sub { font-size: 16px; font-weight: bold; color: var(--red-dust); text-transform: uppercase; border-bottom: 3px dashed var(--black); padding-bottom: 5px; margin-bottom: 15px;}
         .view-qa { border: 3px solid var(--black); padding: 10px; margin-bottom: 10px; background: #fff;}
@@ -99,67 +73,39 @@
         .view-a { font-size: 16px; font-weight: bold; }
         .view-note { background: var(--red-dust); border-color: var(--black); color: #fff; transform: rotate(-1deg); }
         .view-note .view-q { background: #000; color: var(--red-dust); }
-
+        
         .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1;}
         .empty-state h2 { font-size: 40px; color: #888; text-transform: uppercase; font-family: 'Impact';}
         .green-elephant { font-size: 100px; margin-top: 10px; filter: sepia(1) hue-rotate(90deg) saturate(2) brightness(0.8); }
-
+        
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: var(--paper); border-top: 3px solid var(--black); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
         .nav-item { color: #777; font-family: 'Impact', sans-serif; font-size: 12px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
         .nav-item.active { color: var(--black); text-shadow: 2px 2px 0 var(--red-dust); }
         .nav-item svg { width: 24px; height: 24px; margin-bottom: 2px; fill: currentColor; }
-
+        
         .big-btn { background: var(--paper); border: 3px solid var(--black); padding: 12px; font-family: 'Impact', sans-serif; font-size: 18px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 4px 4px 0 var(--black); text-transform: uppercase;}
         .big-btn:active { transform: translate(4px, 4px); box-shadow: none;}
         .red-btn { background: var(--red-dust); color: #fff; }
-
+        
         .start-card { height: 350px; border: 4px dashed var(--black); display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.05); margin-top: 30px;}
         .start-btn { background: var(--black); color: var(--red-dust); border: 2px solid var(--red-dust); padding: 20px 30px; font-family: 'Impact', sans-serif; font-size: 26px; cursor: pointer; text-transform: uppercase; box-shadow: 5px 5px 0 var(--red-dust); }
-
+        
         .swipe-controls { display: flex; justify-content: space-around; margin-top: 20px; }
         .swipe-btn { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--black); font-family: 'Impact'; font-size: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.2); }
         .swipe-btn.skip { background: #ccc; color: var(--black); }
         .swipe-btn.like { background: #a3e635; color: var(--black); }
-
+        
         /* --- MINI PROFILE (для мэтчей и лайков) --- */
-        .mini-profile {
-            background: var(--paper);
-            border: 3px solid var(--black);
-            padding: 8px;
-            margin-bottom: 8px;
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            box-shadow: 3px 3px 0 var(--red-dust);
-        }
-        .mini-photo {
-            width: 60px; height: 60px; flex-shrink: 0;
-            border: 2px solid var(--black);
-            background: #b0b0b0 center/cover no-repeat;
-        }
+        .mini-profile { background: var(--paper); border: 3px solid var(--black); padding: 8px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 3px 3px 0 var(--red-dust); }
+        .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border: 2px solid var(--black); background: #b0b0b0 center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
-        .mini-name {
-            font-family: 'Impact', sans-serif; font-size: 16px; text-transform: uppercase;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .mini-sub {
-            font-size: 12px; color: #666; font-weight: bold; text-transform: uppercase;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
+        .mini-name { font-family: 'Impact', sans-serif; font-size: 16px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-sub { font-size: 12px; color: #666; font-weight: bold; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .mini-actions { display: flex; gap: 5px; flex-shrink: 0; }
-        .mini-btn {
-            width: 42px; height: 42px;
-            border: 2px solid var(--black);
-            font-family: 'Impact', sans-serif; font-size: 18px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            box-shadow: 2px 2px 0 rgba(0,0,0,0.2); padding: 0;
-        }
+        .mini-btn { width: 42px; height: 42px; border: 2px solid var(--black); font-family: 'Impact', sans-serif; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0 rgba(0,0,0,0.2); padding: 0; }
         .mini-btn.skip { background: #ccc; }
         .mini-btn.like { background: #a3e635; }
-        .mini-btn.write {
-            width: auto; padding: 0 10px;
-            background: var(--black); color: var(--red-dust); font-size: 12px;
-        }
+        .mini-btn.write { width: auto; padding: 0 10px; background: var(--black); color: var(--red-dust); font-size: 12px; }
         .mini-btn:active { transform: translate(2px, 2px); box-shadow: none; }
     </style>
 </head>
@@ -168,14 +114,13 @@
     <input type="file" id="input-photo-1" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p1')">
     <input type="file" id="input-photo-2" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p2')">
     <input type="file" id="input-photo-3" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p3')">
-
-    <!-- КИБЕРПАНК ЗАГРУЗКА -->
+    
     <div id="splash-screen">
         <div class="glitch-text" data-text="ДИМКА ГРУЗИТ">ДИМКА ГРУЗИТ</div>
         <div style="color: var(--red-dust); font-family: monospace; font-size: 16px; margin-top: 10px; text-transform: uppercase;">Не обессудь...</div>
         <div class="loading-bar"><div class="loading-bar-inner"></div></div>
     </div>
-
+    
     <div id="welcome-modal">
         <div class="welcome-content">
             <h2>Димка рад тебя видеть!</h2>
@@ -183,7 +128,7 @@
             <button class="big-btn red-btn" onclick="finishWelcome()">ПОНЯЛ, ПОГНАЛИ</button>
         </div>
     </div>
-
+    
     <div id="filter-modal" class="modal">
         <div class="modal-content">
             <h2>ФИЛЬТР</h2>
@@ -194,7 +139,7 @@
             <button class="big-btn" onclick="closeFilter()" style="margin-top: 5px;">ОТМЕНА</button>
         </div>
     </div>
-
+    
     <div id="screen-onboarding" class="screen">
         <div class="onboarding-header"><h1>ТВОЯ АНКЕТА</h1><p>бро заполни быстрее</p></div>
         <div class="form-container">
@@ -216,13 +161,19 @@
             <button class="big-btn red-btn" onclick="saveOnboarding()">СОХРАНИТЬ</button>
         </div>
     </div>
-
+    
     <div id="screen-profile" class="screen">
         <div class="header-title" style="align-self: center; margin-bottom: 15px;">ТВОЯ АНКЕТА</div>
         <div id="profile-view-mode">
             <div class="profile-view">
-                <div class="view-main-photo" id="v-photo-main"></div>
-                <div class="view-photo-row"><div class="view-photo-rect" id="v-photo-1"></div><div class="view-photo-rect" id="v-photo-2"></div><div class="view-photo-rect" id="v-photo-3"></div></div>
+                <div class="photo-grid-main" id="v-photo-main"></div>
+                <div class="extra-photos-grid" id="v-extra-photos">
+                    <div class="extra-photo-item extra-photo-full" id="v-photo-1" style="display: none;"></div>
+                    <div class="extra-photo-row">
+                        <div class="extra-photo-item extra-photo-half" id="v-photo-2" style="display: none;"></div>
+                        <div class="extra-photo-item extra-photo-half" id="v-photo-3" style="display: none;"></div>
+                    </div>
+                </div>
                 <div class="view-name" id="v-name">Имя</div><div class="view-sub" id="v-sub">Пол • Возраст • Город</div>
                 <div class="view-qa"><div class="view-q">Ты тварь дрожащая или право имеющая?</div><div class="view-a" id="v-q1">Ответ...</div></div>
                 <div class="view-qa"><div class="view-q">За что тебе пожал бы руку сам Путин?</div><div class="view-a" id="v-q2">Ответ...</div></div>
@@ -248,7 +199,7 @@
             </div>
         </div>
     </div>
-
+    
     <div id="screen-feed" class="screen">
         <div class="feed-header">
             <div class="header-title">АНКЕТЫ</div>
@@ -288,12 +239,12 @@
             <p style="font-weight: bold; color: #666; margin-top: 10px;">Пока никого нет, лох</p>
         </div>
     </div>
-
+    
     <div id="screen-chats" class="screen">
         <div class="header-title" style="align-self: center; margin-bottom: 15px;">ЧАТЫ</div>
         <div id="empty-chats" class="empty-state"><h2>пусто</h2><span class="green-elephant">🐘</span></div>
     </div>
-
+    
     <div class="bottom-nav" id="main-nav">
         <div class="nav-item" onclick="switchTab('feed', this)"><svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.5 14.2H4.5L12 5.8z"/></svg>ЛЕНТА</div>
         <div class="nav-item" onclick="switchTab('matches', this)"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>МЭТЧИ</div>
@@ -307,7 +258,7 @@
         tg.setHeaderColor('#c9c6c1');
         tg.setBackgroundColor('#c9c6c1');
 
-        const API_URL = "https://lol-kiroyro.waw0.amvera.tech";
+        const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
 
         let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null };
@@ -315,10 +266,7 @@
         let currentProfile = null;
 
         window.onload = function() {
-            const savedTgId = localStorage.getItem('dimka_tg_id');
-            if (MY_USER_ID !== 0 && savedTgId && savedTgId != MY_USER_ID) {
-                localStorage.removeItem('dimka_saved_profile');
-            }
+            // УБРАЛИ КРИВУЮ ОЧИСТКУ, которая сносила анкету
             if (MY_USER_ID !== 0) {
                 localStorage.setItem('dimka_tg_id', MY_USER_ID);
             }
@@ -327,13 +275,17 @@
                 const saved = localStorage.getItem('dimka_saved_profile');
                 if (saved) { userProfile = JSON.parse(saved); loadProfileData(); updatePhotoUI(); }
             } catch(e) {}
-
+            
             setTimeout(() => {
                 document.getElementById('splash-screen').style.opacity = '0';
-                setTimeout(() => {
-                    document.getElementById('splash-screen').style.display = 'none';
-                    if (!localStorage.getItem('dimka_saved_profile')) {
-                        document.getElementById('welcome-modal').style.display = 'flex';
+                setTimeout(() => { 
+                    document.getElementById('splash-screen').style.display = 'none'; 
+                    
+                    const welcomeShown = localStorage.getItem('dimka_welcome_shown');
+                    if (!welcomeShown) {
+                        document.getElementById('welcome-modal').style.display = 'flex'; 
+                    } else if (!localStorage.getItem('dimka_saved_profile')) {
+                        switchTab('onboarding'); // Если приветствие было, но анкеты нет
                     } else {
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
                     }
@@ -341,7 +293,16 @@
             }, 2500);
         }
 
-        function finishWelcome() { document.getElementById('welcome-modal').style.display = 'none'; switchTab('onboarding'); }
+        function finishWelcome() { 
+            localStorage.setItem('dimka_welcome_shown', 'true');
+            document.getElementById('welcome-modal').style.display = 'none'; 
+            if (localStorage.getItem('dimka_saved_profile')) {
+                switchTab('profile', document.querySelectorAll('.nav-item')[3]);
+            } else {
+                switchTab('onboarding'); 
+            }
+        }
+
         function saveToStorage() { try { localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile)); } catch(e) {} }
 
         function uploadPhoto(event, type) {
@@ -371,31 +332,55 @@
                 document.getElementById('onb-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('onb-photo-1-box').innerText = '';
                 document.getElementById('edit-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('edit-photo-1-box').innerText = '';
                 document.getElementById('v-photo-1').style.backgroundImage = `url(${userProfile.photo1})`;
+                document.getElementById('v-photo-1').style.display = 'block';
             }
             if (userProfile.photo2) {
                 document.getElementById('onb-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('onb-photo-2-box').innerText = '';
                 document.getElementById('edit-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('edit-photo-2-box').innerText = '';
                 document.getElementById('v-photo-2').style.backgroundImage = `url(${userProfile.photo2})`;
+                document.getElementById('v-photo-2').style.display = 'block';
             }
             if (userProfile.photo3) {
                 document.getElementById('onb-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('onb-photo-3-box').innerText = '';
                 document.getElementById('edit-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('edit-photo-3-box').innerText = '';
                 document.getElementById('v-photo-3').style.backgroundImage = `url(${userProfile.photo3})`;
+                document.getElementById('v-photo-3').style.display = 'block';
+            }
+
+            // Показываем блок с доп. фотками только если они есть
+            const extraPhotosContainer = document.getElementById('v-extra-photos');
+            if (userProfile.photo1 || userProfile.photo2 || userProfile.photo3) {
+                extraPhotosContainer.style.display = 'flex';
+            } else {
+                extraPhotosContainer.style.display = 'none';
             }
         }
 
         function sendDataToBot() {
-            const dataToSend = { user_id: MY_USER_ID, name: userProfile.name, age: userProfile.age, gender: userProfile.gender, city: userProfile.city, q1: userProfile.q1, q2: userProfile.q2, note: userProfile.note };
+            const dataToSend = { 
+                user_id: MY_USER_ID, 
+                name: userProfile.name, 
+                age: userProfile.age, 
+                gender: userProfile.gender, 
+                city: userProfile.city, 
+                q1: userProfile.q1, 
+                q2: userProfile.q2, 
+                note: userProfile.note,
+                photoMain: userProfile.photoMain,
+                photo1: userProfile.photo1,
+                photo2: userProfile.photo2,
+                photo3: userProfile.photo3
+            };
             fetch(API_URL + '/save_profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataToSend) })
-            .then(res => res.json()).then(data => {
+            .then(res => res.json()).then(data => { 
                 if (data.status === 'success') {
                     if(data.my_id && MY_USER_ID === 0) {
                         MY_USER_ID = data.my_id;
                         localStorage.setItem('dimka_tg_id', MY_USER_ID);
                     }
-                    tg.showAlert("✅ Анкета сохранена!");
+                    tg.showAlert("✅ Анкета сохранена!"); 
                 } else {
-                    tg.showAlert("❌ Ошибка: " + data.message);
+                    tg.showAlert("❌ Ошибка: " + data.message); 
                 }
             })
             .catch(err => tg.showAlert("❌ Ошибка сети."));
@@ -469,8 +454,8 @@
             let url = API_URL + '/get_profiles?user_id=' + MY_USER_ID;
             const fCity = document.getElementById('f-city').value;
             const fAge = document.getElementById('f-age').value;
-            const fGender = document.getElementById('f-gender').value;
-
+            const fGender = document.getElementById('f-gender').value; 
+            
             if (fCity) url += '&city=' + encodeURIComponent(fCity);
             if (fAge) url += '&age=' + encodeURIComponent(fAge);
             if (fGender && fGender !== 'Все равно') url += '&gender=' + encodeURIComponent(fGender);
@@ -488,19 +473,45 @@
 
         function showNextProfile() {
             const cardContainer = document.getElementById('current-profile-card');
-
-            // если анкеты кончились — перезагружаем их (крутим по кругу)
             if (profilesList.length === 0) {
+                if (currentProfile === null) {
+                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились, лох.</p></div>';
+                    return;
+                }
                 cardContainer.innerHTML = '<h2 style="text-align:center; font-family: Impact; color: #888;">ПЕРЕЗАПУСК...</h2>';
+                currentProfile = null;
                 startSwiping();
                 return;
             }
-
             currentProfile = profilesList.shift();
+
+            // Логика отрисовки фоток
+            let photosHtml = '';
+            let mainPhotoUrl = currentProfile.photoMain ? currentProfile.photoMain : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop';
+            
+            photosHtml += `<div class="photo-grid-main" style="background-image: url('${mainPhotoUrl}')"></div>`;
+            
+            let p1 = currentProfile.photo1;
+            let p2 = currentProfile.photo2;
+            let p3 = currentProfile.photo3;
+
+            if (p1 || p2 || p3) {
+                photosHtml += `<div class="extra-photos-grid">`;
+                if (p1) {
+                    photosHtml += `<div class="extra-photo-item extra-photo-full" style="background-image: url('${p1}')"></div>`;
+                }
+                if (p2 || p3) {
+                    photosHtml += `<div class="extra-photo-row">`;
+                    if (p2) photosHtml += `<div class="extra-photo-item extra-photo-half" style="background-image: url('${p2}')"></div>`;
+                    if (p3) photosHtml += `<div class="extra-photo-item extra-photo-half" style="background-image: url('${p3}')"></div>`;
+                    photosHtml += `</div>`;
+                }
+                photosHtml += `</div>`;
+            }
+
             cardContainer.innerHTML = `
                 <div class="profile-view">
-                    <div class="view-main-photo" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop');"></div>
-                    <div class="view-photo-row"><div class="view-photo-rect"></div><div class="view-photo-rect"></div><div class="view-photo-rect"></div></div>
+                    ${photosHtml}
                     <div class="view-name">${escapeHtml(currentProfile.name)}, ${escapeHtml(currentProfile.age)}</div>
                     <div class="view-sub">${escapeHtml(currentProfile.gender)} • ${escapeHtml(currentProfile.city)}</div>
                     <div class="view-qa"><div class="view-q">Ты тварь дрожащая или право имеющая?</div><div class="view-a">${escapeHtml(currentProfile.q1)}</div></div>
@@ -520,8 +531,8 @@
             })
             .then(response => response.json())
             .then(data => {
-                if (data.status === 'match' && data.profile) {
-                    tg.showAlert("🎉 ВЗАИМНАЯ СИМПАТИЯ С " + String(data.profile.name).toUpperCase() + "!");
+                if (data.status === 'match') {
+                    tg.showAlert("🎉 ВЗАИМНАЯ СИМПАТИЯ С " + currentProfile.name.toUpperCase() + "!");
                 }
                 showNextProfile();
             })
@@ -531,7 +542,6 @@
             });
         }
 
-        /* --- МЭТЧИ И ЛАЙКИ --- */
         function escapeHtml(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
@@ -551,7 +561,7 @@
                     block.style.display = 'block';
                     document.getElementById('likes-me-list').innerHTML = likes.map(p => `
                         <div class="mini-profile">
-                            <div class="mini-photo"></div>
+                            <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
                             <div class="mini-info">
                                 <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
                                 <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
@@ -578,7 +588,7 @@
                     block.style.display = 'block';
                     document.getElementById('mutual-list').innerHTML = matches.map(p => `
                         <div class="mini-profile">
-                            <div class="mini-photo"></div>
+                            <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
                             <div class="mini-info">
                                 <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
                                 <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
@@ -625,7 +635,7 @@
 
         function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
         function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
-        function applyFilter() {
+        function applyFilter() { 
             closeFilter();
             startSwiping();
         }
