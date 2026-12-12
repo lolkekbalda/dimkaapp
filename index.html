@@ -58,7 +58,7 @@
         
         .profile-view { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); margin-bottom: 15px;}
         
-        /* --- НОВАЯ СЕТКА ДЛЯ ФОТОК --- */
+        /* --- СЕТКА ДЛЯ ФОТОК --- */
         .photo-grid-main { width: 100%; height: 250px; border: 3px solid var(--black); background: #ccc center/cover no-repeat; margin-bottom: 5px; }
         .extra-photos-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
         .extra-photo-row { display: flex; gap: 5px; width: 100%; }
@@ -81,7 +81,18 @@
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: var(--paper); border-top: 3px solid var(--black); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
         .nav-item { color: #777; font-family: 'Impact', sans-serif; font-size: 12px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
         .nav-item.active { color: var(--black); text-shadow: 2px 2px 0 var(--red-dust); }
-        .nav-item svg { width: 24px; height: 24px; margin-bottom: 2px; fill: currentColor; }
+        .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 2px; }
+        .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+        
+        /* Бейджик уведомлений */
+        .nav-badge {
+            position: absolute; top: -6px; right: -8px;
+            background: var(--red-dust); color: #fff;
+            font-family: 'Courier New', monospace; font-size: 10px; font-weight: bold;
+            padding: 1px 5px; border-radius: 10px;
+            border: 2px solid var(--black); box-shadow: 2px 2px 0 var(--black);
+            min-width: 18px; text-align: center;
+        }
         
         .big-btn { background: var(--paper); border: 3px solid var(--black); padding: 12px; font-family: 'Impact', sans-serif; font-size: 18px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 4px 4px 0 var(--black); text-transform: uppercase;}
         .big-btn:active { transform: translate(4px, 4px); box-shadow: none;}
@@ -95,7 +106,7 @@
         .swipe-btn.skip { background: #ccc; color: var(--black); }
         .swipe-btn.like { background: #a3e635; color: var(--black); }
         
-        /* --- MINI PROFILE (для мэтчей и лайков) --- */
+        /* --- MINI PROFILE --- */
         .mini-profile { background: var(--paper); border: 3px solid var(--black); padding: 8px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 3px 3px 0 var(--red-dust); }
         .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border: 2px solid var(--black); background: #b0b0b0 center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
@@ -246,10 +257,31 @@
     </div>
     
     <div class="bottom-nav" id="main-nav">
-        <div class="nav-item" onclick="switchTab('feed', this)"><svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.5 14.2H4.5L12 5.8z"/></svg>ЛЕНТА</div>
-        <div class="nav-item" onclick="switchTab('matches', this)"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>МЭТЧИ</div>
-        <div class="nav-item" onclick="switchTab('chats', this)"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>ЧАТЫ</div>
-        <div class="nav-item" onclick="switchTab('profile', this)"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Я</div>
+        <div class="nav-item" onclick="switchTab('feed', this)">
+            <div class="nav-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.5 14.2H4.5L12 5.8z"/></svg>
+            </div>
+            ЛЕНТА
+        </div>
+        <div class="nav-item" onclick="switchTab('matches', this)">
+            <div class="nav-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span id="matches-badge" class="nav-badge" style="display: none;">0</span>
+            </div>
+            МЭТЧИ
+        </div>
+        <div class="nav-item" onclick="switchTab('chats', this)">
+            <div class="nav-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            </div>
+            ЧАТЫ
+        </div>
+        <div class="nav-item" onclick="switchTab('profile', this)">
+            <div class="nav-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            Я
+        </div>
     </div>
 
     <script>
@@ -266,7 +298,6 @@
         let currentProfile = null;
 
         window.onload = function() {
-            // УБРАЛИ КРИВУЮ ОЧИСТКУ, которая сносила анкету
             if (MY_USER_ID !== 0) {
                 localStorage.setItem('dimka_tg_id', MY_USER_ID);
             }
@@ -285,9 +316,10 @@
                     if (!welcomeShown) {
                         document.getElementById('welcome-modal').style.display = 'flex'; 
                     } else if (!localStorage.getItem('dimka_saved_profile')) {
-                        switchTab('onboarding'); // Если приветствие было, но анкеты нет
+                        switchTab('onboarding'); 
                     } else {
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
+                        checkBadge(); // Проверяем уведомления при старте
                     }
                 }, 500);
             }, 2500);
@@ -304,6 +336,25 @@
         }
 
         function saveToStorage() { try { localStorage.setItem('dimka_saved_profile', JSON.stringify(userProfile)); } catch(e) {} }
+
+        function updateMatchesBadge(count) {
+            const badge = document.getElementById('matches-badge');
+            if (!badge) return;
+            if (count > 0) {
+                badge.innerText = count > 9 ? '9+' : count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function checkBadge() {
+            if (!MY_USER_ID) return;
+            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID)
+            .then(r => r.json())
+            .then(likes => updateMatchesBadge(likes.length))
+            .catch(e => console.error('Badge check error:', e));
+        }
 
         function uploadPhoto(event, type) {
             const file = event.target.files[0];
@@ -347,7 +398,6 @@
                 document.getElementById('v-photo-3').style.display = 'block';
             }
 
-            // Показываем блок с доп. фотками только если они есть
             const extraPhotosContainer = document.getElementById('v-extra-photos');
             if (userProfile.photo1 || userProfile.photo2 || userProfile.photo3) {
                 extraPhotosContainer.style.display = 'flex';
@@ -485,10 +535,8 @@
             }
             currentProfile = profilesList.shift();
 
-            // Логика отрисовки фоток
             let photosHtml = '';
             let mainPhotoUrl = currentProfile.photoMain ? currentProfile.photoMain : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop';
-            
             photosHtml += `<div class="photo-grid-main" style="background-image: url('${mainPhotoUrl}')"></div>`;
             
             let p1 = currentProfile.photo1;
@@ -531,9 +579,7 @@
             })
             .then(response => response.json())
             .then(data => {
-                if (data.status === 'match') {
-                    tg.showAlert("🎉 ВЗАИМНАЯ СИМПАТИЯ С " + currentProfile.name.toUpperCase() + "!");
-                }
+                // Убрали надоедливый алерт, просто листаем дальше
                 showNextProfile();
             })
             .catch(error => {
@@ -549,6 +595,7 @@
         function loadMatches() {
             if (!MY_USER_ID) {
                 document.getElementById('matches-empty').style.display = 'flex';
+                updateMatchesBadge(0);
                 return;
             }
 
@@ -557,6 +604,8 @@
             .then(likes => {
                 const block = document.getElementById('likes-me-block');
                 document.getElementById('likes-count').innerText = likes.length;
+                updateMatchesBadge(likes.length); // Обновляем бейджик
+
                 if (likes.length > 0) {
                     block.style.display = 'block';
                     document.getElementById('likes-me-list').innerHTML = likes.map(p => `
@@ -621,10 +670,10 @@
             })
             .then(r => r.json())
             .then(data => {
-                if (data.status === 'match' && data.profile) {
-                    tg.showAlert("🎉 ВЗАИМНАЯ СИМПАТИЯ С " + String(data.profile.name).toUpperCase() + "!");
+                if (data.status === 'match') {
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                 }
-                loadMatches();
+                loadMatches(); // Перезагружаем список (он сразу перескочит в "Взаимно")
             })
             .catch(e => tg.showAlert("Ошибка: " + e.message));
         }
