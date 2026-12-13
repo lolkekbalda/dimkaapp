@@ -12,7 +12,6 @@
         html, body { overflow-x: hidden; }
         body { background-color: var(--bg-dust); color: var(--black); font-family: 'Courier New', monospace; height: 100vh; display: flex; flex-direction: column; position: relative; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E"); }
         
-        /* --- КИБЕРПАНК ЗАГРУЗКА --- */
         #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050505; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; background-image: linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px); background-size: 30px 30px; }
         #splash-screen::before { content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none; }
         .glitch-text { font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; color: var(--neon); text-transform: uppercase; text-align: center; position: relative; text-shadow: 0 0 10px var(--neon); animation: glitch 1.5s infinite; }
@@ -58,7 +57,6 @@
         
         .profile-view { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); margin-bottom: 15px;}
         
-        /* --- СЕТКА ДЛЯ ФОТОК --- */
         .photo-grid-main { width: 100%; height: 250px; border: 3px solid var(--black); background: #ccc center/cover no-repeat; margin-bottom: 5px; }
         .extra-photos-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
         .extra-photo-row { display: flex; gap: 5px; width: 100%; }
@@ -84,7 +82,6 @@
         .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 2px; }
         .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
         
-        /* Бейджик уведомлений */
         .nav-badge {
             position: absolute; top: -6px; right: -8px;
             background: var(--red-dust); color: #fff;
@@ -106,7 +103,6 @@
         .swipe-btn.skip { background: #ccc; color: var(--black); }
         .swipe-btn.like { background: #a3e635; color: var(--black); }
         
-        /* --- MINI PROFILE --- */
         .mini-profile { background: var(--paper); border: 3px solid var(--black); padding: 8px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 3px 3px 0 var(--red-dust); }
         .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border: 2px solid var(--black); background: #b0b0b0 center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
@@ -258,29 +254,19 @@
     
     <div class="bottom-nav" id="main-nav">
         <div class="nav-item" onclick="switchTab('feed', this)">
-            <div class="nav-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.5 14.2H4.5L12 5.8z"/></svg>
-            </div>
-            ЛЕНТА
+            <div class="nav-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l7.5 14.2H4.5L12 5.8z"/></svg></div>ЛЕНТА
         </div>
         <div class="nav-item" onclick="switchTab('matches', this)">
             <div class="nav-icon-wrapper">
                 <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                 <span id="matches-badge" class="nav-badge" style="display: none;">0</span>
-            </div>
-            МЭТЧИ
+            </div>МЭТЧИ
         </div>
         <div class="nav-item" onclick="switchTab('chats', this)">
-            <div class="nav-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-            </div>
-            ЧАТЫ
+            <div class="nav-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>ЧАТЫ
         </div>
         <div class="nav-item" onclick="switchTab('profile', this)">
-            <div class="nav-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            </div>
-            Я
+            <div class="nav-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>Я
         </div>
     </div>
 
@@ -295,10 +281,7 @@
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
         if (MY_USER_ID === 0) {
             let localId = localStorage.getItem('dimka_web_user_id');
-            if (!localId) {
-                localId = Math.floor(100000 + Math.random() * 900000);
-                localStorage.setItem('dimka_web_user_id', localId);
-            }
+            if (!localId) { localId = Math.floor(100000 + Math.random() * 900000); localStorage.setItem('dimka_web_user_id', localId); }
             MY_USER_ID = parseInt(localId);
         }
 
@@ -311,11 +294,41 @@
         let isSwiping = false; 
 
         window.onload = function() {
+            // 1. Пробуем взять из памяти
+            let hasLocalProfile = false;
             try {
                 const saved = localStorage.getItem(PROFILE_KEY);
-                if (saved) { userProfile = JSON.parse(saved); loadProfileData(); updatePhotoUI(); }
+                if (saved) { 
+                    userProfile = JSON.parse(saved); 
+                    loadProfileData(); 
+                    updatePhotoUI(); 
+                    hasLocalProfile = true;
+                }
             } catch(e) {}
-            
+
+            // 2. Если в памяти нет — стучимся на сервер (ВОССТАНОВЛЕНИЕ)
+            if (!hasLocalProfile && MY_USER_ID !== 0) {
+                fetch(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, { cache: 'no-store' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success' && data.profile) {
+                        userProfile = data.profile;
+                        saveToStorage();
+                        loadProfileData(); 
+                        updatePhotoUI();
+                        hasLocalProfile = true;
+                        goToStart(hasLocalProfile);
+                    } else {
+                        goToStart(hasLocalProfile);
+                    }
+                })
+                .catch(e => goToStart(hasLocalProfile));
+            } else {
+                goToStart(hasLocalProfile);
+            }
+        }
+
+        function goToStart(hasProfile) {
             setTimeout(() => {
                 document.getElementById('splash-screen').style.opacity = '0';
                 setTimeout(() => { 
@@ -324,14 +337,14 @@
                     const welcomeShown = localStorage.getItem(WELCOME_KEY);
                     if (!welcomeShown) {
                         document.getElementById('welcome-modal').style.display = 'flex'; 
-                    } else if (!localStorage.getItem(PROFILE_KEY)) {
+                    } else if (!hasProfile) {
                         switchTab('onboarding'); 
                     } else {
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
                         checkBadge(); 
                     }
                 }, 500);
-            }, 2500);
+            }, 1500);
         }
 
         function finishWelcome() { 
@@ -365,21 +378,44 @@
             .catch(e => console.error('Badge check error:', e));
         }
 
+        // ВОЗВРАЩАЕМ СЖАТИЕ ФОТО! (Чтобы лента не тормозила)
         function uploadPhoto(event, type) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const base64Img = e.target.result;
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 600; // Сжимаем до 600px
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+                    } else {
+                        if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const base64Img = canvas.toDataURL('image/jpeg', 0.6); // Качество 60%
+
                     if (type === 'main') userProfile.photoMain = base64Img;
                     else if (type === 'p1') userProfile.photo1 = base64Img;
                     else if (type === 'p2') userProfile.photo2 = base64Img;
                     else if (type === 'p3') userProfile.photo3 = base64Img;
+                    
                     updatePhotoUI();
                     saveToStorage();
                 };
-                reader.readAsDataURL(file);
-            }
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function updatePhotoUI() {
@@ -501,10 +537,7 @@
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
                 if(element) element.classList.add('active');
             }
-            
-            // Проверяем бейджик при каждом переключении вкладки!
             checkBadge();
-
             if (tabId === 'matches') {
                 loadMatches();
             }
@@ -542,8 +575,8 @@
                     cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились, лох.</p></div>';
                     return;
                 }
+                // Когда пачка (10 штук) кончилась — грузим следующую пачку
                 cardContainer.innerHTML = '<h2 style="text-align:center; font-family: Impact; color: #888;">ПЕРЕЗАПУСК...</h2>';
-                currentProfile = null;
                 startSwiping();
                 return;
             }
@@ -585,18 +618,9 @@
         }
 
         function swipeAction(action) {
-            if (!currentProfile) {
-                tg.showAlert("Ошибка: анкета не загружена, подожди...");
-                return;
-            }
-            
+            if (!currentProfile) return;
             const targetId = currentProfile.user_id;
-            if (!targetId) {
-                tg.showAlert("Ошибка: некорректный ID анкеты");
-                showNextProfile();
-                return;
-            }
-
+            
             if (isSwiping) return; 
             isSwiping = true;
 
@@ -612,23 +636,15 @@
                 cache: 'no-store'
             })
             .then(response => {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json();
-            })
-            .then(data => {
                 document.getElementById('btn-skip').style.opacity = '1';
                 document.getElementById('btn-like').style.opacity = '1';
-                
-                if (data.status === 'error') {
-                    tg.showAlert("Ошибка сервера: " + data.message);
-                }
                 showNextProfile();
             })
             .catch(error => {
                 document.getElementById('btn-skip').style.opacity = '1';
                 document.getElementById('btn-like').style.opacity = '1';
                 isSwiping = false;
-                tg.showAlert("Ошибка сети при лайке: " + error.message);
+                tg.showAlert("Ошибка сети при лайке.");
             });
         }
 
@@ -637,11 +653,7 @@
         }
 
         function loadMatches() {
-            if (!MY_USER_ID) {
-                document.getElementById('matches-empty').style.display = 'flex';
-                updateMatchesBadge(0);
-                return;
-            }
+            if (!MY_USER_ID) return;
 
             fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
@@ -669,8 +681,7 @@
                     block.style.display = 'none';
                 }
                 updateMatchesEmpty();
-            })
-            .catch(e => console.error('likes_me:', e));
+            });
 
             fetch(API_URL + '/get_matches?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
@@ -695,8 +706,7 @@
                     block.style.display = 'none';
                 }
                 updateMatchesEmpty();
-            })
-            .catch(e => console.error('matches:', e));
+            });
         }
 
         function updateMatchesEmpty() {
@@ -714,22 +724,14 @@
                 cache: 'no-store'
             })
             .then(r => r.json())
-            .then(data => {
-                loadMatches(); 
-            })
+            .then(data => { loadMatches(); })
             .catch(e => tg.showAlert("Ошибка: " + e.message));
         }
 
-        function openChat(userId, name) {
-            tg.showAlert("Чат с " + name + " в разработке 🚧");
-        }
-
+        function openChat(userId, name) { tg.showAlert("Чат с " + name + " в разработке 🚧"); }
         function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
         function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
-        function applyFilter() { 
-            closeFilter();
-            startSwiping();
-        }
+        function applyFilter() { closeFilter(); startSwiping(); }
     </script>
 </body>
 </html>
