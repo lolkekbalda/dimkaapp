@@ -593,7 +593,9 @@
             if (isFirstLoad) {
                 document.getElementById('feed-start').style.display = 'none';
                 document.getElementById('feed-profiles').style.display = 'block';
-                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; font-family: Impact; color: #888;">ЗАГРУЗКА...</h2>';
+                if (!document.getElementById('current-profile-card').innerHTML.trim()) {
+                    document.getElementById('current-profile-card').innerHTML = '<div style="height: 400px;"></div>'; // Пустой блок вместо надписи
+                }
             }
 
             let url = API_URL + '/get_profiles?user_id=' + MY_USER_ID;
