@@ -322,41 +322,49 @@
         let isSwiping = false; 
         let isFetchingProfiles = false; 
 
-        // Переменные для чата
         let currentChatTargetId = null;
         let chatPollInterval = null;
 
         window.onload = function() {
-            let hasLocalProfile = false;
+            let localProfile = null;
             try {
                 const saved = localStorage.getItem(PROFILE_KEY);
                 if (saved) { 
-                    userProfile = JSON.parse(saved); 
+                    localProfile = JSON.parse(saved); 
+                    userProfile = localProfile;
                     loadProfileData(); 
                     updatePhotoUI(); 
-                    hasLocalProfile = true;
+                    fillOnboardingInputs();
                 }
             } catch(e) {}
 
-            if (!hasLocalProfile && MY_USER_ID !== 0) {
-                fetch(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, { cache: 'no-store' })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.status === 'success' && data.profile) {
-                        userProfile = data.profile;
-                        saveToStorage();
-                        loadProfileData(); 
-                        updatePhotoUI();
-                        hasLocalProfile = true;
-                        goToStart(hasLocalProfile);
-                    } else {
-                        goToStart(hasLocalProfile);
-                    }
-                })
-                .catch(e => goToStart(hasLocalProfile));
-            } else {
-                goToStart(hasLocalProfile);
-            }
+            fetch(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success' && data.profile) {
+                    userProfile = data.profile;
+                    saveToStorage();
+                    loadProfileData(); 
+                    updatePhotoUI();
+                    fillOnboardingInputs();
+                    goToStart(true);
+                } else {
+                    goToStart(!!localProfile);
+                }
+            })
+            .catch(e => {
+                goToStart(!!localProfile);
+            });
+        }
+
+        function fillOnboardingInputs() {
+            if (userProfile.name && userProfile.name !== 'Аноним') document.getElementById('onb-name').value = userProfile.name;
+            if (userProfile.age && userProfile.age !== '?') document.getElementById('onb-age').value = userProfile.age;
+            if (userProfile.gender) document.getElementById('onb-gender').value = userProfile.gender;
+            if (userProfile.city && userProfile.city !== 'Город') document.getElementById('onb-city').value = userProfile.city;
+            if (userProfile.q1 && userProfile.q1 !== 'Не ответил') document.getElementById('onb-q1').value = userProfile.q1;
+            if (userProfile.q2 && userProfile.q2 !== 'Не ответил') document.getElementById('onb-q2').value = userProfile.q2;
+            if (userProfile.note && userProfile.note !== 'Нет заметки') document.getElementById('onb-note').value = userProfile.note;
         }
 
         function goToStart(hasProfile) {
@@ -370,6 +378,7 @@
                         document.getElementById('welcome-modal').style.display = 'flex'; 
                     } else if (!hasProfile) {
                         switchTab('onboarding'); 
+                        fillOnboardingInputs();
                     } else {
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
                         checkBadge(); 
@@ -385,6 +394,7 @@
                 switchTab('profile', document.querySelectorAll('.nav-item')[3]);
             } else {
                 switchTab('onboarding'); 
+                fillOnboardingInputs();
             }
         }
 
@@ -618,7 +628,6 @@
                 document.getElementById('feed-profiles').style.display = 'block';
             }
 
-            // Фоновая подгрузка
             if (profilesList.length <= 2 && !isFetchingProfiles) {
                 startSwiping(false); 
             }
