@@ -6,136 +6,149 @@
     <title>АНКЕТЫ</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Impact&family=Courier+New:wght@400;700&display=swap');
-        :root { --bg-dust: #c9c6c1; --red-dust: #dc534d; --black: #111; --paper: #e3e1dc; --neon: #00ffcc; }
+        @import url('https://fonts.googleapis.com/css2?family=Impact&family=Inter:wght@400;600;800&display=swap');
+        
+        :root { 
+            --bg-dust: #f0efeb; 
+            --red-dust: #e63946; 
+            --black: #1d1d1d; 
+            --paper: #ffffff; 
+            --gray: #a8a8a8;
+        }
+        
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body { overflow-x: hidden; }
-        body { background-color: var(--bg-dust); color: var(--black); font-family: 'Courier New', monospace; height: 100vh; display: flex; flex-direction: column; position: relative; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E"); }
+        body { 
+            background-color: var(--bg-dust); 
+            color: var(--black); 
+            font-family: 'Inter', sans-serif; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+        }
         
-        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050505; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; background-image: linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px); background-size: 30px 30px; }
-        #splash-screen::before { content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none; }
-        .glitch-text { font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; color: var(--neon); text-transform: uppercase; text-align: center; position: relative; text-shadow: 0 0 10px var(--neon); animation: glitch 1.5s infinite; }
-        .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-        .glitch-text::before { left: 2px; text-shadow: -2px 0 var(--red-dust); clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse; }
-        .glitch-text::after { left: -2px; text-shadow: -2px 0 blue; clip: rect(85px, 550px, 140px, 0); animation: glitch-anim2 2.5s infinite linear alternate-reverse; }
-        @keyframes glitch-anim { 0% { clip: rect(10px, 9999px, 83px, 0); } 20% { clip: rect(62px, 9999px, 12px, 0); } 40% { clip: rect(33px, 9999px, 74px, 0); } 60% { clip: rect(86px, 9999px, 34px, 0); } 80% { clip: rect(51px, 9999px, 92px, 0); } 100% { clip: rect(21px, 9999px, 55px, 0); } }
-        @keyframes glitch-anim2 { 0% { clip: rect(65px, 9999px, 100px, 0); } 20% { clip: rect(12px, 9999px, 60px, 0); } 40% { clip: rect(85px, 9999px, 20px, 0); } 60% { clip: rect(45px, 9999px, 80px, 0); } 80% { clip: rect(10px, 9999px, 50px, 0); } 100% { clip: rect(70px, 9999px, 30px, 0); } }
+        /* Загрузка */
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050505; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
+        .glitch-text { font-family: 'Impact', sans-serif; font-size: 38px; font-weight: bold; color: var(--red-dust); text-transform: uppercase; text-align: center; letter-spacing: 2px; }
         .loading-bar { width: 50%; height: 4px; background: #222; margin-top: 30px; border-radius: 2px; overflow: hidden; }
-        .loading-bar-inner { width: 0%; height: 100%; background: var(--red-dust); box-shadow: 0 0 10px var(--red-dust); animation: load 2s forwards; }
+        .loading-bar-inner { width: 0%; height: 100%; background: var(--red-dust); animation: load 2s forwards; }
         @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
         
-        #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(220, 83, 77, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
-        .welcome-content { background: var(--paper); border: 4px solid var(--black); padding: 25px; box-shadow: 10px 10px 0 rgba(0,0,0,0.3); text-align: center; max-width: 350px; }
-        .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 26px; color: var(--red-dust); margin-bottom: 15px; text-transform: uppercase;}
-        .welcome-content p { font-weight: bold; font-size: 15px; line-height: 1.4; margin-bottom: 20px; color: #333; }
+        /* Модалки */
+        #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .welcome-content { background: var(--paper); border-radius: 16px; padding: 30px; text-align: center; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 28px; color: var(--red-dust); margin-bottom: 15px; text-transform: uppercase;}
+        .welcome-content p { font-size: 15px; line-height: 1.5; margin-bottom: 25px; color: #444; }
         
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
         .modal.active { display: flex; }
-        .modal-content { background: var(--paper); border: 4px solid var(--black); padding: 20px; box-shadow: 8px 8px 0 var(--red-dust); width: 100%; max-width: 350px;}
-        .modal-content h2 { font-family: 'Impact'; font-size: 24px; color: var(--red-dust); text-align: center; margin-bottom: 15px; text-transform: uppercase;}
+        .modal-content { background: var(--paper); border-radius: 16px; padding: 25px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-content h2 { font-family: 'Impact'; font-size: 24px; color: var(--red-dust); text-align: center; margin-bottom: 20px; text-transform: uppercase;}
         
-        .screen { flex: 1; display: none; flex-direction: column; padding: 15px; padding-bottom: 75px; overflow-y: auto; }
+        /* Экраны */
+        .screen { flex: 1; display: none; flex-direction: column; padding: 20px; padding-bottom: 85px; overflow-y: auto; }
         .screen.active { display: flex; }
-        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;}
-        .header-title { font-family: 'Impact', sans-serif; font-size: 28px; text-align: center; text-transform: uppercase; background: var(--black); color: var(--paper); padding: 6px 12px; display: inline-block; transform: rotate(-1deg); border: 2px solid var(--red-dust); }
+        
+        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 20px;}
+        .header-title { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; background: var(--black); color: var(--paper); padding: 8px 16px; border-radius: 8px; }
         .feed-header .header-title { margin-bottom: 0; font-size: 20px; }
-        .filter-btn { font-family: 'Impact', sans-serif; font-size: 16px; border: 2px solid var(--black); background: var(--paper); padding: 6px 12px; cursor: pointer; box-shadow: 3px 3px 0 var(--red-dust); }
-        .filter-btn:active { transform: translate(3px, 3px); box-shadow: none; }
         
-        .onboarding-header { text-align: center; margin-bottom: 20px; }
-        .onboarding-header h1 { font-family: 'Impact', sans-serif; font-size: 34px; color: var(--red-dust); text-transform: uppercase; margin-bottom: 5px; text-shadow: 2px 2px 0 #000;}
-        .onboarding-header p { font-size: 16px; font-weight: bold; color: var(--black); background: var(--paper); display: inline-block; padding: 2px 8px; }
+        .filter-btn { font-family: 'Impact', sans-serif; font-size: 16px; border: none; background: var(--paper); padding: 10px 16px; cursor: pointer; border-radius: 8px; color: var(--red-dust); box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.1s;}
+        .filter-btn:active { transform: scale(0.95); }
         
-        .form-container { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); }
-        .photos-section { margin-bottom: 15px; }
-        .main-photo { width: 100%; height: 200px; border: 3px solid var(--black); background: #b0b0b0; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; margin-bottom: 5px; background-size: cover; background-position: center; }
-        .photo-row { display: flex; gap: 5px; }
-        .photo-rect { flex: 1; height: 80px; border: 2px solid var(--black); background: #b0b0b0; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; background-size: cover; background-position: center; }
-        .input-group { margin-bottom: 10px; }
-        .input-group label { display: block; font-family: 'Impact', sans-serif; font-size: 15px; margin-bottom: 3px; background: var(--black); color: var(--paper); padding: 2px 6px; display: inline-block;}
-        input, textarea, select { width: 100%; background: var(--paper); border: 2px solid var(--black); padding: 10px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 15px; }
+        /* Формы */
+        .form-container { background: var(--paper); border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .photos-section { margin-bottom: 20px; }
+        .main-photo { width: 100%; height: 200px; border-radius: 12px; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 16px; color: var(--gray); cursor: pointer; margin-bottom: 10px; background-size: cover; background-position: center; border: 2px dashed #ccc;}
+        .photo-row { display: flex; gap: 10px; }
+        .photo-rect { flex: 1; height: 80px; border-radius: 8px; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 20px; color: var(--gray); cursor: pointer; background-size: cover; background-position: center; border: 2px dashed #ccc;}
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #555; text-transform: uppercase; letter-spacing: 0.5px;}
+        input, textarea, select { width: 100%; background: #f9f9f9; border: 2px solid #eee; border-radius: 10px; padding: 12px 15px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px; transition: border 0.2s; }
+        input:focus, textarea:focus, select:focus { border-color: var(--red-dust); outline: none; background: #fff;}
         
-        .profile-view { background: var(--paper); border: 3px solid var(--black); padding: 15px; box-shadow: 5px 5px 0 var(--red-dust); margin-bottom: 15px;}
-        
-        .photo-grid-main { width: 100%; height: 250px; border: 3px solid var(--black); background: #ccc center/cover no-repeat; margin-bottom: 5px; }
-        .extra-photos-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
-        .extra-photo-row { display: flex; gap: 5px; width: 100%; }
-        .extra-photo-item { border: 2px solid var(--black); background: #ccc center/cover no-repeat; }
+        /* Анкета */
+        .profile-view { background: var(--paper); border-radius: 16px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;}
+        .photo-grid-main { width: 100%; height: 260px; border-radius: 12px; background: #eee center/cover no-repeat; margin-bottom: 10px; }
+        .extra-photos-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .extra-photo-row { display: flex; gap: 10px; width: 100%; }
+        .extra-photo-item { border-radius: 8px; background: #eee center/cover no-repeat; }
         .extra-photo-full { width: 100%; height: 120px; }
         .extra-photo-half { flex: 1; height: 90px; }
 
-        .view-name { font-family: 'Impact', sans-serif; font-size: 28px; text-transform: uppercase; margin-bottom: 2px;}
-        .view-sub { font-size: 16px; font-weight: bold; color: var(--red-dust); text-transform: uppercase; border-bottom: 3px dashed var(--black); padding-bottom: 5px; margin-bottom: 15px;}
-        .view-qa { border: 3px solid var(--black); padding: 10px; margin-bottom: 10px; background: #fff;}
-        .view-q { font-family: 'Impact', sans-serif; font-size: 14px; background: var(--black); color: var(--paper); display: inline-block; padding: 2px 5px; margin-bottom: 6px;}
-        .view-a { font-size: 16px; font-weight: bold; }
-        .view-note { background: var(--red-dust); border-color: var(--black); color: #fff; transform: rotate(-1deg); }
-        .view-note .view-q { background: #000; color: var(--red-dust); }
+        .view-name { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; margin-bottom: 4px;}
+        .view-sub { font-size: 14px; font-weight: 600; color: var(--red-dust); text-transform: uppercase; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 2px solid #eee;}
+        .view-qa { margin-bottom: 15px; }
+        .view-q { font-size: 13px; font-weight: 800; color: var(--black); margin-bottom: 6px;}
+        .view-a { font-size: 15px; color: #444; line-height: 1.4;}
+        .view-note { background: #fff5f5; border-left: 4px solid var(--red-dust); padding: 12px; border-radius: 0 8px 8px 0; }
+        .view-note .view-q { color: var(--red-dust); }
         
+        /* Пустые состояния */
         .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1;}
-        .empty-state h2 { font-size: 40px; color: #888; text-transform: uppercase; font-family: 'Impact';}
-        .green-elephant { font-size: 100px; margin-top: 10px; filter: sepia(1) hue-rotate(90deg) saturate(2) brightness(0.8); }
+        .empty-state h2 { font-size: 36px; color: var(--gray); text-transform: uppercase; font-family: 'Impact';}
+        .green-elephant { font-size: 80px; margin-top: 10px; }
         
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: var(--paper); border-top: 3px solid var(--black); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
-        .nav-item { color: #777; font-family: 'Impact', sans-serif; font-size: 12px; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-        .nav-item.active { color: var(--black); text-shadow: 2px 2px 0 var(--red-dust); }
-        .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 2px; }
+        /* Нижнее меню */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: var(--paper); box-shadow: 0 -2px 15px rgba(0,0,0,0.05); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+        .nav-item { color: var(--gray); font-size: 11px; font-weight: 600; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: color 0.2s; }
+        .nav-item.active { color: var(--red-dust); }
+        .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 4px; }
         .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
         
-        .nav-badge {
-            position: absolute; top: -6px; right: -8px;
-            background: var(--red-dust); color: #fff;
-            font-family: 'Courier New', monospace; font-size: 10px; font-weight: bold;
-            padding: 1px 5px; border-radius: 10px;
-            border: 2px solid var(--black); box-shadow: 2px 2px 0 var(--black);
-            min-width: 18px; text-align: center; z-index: 10;
-        }
+        .nav-badge { position: absolute; top: -6px; right: -8px; background: var(--red-dust); color: #fff; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 10px; min-width: 18px; text-align: center; box-shadow: 0 2px 5px rgba(230,57,70,0.4); }
         
-        .big-btn { background: var(--paper); border: 3px solid var(--black); padding: 12px; font-family: 'Impact', sans-serif; font-size: 18px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 4px 4px 0 var(--black); text-transform: uppercase;}
-        .big-btn:active { transform: translate(4px, 4px); box-shadow: none;}
-        .red-btn { background: var(--red-dust); color: #fff; }
+        /* Кнопки */
+        .big-btn { background: var(--red-dust); color: #fff; border: none; border-radius: 12px; padding: 16px; font-family: 'Impact', sans-serif; font-size: 20px; width: 100%; margin-top: 15px; cursor: pointer; transition: transform 0.1s, opacity 0.2s;}
+        .big-btn:active { transform: scale(0.98); opacity: 0.9;}
+        .big-btn.secondary { background: #eee; color: var(--black); }
         
-        .start-card { height: 350px; border: 4px dashed var(--black); display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.05); margin-top: 30px;}
-        .start-btn { background: var(--black); color: var(--red-dust); border: 2px solid var(--red-dust); padding: 20px 30px; font-family: 'Impact', sans-serif; font-size: 26px; cursor: pointer; text-transform: uppercase; box-shadow: 5px 5px 0 var(--red-dust); }
+        /* Свайпы */
+        .start-card { height: 350px; border-radius: 16px; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.03); margin-top: 20px; border: 2px dashed #ccc;}
+        .start-btn { background: var(--black); color: var(--paper); border: none; padding: 20px 30px; font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; border-radius: 12px; }
         
-        .swipe-controls { display: flex; justify-content: space-around; margin-top: 20px; }
-        .swipe-btn { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--black); font-family: 'Impact'; font-size: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.2); transition: opacity 0.2s; }
-        .swipe-btn.skip { background: #ccc; color: var(--black); }
-        .swipe-btn.like { background: #a3e635; color: var(--black); }
+        .swipe-controls { display: flex; justify-content: space-around; margin-top: 25px; }
+        .swipe-btn { width: 70px; height: 70px; border-radius: 50%; border: none; font-family: 'Impact'; font-size: 28px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: var(--paper); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.1s; }
+        .swipe-btn:active { transform: scale(0.9); }
+        .swipe-btn.skip { color: var(--gray); }
+        .swipe-btn.like { color: #fff; background: var(--red-dust); box-shadow: 0 4px 15px rgba(230,57,70,0.4); }
         
-        .mini-profile { background: var(--paper); border: 3px solid var(--black); padding: 8px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 3px 3px 0 var(--red-dust); cursor: pointer;}
-        .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border: 2px solid var(--black); background: #b0b0b0 center/cover no-repeat; }
+        /* Мини-профили */
+        .mini-profile { background: var(--paper); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); cursor: pointer;}
+        .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border-radius: 8px; background: #eee center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
-        .mini-name { font-family: 'Impact', sans-serif; font-size: 16px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mini-sub { font-size: 12px; color: #666; font-weight: bold; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mini-actions { display: flex; gap: 5px; flex-shrink: 0; }
-        .mini-btn { width: 42px; height: 42px; border: 2px solid var(--black); font-family: 'Impact', sans-serif; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0 rgba(0,0,0,0.2); padding: 0; }
-        .mini-btn.skip { background: #ccc; }
-        .mini-btn.like { background: #a3e635; }
-        .mini-btn.write { width: auto; padding: 0 10px; background: var(--black); color: var(--red-dust); font-size: 12px; }
-        .mini-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+        .mini-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-sub { font-size: 12px; color: var(--gray); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;}
+        .mini-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .mini-btn { width: 40px; height: 40px; border-radius: 50%; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s;}
+        .mini-btn:active { transform: scale(0.9); }
+        .mini-btn.skip { background: #f0f0f0; color: var(--gray); }
+        .mini-btn.like { background: var(--red-dust); color: #fff; }
+        .mini-btn.write { width: auto; padding: 0 15px; border-radius: 20px; background: var(--black); color: #fff; font-size: 12px; font-weight: 600; }
         
-        /* Аватарка Димы */
-        .dima-avatar { background: var(--red-dust) !important; display: flex !important; justify-content: center; align-items: center; color: var(--paper) !important; font-family: 'Impact', sans-serif; font-size: 16px; }
+        .dima-avatar { background: var(--red-dust) !important; display: flex !important; justify-content: center; align-items: center; color: #fff !important; font-size: 20px; border-radius: 8px;}
 
         /* --- ЧАТЫ --- */
         .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dust); z-index: 200; display: flex; flex-direction: column; }
-        .chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--black); color: var(--paper); border-bottom: 3px solid var(--red-dust); height: 60px;}
-        .back-btn { background: none; border: none; color: var(--red-dust); font-size: 24px; font-family: 'Impact'; cursor: pointer; margin-right: 15px; }
-        .chat-header div { font-family: 'Impact'; font-size: 20px; text-transform: uppercase; }
+        .chat-header { display: flex; align-items: center; padding: 12px 20px; background: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,0.05); height: 65px; z-index: 10;}
+        .back-btn { background: none; border: none; color: var(--black); font-size: 24px; cursor: pointer; margin-right: 15px; }
+        .chat-title-area { display: flex; flex-direction: column; margin-right: auto; overflow: hidden;}
+        .chat-title-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
         
-        .chat-avatar { width: 36px; height: 36px; flex-shrink: 0; border: 2px solid var(--paper); background: #ccc center/cover no-repeat; margin-right: 10px; border-radius: 4px;}
+        .chat-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; background: #eee center/cover no-repeat; margin-right: 12px;}
         
-        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .msg-bubble { max-width: 80%; padding: 8px 12px; border: 2px solid var(--black); font-family: 'Courier New'; font-weight: bold; font-size: 14px; word-wrap: break-word;}
-        .msg-my { align-self: flex-end; background: #a3e635; box-shadow: 2px 2px 0 var(--black); border-bottom-right-radius: 0; }
-        .msg-their { align-self: flex-start; background: var(--paper); box-shadow: 2px 2px 0 var(--red-dust); border-bottom-left-radius: 0; }
-        .msg-dima { align-self: flex-start; background: #ffebee; border-color: var(--red-dust); box-shadow: 2px 2px 0 var(--red-dust); color: var(--red-dust); border-bottom-left-radius: 0; }
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
         
-        .chat-input-area { padding: 10px; background: var(--paper); border-top: 3px solid var(--black); display: flex; gap: 10px; }
-        .chat-input-area input { flex: 1; margin-bottom: 0; }
-        .send-btn { background: var(--red-dust); color: #fff; border: 3px solid var(--black); padding: 0 15px; font-family: 'Impact'; font-size: 18px; box-shadow: 3px 3px 0 var(--black); cursor: pointer; }
-        .send-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+        .msg-bubble { max-width: 85%; padding: 12px 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; border-radius: 16px;}
+        .msg-my { align-self: flex-end; background: var(--red-dust); color: #fff; border-bottom-right-radius: 4px; }
+        .msg-their { align-self: flex-start; background: var(--paper); color: var(--black); border-bottom-left-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+        .msg-dima { align-self: flex-start; background: #fff0f1; color: var(--red-dust); border: 1px solid #f7cad0; border-bottom-left-radius: 4px; font-style: italic;}
+        
+        .chat-input-area { padding: 15px 20px; background: var(--paper); display: flex; gap: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); padding-bottom: calc(15px + env(safe-area-inset-bottom));}
+        .chat-input-area input { flex: 1; margin-bottom: 0; border-radius: 20px; padding: 12px 20px; border: 2px solid #eee; background: #f9f9f9;}
+        .send-btn { background: var(--black); color: #fff; border: none; border-radius: 50%; width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.1s; }
+        .send-btn:active { transform: scale(0.9); }
     </style>
 </head>
 <body>
@@ -145,8 +158,7 @@
     <input type="file" id="input-photo-3" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p3')">
     
     <div id="splash-screen">
-        <div class="glitch-text" data-text="ДИМКА ГРУЗИТ">ДИМКА ГРУЗИТ</div>
-        <div style="color: var(--red-dust); font-family: monospace; font-size: 16px; margin-top: 10px; text-transform: uppercase;">Не обессудь...</div>
+        <div class="glitch-text">ДИМКА ГРУЗИТ</div>
         <div class="loading-bar"><div class="loading-bar-inner"></div></div>
     </div>
     
@@ -154,7 +166,7 @@
         <div class="welcome-content">
             <h2>Димка рад тебя видеть!</h2>
             <p>А разработчик передаёт пламенный привет! Здесь ты сможешь найти себе кентариков и любовьморков. Чур заднюю не давать, Димка тебе поможет.</p>
-            <button class="big-btn red-btn" onclick="finishWelcome()">ПОНЯЛ, ПОГНАЛИ</button>
+            <button class="big-btn" onclick="finishWelcome()">ПОНЯЛ, ПОГНАЛИ</button>
         </div>
     </div>
     
@@ -162,15 +174,15 @@
         <div class="modal-content">
             <h2>ФИЛЬТР</h2>
             <div class="input-group"><label>ГОРОД</label><input type="text" id="f-city" placeholder="Москва"></div>
-            <div class="input-group"><label>ВОЗРАСТ (например, 18-25)</label><input type="text" id="f-age" placeholder="18-25"></div>
+            <div class="input-group"><label>ВОЗРАСТ (18-25)</label><input type="text" id="f-age" placeholder="18-25"></div>
             <div class="input-group"><label>ПОЛ</label><select id="f-gender"><option>Все равно</option><option>Парень</option><option>Девушка</option></select></div>
-            <button class="big-btn red-btn" onclick="applyFilter()">ПРИМЕНИТЬ</button>
-            <button class="big-btn" onclick="closeFilter()" style="margin-top: 5px;">ОТМЕНА</button>
+            <button class="big-btn" onclick="applyFilter()">ПРИМЕНИТЬ</button>
+            <button class="big-btn secondary" onclick="closeFilter()" style="margin-top: 10px;">ОТМЕНА</button>
         </div>
     </div>
     
     <div id="screen-onboarding" class="screen">
-        <div class="onboarding-header"><h1>ТВОЯ АНКЕТА</h1><p>бро заполни быстрее</p></div>
+        <div class="feed-header"><div class="header-title">ТВОЯ АНКЕТА</div></div>
         <div class="form-container">
             <div class="photos-section">
                 <div class="main-photo" id="onb-main-photo-box" onclick="document.getElementById('input-main-photo').click()">+ ГЛАВНОЕ ФОТО</div>
@@ -184,16 +196,16 @@
             <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="onb-age" placeholder="Сколько лет?"></div>
             <div class="input-group"><label>ПОЛ</label><select id="onb-gender"><option value="Парень">Парень</option><option value="Девушка">Девушка</option><option value="Другое">Другое</option></select></div>
             <div class="input-group"><label>ГОРОД</label><input type="text" id="onb-city" placeholder="Откуда ты?"></div>
-            <div class="input-group"><label>TELEGRAM (@username без @)</label><input type="text" id="onb-tg" placeholder="username"></div>
-            <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" id="onb-q1" placeholder="Твой ответ..."></textarea></div>
-            <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="1" id="onb-q2" placeholder="Твой ответ..."></textarea></div>
-            <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" id="onb-note" placeholder="Я люблю шизух..."></textarea></div>
-            <button class="big-btn red-btn" onclick="saveOnboarding()">СОХРАНИТЬ</button>
+            <div class="input-group"><label>TELEGRAM</label><input type="text" id="onb-tg" placeholder="@username"></div>
+            <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="2" id="onb-q1" placeholder="Твой ответ..."></textarea></div>
+            <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="2" id="onb-q2" placeholder="Твой ответ..."></textarea></div>
+            <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="2" id="onb-note" placeholder="Я люблю шизух..."></textarea></div>
+            <button class="big-btn" onclick="saveOnboarding()">СОХРАНИТЬ</button>
         </div>
     </div>
     
     <div id="screen-profile" class="screen">
-        <div class="header-title" style="align-self: center; margin-bottom: 15px;">ТВОЯ АНКЕТА</div>
+        <div class="feed-header"><div class="header-title">ТВОЯ АНКЕТА</div></div>
         <div id="profile-view-mode">
             <div class="profile-view">
                 <div class="photo-grid-main" id="v-photo-main"></div>
@@ -209,7 +221,7 @@
                 <div class="view-qa"><div class="view-q">За что тебе пожал бы руку сам Путин?</div><div class="view-a" id="v-q2">Ответ...</div></div>
                 <div class="view-qa view-note"><div class="view-q">//ПРИМЕЧАНИЕ</div><div class="view-a" id="v-note">Заметка...</div></div>
             </div>
-            <button class="big-btn" onclick="enableEditMode()">РЕДАКТИРОВАТЬ</button>
+            <button class="big-btn secondary" onclick="enableEditMode()">РЕДАКТИРОВАТЬ</button>
         </div>
         <div id="profile-edit-mode" style="display: none;">
             <div class="form-container">
@@ -221,12 +233,12 @@
                 <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="edit-age"></div>
                 <div class="input-group"><label>ПОЛ</label><select id="edit-gender"><option value="Парень">Парень</option><option value="Девушка">Девушка</option><option value="Другое">Другое</option></select></div>
                 <div class="input-group"><label>ГОРОД</label><input type="text" id="edit-city"></div>
-                <div class="input-group"><label>TELEGRAM (@username без @)</label><input type="text" id="edit-tg"></div>
-                <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" id="edit-q1"></textarea></div>
-                <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="1" id="edit-q2"></textarea></div>
-                <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" id="edit-note"></textarea></div>
-                <button class="big-btn red-btn" onclick="saveEditedProfile()">СОХРАНИТЬ</button>
-                <button class="big-btn" onclick="cancelEditMode()" style="background: #ccc; margin-top: 5px;">ОТМЕНА</button>
+                <div class="input-group"><label>TELEGRAM</label><input type="text" id="edit-tg"></div>
+                <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="2" id="edit-q1"></textarea></div>
+                <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="2" id="edit-q2"></textarea></div>
+                <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="2" id="edit-note"></textarea></div>
+                <button class="big-btn" onclick="saveEditedProfile()">СОХРАНИТЬ</button>
+                <button class="big-btn secondary" onclick="cancelEditMode()" style="margin-top: 10px;">ОТМЕНА</button>
             </div>
         </div>
     </div>
@@ -237,7 +249,7 @@
             <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
         </div>
         <div id="feed-start" class="start-card">
-            <button class="start-btn" onclick="startSwiping(true)">листать анкеты</button>
+            <button class="start-btn" onclick="startSwiping(true)">ЛИСТАТЬ</button>
         </div>
         <div id="feed-profiles" style="display: none;">
             <div id="current-profile-card"></div>
@@ -249,30 +261,30 @@
     </div>
 
     <div id="screen-matches" class="screen">
-        <div class="header-title" style="align-self: center; margin-bottom: 15px;">МЭТЧИ</div>
+        <div class="feed-header"><div class="header-title">МЭТЧИ</div></div>
 
         <div id="likes-me-block" style="display: none;">
-            <div style="font-family: Impact; font-size: 16px; margin-bottom: 10px; color: var(--red-dust);">
+            <div style="font-size: 14px; font-weight: 800; margin-bottom: 15px; color: var(--red-dust); text-transform: uppercase;">
                 ❤ ТЕБЯ ЛАЙКНУЛИ (<span id="likes-count">0</span>)
             </div>
             <div id="likes-me-list"></div>
         </div>
 
         <div id="mutual-block" style="display: none;">
-            <div style="font-family: Impact; font-size: 16px; margin: 15px 0 10px 0; color: #4caf50;">
+            <div style="font-size: 14px; font-weight: 800; margin: 20px 0 15px 0; color: #2a9d8f; text-transform: uppercase;">
                 ✓ ВЗАИМНО (<span id="mutual-count">0</span>)
             </div>
             <div id="mutual-list"></div>
         </div>
 
-        <div id="matches-empty" class="empty-state" style="margin-top: 50px;">
+        <div id="matches-empty" class="empty-state">
             <h2>пусто</h2>
-            <p style="font-weight: bold; color: #666; margin-top: 10px;">Пока никого нет, лох</p>
+            <p style="font-weight: 600; color: var(--gray); margin-top: 10px;">Пока никого нет</p>
         </div>
     </div>
     
     <div id="screen-chats" class="screen">
-        <div class="header-title" style="align-self: center; margin-bottom: 15px;">ЧАТЫ</div>
+        <div class="feed-header"><div class="header-title">ЧАТЫ</div></div>
         <div id="chats-list"></div>
         <div id="empty-chats" class="empty-state"><h2>пусто</h2><span class="green-elephant">🐘</span></div>
     </div>
@@ -282,15 +294,19 @@
         <div class="chat-header">
             <button class="back-btn" onclick="closeChatView()">←</button>
             <div id="chat-target-avatar" class="chat-avatar"></div>
-            <div id="chat-target-name" style="margin-right: auto;">Имя</div>
+            <div class="chat-title-area">
+                <div id="chat-target-name" class="chat-title-name">Имя</div>
+            </div>
             <div id="tg-exchange-container" style="display:none;">
-                <button id="btn-exchange" class="mini-btn" style="width:auto; padding:0 8px; font-size:12px; height:36px; box-shadow:none; border-width:1px;" onclick="exchangeTG()">ОБМЕН ТГ</button>
+                <button id="btn-exchange" class="mini-btn" style="width:auto; padding:0 12px; font-size:12px; border-radius:8px; font-weight:700;" onclick="exchangeTG()">ОБМЕН ТГ</button>
             </div>
         </div>
         <div id="chat-messages" class="chat-messages"></div>
         <div class="chat-input-area">
-            <input type="text" id="chat-input" placeholder="Напиши что-нибудь..." onkeypress="if(event.key === 'Enter') sendMessage()">
-            <button class="send-btn" onclick="sendMessage()">➤</button>
+            <input type="text" id="chat-input" placeholder="Сообщение..." onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
         </div>
     </div>
     
@@ -318,8 +334,8 @@
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.setHeaderColor('#c9c6c1');
-        tg.setBackgroundColor('#c9c6c1');
+        tg.setHeaderColor('#f0efeb');
+        tg.setBackgroundColor('#f0efeb');
 
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         const DIMA_ID = 777777777;
@@ -409,7 +425,7 @@
                         checkBadge(); 
                     }
                 }, 500);
-            }, 1500);
+            }, 1000);
         }
 
         function finishWelcome() { 
@@ -622,12 +638,12 @@
                 if (profilesList.length > 0) {
                     showNextProfile();
                 } else {
-                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились, лох.</p></div>';
+                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились.</p></div>';
                 }
             })
             .catch(error => {
                 isFetchingProfiles = false;
-                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: red;">Ошибка сети</h2>';
+                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: red; padding:20px;">Ошибка сети</h2>';
             });
         }
 
@@ -644,7 +660,7 @@
             const cardContainer = document.getElementById('current-profile-card');
             if (profilesList.length === 0) {
                 if (currentProfile === null) {
-                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились, лох.</p></div>';
+                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились.</p></div>';
                     return;
                 }
                 startSwiping(true);
@@ -815,10 +831,10 @@
                     document.getElementById('chats-list').innerHTML = chats.map(c => {
                         totalUnread += c.unread;
                         let avatarHtml = c.user_id === DIMA_ID ? 
-                            `<div class="mini-photo dima-avatar">ДИМА</div>` : 
+                            `<div class="mini-photo dima-avatar">🤖</div>` : 
                             `<div class="mini-photo" style="background-image: url('${c.photoMain || ''}')"></div>`;
                         
-                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--red-dust); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
+                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--red-dust); border-radius:10px; padding:2px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
 
                         return `
                         <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
@@ -845,7 +861,7 @@
             const av = document.getElementById('chat-target-avatar');
             if (userId === DIMA_ID || photo === 'DIMA') {
                 av.className = 'chat-avatar dima-avatar';
-                av.innerText = 'ДИМА';
+                av.innerText = '🤖';
                 av.style.backgroundImage = 'none';
                 document.getElementById('tg-exchange-container').style.display = 'none';
             } else {
@@ -916,7 +932,7 @@
 
         /* --- ОБМЕН ТГ --- */
         function checkTGExchangeStatus() {
-            if (!currentChatTargetId) return;
+            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
             fetch(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
             .then(r => r.json())
             .then(data => {
@@ -929,7 +945,7 @@
                     if (data.i_clicked) {
                         btn.style.background = '#ccc';
                         btn.style.color = '#000';
-                        btn.innerText = 'ЖДИ СУЧКА';
+                        btn.innerText = 'ЖДИ';
                     } else {
                         btn.style.background = 'var(--red-dust)';
                         btn.style.color = '#fff';
@@ -937,8 +953,8 @@
                         btn.classList.add('blink');
                     }
                 } else {
-                    btn.style.background = 'var(--paper)';
-                    btn.style.color = 'var(--red-dust)';
+                    btn.style.background = '#f0f0f0';
+                    btn.style.color = 'var(--black)';
                     btn.innerText = 'ОБМЕН ТГ';
                     btn.classList.remove('blink');
                 }
@@ -946,7 +962,7 @@
         }
 
         function exchangeTG() {
-            if (!currentChatTargetId) return;
+            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
             fetch(API_URL + '/exchange_tg', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
