@@ -88,7 +88,7 @@
             font-family: 'Courier New', monospace; font-size: 10px; font-weight: bold;
             padding: 1px 5px; border-radius: 10px;
             border: 2px solid var(--black); box-shadow: 2px 2px 0 var(--black);
-            min-width: 18px; text-align: center;
+            min-width: 18px; text-align: center; z-index: 10;
         }
         
         .big-btn { background: var(--paper); border: 3px solid var(--black); padding: 12px; font-family: 'Impact', sans-serif; font-size: 18px; width: 100%; margin-top: 10px; cursor: pointer; box-shadow: 4px 4px 0 var(--black); text-transform: uppercase;}
@@ -114,16 +114,24 @@
         .mini-btn.like { background: #a3e635; }
         .mini-btn.write { width: auto; padding: 0 10px; background: var(--black); color: var(--red-dust); font-size: 12px; }
         .mini-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+        
+        /* Аватарка Димы */
+        .dima-avatar { background: var(--red-dust) !important; display: flex !important; justify-content: center; align-items: center; color: var(--paper) !important; font-family: 'Impact', sans-serif; font-size: 16px; }
 
         /* --- ЧАТЫ --- */
         .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dust); z-index: 200; display: flex; flex-direction: column; }
-        .chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--black); color: var(--paper); border-bottom: 3px solid var(--red-dust); }
+        .chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--black); color: var(--paper); border-bottom: 3px solid var(--red-dust); height: 60px;}
         .back-btn { background: none; border: none; color: var(--red-dust); font-size: 24px; font-family: 'Impact'; cursor: pointer; margin-right: 15px; }
         .chat-header div { font-family: 'Impact'; font-size: 20px; text-transform: uppercase; }
+        
+        .chat-avatar { width: 36px; height: 36px; flex-shrink: 0; border: 2px solid var(--paper); background: #ccc center/cover no-repeat; margin-right: 10px; border-radius: 4px;}
+        
         .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         .msg-bubble { max-width: 80%; padding: 8px 12px; border: 2px solid var(--black); font-family: 'Courier New'; font-weight: bold; font-size: 14px; word-wrap: break-word;}
         .msg-my { align-self: flex-end; background: #a3e635; box-shadow: 2px 2px 0 var(--black); border-bottom-right-radius: 0; }
         .msg-their { align-self: flex-start; background: var(--paper); box-shadow: 2px 2px 0 var(--red-dust); border-bottom-left-radius: 0; }
+        .msg-dima { align-self: flex-start; background: #ffebee; border-color: var(--red-dust); box-shadow: 2px 2px 0 var(--red-dust); color: var(--red-dust); border-bottom-left-radius: 0; }
+        
         .chat-input-area { padding: 10px; background: var(--paper); border-top: 3px solid var(--black); display: flex; gap: 10px; }
         .chat-input-area input { flex: 1; margin-bottom: 0; }
         .send-btn { background: var(--red-dust); color: #fff; border: 3px solid var(--black); padding: 0 15px; font-family: 'Impact'; font-size: 18px; box-shadow: 3px 3px 0 var(--black); cursor: pointer; }
@@ -176,6 +184,7 @@
             <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="onb-age" placeholder="Сколько лет?"></div>
             <div class="input-group"><label>ПОЛ</label><select id="onb-gender"><option value="Парень">Парень</option><option value="Девушка">Девушка</option><option value="Другое">Другое</option></select></div>
             <div class="input-group"><label>ГОРОД</label><input type="text" id="onb-city" placeholder="Откуда ты?"></div>
+            <div class="input-group"><label>TELEGRAM (@username без @)</label><input type="text" id="onb-tg" placeholder="username"></div>
             <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" id="onb-q1" placeholder="Твой ответ..."></textarea></div>
             <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="1" id="onb-q2" placeholder="Твой ответ..."></textarea></div>
             <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" id="onb-note" placeholder="Я люблю шизух..."></textarea></div>
@@ -212,6 +221,7 @@
                 <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="edit-age"></div>
                 <div class="input-group"><label>ПОЛ</label><select id="edit-gender"><option value="Парень">Парень</option><option value="Девушка">Девушка</option><option value="Другое">Другое</option></select></div>
                 <div class="input-group"><label>ГОРОД</label><input type="text" id="edit-city"></div>
+                <div class="input-group"><label>TELEGRAM (@username без @)</label><input type="text" id="edit-tg"></div>
                 <div class="input-group"><label>Ты тварь дрожащая или право имеющая?</label><textarea rows="1" id="edit-q1"></textarea></div>
                 <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="1" id="edit-q2"></textarea></div>
                 <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="1" id="edit-note"></textarea></div>
@@ -271,7 +281,11 @@
     <div id="screen-chat-view" class="chat-screen" style="display:none;">
         <div class="chat-header">
             <button class="back-btn" onclick="closeChatView()">←</button>
-            <div id="chat-target-name">Имя</div>
+            <div id="chat-target-avatar" class="chat-avatar"></div>
+            <div id="chat-target-name" style="margin-right: auto;">Имя</div>
+            <div id="tg-exchange-container" style="display:none;">
+                <button id="btn-exchange" class="mini-btn" style="width:auto; padding:0 8px; font-size:12px; height:36px; box-shadow:none; border-width:1px;" onclick="exchangeTG()">ОБМЕН ТГ</button>
+            </div>
         </div>
         <div id="chat-messages" class="chat-messages"></div>
         <div class="chat-input-area">
@@ -291,7 +305,10 @@
             </div>МЭТЧИ
         </div>
         <div class="nav-item" onclick="switchTab('chats', this)">
-            <div class="nav-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>ЧАТЫ
+            <div class="nav-icon-wrapper">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                <span id="chats-badge" class="nav-badge" style="display: none;">0</span>
+            </div>ЧАТЫ
         </div>
         <div class="nav-item" onclick="switchTab('profile', this)">
             <div class="nav-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>Я
@@ -305,6 +322,7 @@
         tg.setBackgroundColor('#c9c6c1');
 
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
+        const DIMA_ID = 777777777;
         
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
         if (MY_USER_ID === 0) {
@@ -316,7 +334,7 @@
         const PROFILE_KEY = 'dimka_profile_' + MY_USER_ID;
         const WELCOME_KEY = 'dimka_welcome_' + MY_USER_ID;
 
-        let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null };
+        let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null, tg_username: null };
         let profilesList = [];
         let currentProfile = null;
         let isSwiping = false; 
@@ -324,6 +342,7 @@
 
         let currentChatTargetId = null;
         let chatPollInterval = null;
+        let chatMenuPollInterval = null;
 
         window.onload = function() {
             let localProfile = null;
@@ -352,9 +371,15 @@
                     goToStart(!!localProfile);
                 }
             })
-            .catch(e => {
-                goToStart(!!localProfile);
-            });
+            .catch(e => goToStart(!!localProfile));
+
+            chatMenuPollInterval = setInterval(() => {
+                if (document.getElementById('screen-chats').classList.contains('active') || document.getElementById('screen-chat-view').style.display === 'flex') {
+                    loadChats(true);
+                } else {
+                    checkChatsBadge();
+                }
+            }, 10000);
         }
 
         function fillOnboardingInputs() {
@@ -362,6 +387,7 @@
             if (userProfile.age && userProfile.age !== '?') document.getElementById('onb-age').value = userProfile.age;
             if (userProfile.gender) document.getElementById('onb-gender').value = userProfile.gender;
             if (userProfile.city && userProfile.city !== 'Город') document.getElementById('onb-city').value = userProfile.city;
+            if (userProfile.tg_username) document.getElementById('onb-tg').value = userProfile.tg_username;
             if (userProfile.q1 && userProfile.q1 !== 'Не ответил') document.getElementById('onb-q1').value = userProfile.q1;
             if (userProfile.q2 && userProfile.q2 !== 'Не ответил') document.getElementById('onb-q2').value = userProfile.q2;
             if (userProfile.note && userProfile.note !== 'Нет заметки') document.getElementById('onb-note').value = userProfile.note;
@@ -372,7 +398,6 @@
                 document.getElementById('splash-screen').style.opacity = '0';
                 setTimeout(() => { 
                     document.getElementById('splash-screen').style.display = 'none'; 
-                    
                     const welcomeShown = localStorage.getItem(WELCOME_KEY);
                     if (!welcomeShown) {
                         document.getElementById('welcome-modal').style.display = 'flex'; 
@@ -402,27 +427,40 @@
 
         function updateMatchesBadge(count) {
             const badge = document.getElementById('matches-badge');
-            if (!badge) return;
-            if (count > 0) {
-                badge.innerText = count > 9 ? '9+' : count;
-                badge.style.display = 'block';
-            } else {
-                badge.style.display = 'none';
+            if (badge) {
+                if (count > 0) { badge.innerText = count > 9 ? '9+' : count; badge.style.display = 'block'; }
+                else { badge.style.display = 'none'; }
+            }
+        }
+
+        function updateChatsBadge(count) {
+            const badge = document.getElementById('chats-badge');
+            if (badge) {
+                if (count > 0) { badge.innerText = count > 9 ? '9+' : count; badge.style.display = 'block'; }
+                else { badge.style.display = 'none'; }
             }
         }
 
         function checkBadge() {
             if (!MY_USER_ID) return;
             fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(likes => updateMatchesBadge(likes.length))
-            .catch(e => console.error('Badge check error:', e));
+            .then(r => r.json()).then(likes => updateMatchesBadge(likes.length)).catch(e => {});
+            checkChatsBadge();
+        }
+
+        function checkChatsBadge() {
+            if (!MY_USER_ID) return;
+            fetch(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' })
+            .then(r => r.json()).then(chats => {
+                let unread = 0;
+                chats.forEach(c => unread += c.unread);
+                updateChatsBadge(unread);
+            }).catch(e => {});
         }
 
         function uploadPhoto(event, type) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
@@ -431,27 +469,17 @@
                     const MAX_SIZE = 600;
                     let width = img.width;
                     let height = img.height;
-
-                    if (width > height) {
-                        if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
-                    } else {
-                        if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
+                    if (width > height) { if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; } }
+                    else { if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; } }
+                    canvas.width = width; canvas.height = height;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
-                    
                     const base64Img = canvas.toDataURL('image/jpeg', 0.6);
-
                     if (type === 'main') userProfile.photoMain = base64Img;
                     else if (type === 'p1') userProfile.photo1 = base64Img;
                     else if (type === 'p2') userProfile.photo2 = base64Img;
                     else if (type === 'p3') userProfile.photo3 = base64Img;
-                    
-                    updatePhotoUI();
-                    saveToStorage();
+                    updatePhotoUI(); saveToStorage();
                 };
                 img.src = e.target.result;
             };
@@ -467,59 +495,35 @@
             if (userProfile.photo1) {
                 document.getElementById('onb-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('onb-photo-1-box').innerText = '';
                 document.getElementById('edit-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('edit-photo-1-box').innerText = '';
-                document.getElementById('v-photo-1').style.backgroundImage = `url(${userProfile.photo1})`;
-                document.getElementById('v-photo-1').style.display = 'block';
+                document.getElementById('v-photo-1').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('v-photo-1').style.display = 'block';
             }
             if (userProfile.photo2) {
                 document.getElementById('onb-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('onb-photo-2-box').innerText = '';
                 document.getElementById('edit-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('edit-photo-2-box').innerText = '';
-                document.getElementById('v-photo-2').style.backgroundImage = `url(${userProfile.photo2})`;
-                document.getElementById('v-photo-2').style.display = 'block';
+                document.getElementById('v-photo-2').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('v-photo-2').style.display = 'block';
             }
             if (userProfile.photo3) {
                 document.getElementById('onb-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('onb-photo-3-box').innerText = '';
                 document.getElementById('edit-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('edit-photo-3-box').innerText = '';
-                document.getElementById('v-photo-3').style.backgroundImage = `url(${userProfile.photo3})`;
-                document.getElementById('v-photo-3').style.display = 'block';
+                document.getElementById('v-photo-3').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('v-photo-3').style.display = 'block';
             }
-
-            const extraPhotosContainer = document.getElementById('v-extra-photos');
-            if (userProfile.photo1 || userProfile.photo2 || userProfile.photo3) {
-                extraPhotosContainer.style.display = 'flex';
-            } else {
-                extraPhotosContainer.style.display = 'none';
-            }
+            const extra = document.getElementById('v-extra-photos');
+            if (userProfile.photo1 || userProfile.photo2 || userProfile.photo3) extra.style.display = 'flex';
+            else extra.style.display = 'none';
         }
 
         function sendDataToBot() {
             const dataToSend = { 
-                user_id: MY_USER_ID, 
-                name: userProfile.name, 
-                age: userProfile.age, 
-                gender: userProfile.gender, 
-                city: userProfile.city, 
-                q1: userProfile.q1, 
-                q2: userProfile.q2, 
-                note: userProfile.note,
-                photoMain: userProfile.photoMain,
-                photo1: userProfile.photo1,
-                photo2: userProfile.photo2,
-                photo3: userProfile.photo3
+                user_id: MY_USER_ID, name: userProfile.name, age: userProfile.age, gender: userProfile.gender, 
+                city: userProfile.city, q1: userProfile.q1, q2: userProfile.q2, note: userProfile.note,
+                photoMain: userProfile.photoMain, photo1: userProfile.photo1, photo2: userProfile.photo2, photo3: userProfile.photo3,
+                tg_username: userProfile.tg_username
             };
-            fetch(API_URL + '/save_profile', { 
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify(dataToSend),
-                cache: 'no-store'
-            })
+            fetch(API_URL + '/save_profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataToSend), cache: 'no-store' })
             .then(res => res.json()).then(data => { 
-                if (data.status === 'success') {
-                    tg.showAlert("✅ Анкета сохранена!"); 
-                } else {
-                    tg.showAlert("❌ Ошибка: " + data.message); 
-                }
-            })
-            .catch(err => tg.showAlert("❌ Ошибка сети при сохранении."));
+                if (data.status === 'success') tg.showAlert("✅ Анкета сохранена!"); 
+                else tg.showAlert("❌ Ошибка: " + data.message); 
+            }).catch(err => tg.showAlert("❌ Ошибка сети."));
         }
 
         function saveOnboarding() {
@@ -527,6 +531,7 @@
             userProfile.age = document.getElementById('onb-age').value || '?';
             userProfile.gender = document.getElementById('onb-gender').value;
             userProfile.city = document.getElementById('onb-city').value || 'Город';
+            userProfile.tg_username = document.getElementById('onb-tg').value.replace('@','').trim();
             userProfile.q1 = document.getElementById('onb-q1').value || 'Не ответил';
             userProfile.q2 = document.getElementById('onb-q2').value || 'Не ответил';
             userProfile.note = document.getElementById('onb-note').value || 'Нет заметки';
@@ -547,6 +552,7 @@
             document.getElementById('edit-age').value = userProfile.age;
             document.getElementById('edit-gender').value = userProfile.gender;
             document.getElementById('edit-city').value = userProfile.city;
+            document.getElementById('edit-tg').value = userProfile.tg_username || '';
             document.getElementById('edit-q1').value = userProfile.q1;
             document.getElementById('edit-q2').value = userProfile.q2;
             document.getElementById('edit-note').value = userProfile.note;
@@ -564,6 +570,7 @@
             userProfile.age = document.getElementById('edit-age').value || '?';
             userProfile.gender = document.getElementById('edit-gender').value;
             userProfile.city = document.getElementById('edit-city').value || 'Город';
+            userProfile.tg_username = document.getElementById('edit-tg').value.replace('@','').trim();
             userProfile.q1 = document.getElementById('edit-q1').value || 'Не ответил';
             userProfile.q2 = document.getElementById('edit-q2').value || 'Не ответил';
             userProfile.note = document.getElementById('edit-note').value || 'Нет заметки';
@@ -594,7 +601,7 @@
                 document.getElementById('feed-start').style.display = 'none';
                 document.getElementById('feed-profiles').style.display = 'block';
                 if (!document.getElementById('current-profile-card').innerHTML.trim()) {
-                    document.getElementById('current-profile-card').innerHTML = '<div style="height: 400px;"></div>'; // Пустой блок вместо надписи
+                    document.getElementById('current-profile-card').innerHTML = '<div style="height: 400px;"></div>';
                 }
             }
 
@@ -755,7 +762,7 @@
                 if (matches.length > 0) {
                     block.style.display = 'block';
                     document.getElementById('mutual-list').innerHTML = matches.map(p => `
-                        <div class="mini-profile" onclick="openChat(${p.user_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}')">
+                        <div class="mini-profile" onclick="openChat(${p.user_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}', '${p.photoMain || ''}')">
                             <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
                             <div class="mini-info">
                                 <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
@@ -797,35 +804,62 @@
         function applyFilter() { closeFilter(); startSwiping(true); }
 
         /* --- ЛОГИКА ЧАТОВ --- */
-        function loadChats() {
+        function loadChats(silent = false) {
             if (!MY_USER_ID) return;
             fetch(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
             .then(chats => {
+                let totalUnread = 0;
                 if (chats.length > 0) {
                     document.getElementById('empty-chats').style.display = 'none';
-                    document.getElementById('chats-list').innerHTML = chats.map(c => `
-                        <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">
-                            <div class="mini-photo" style="background-image: url('${c.photoMain || ''}')"></div>
+                    document.getElementById('chats-list').innerHTML = chats.map(c => {
+                        totalUnread += c.unread;
+                        let avatarHtml = c.user_id === DIMA_ID ? 
+                            `<div class="mini-photo dima-avatar">ДИМА</div>` : 
+                            `<div class="mini-photo" style="background-image: url('${c.photoMain || ''}')"></div>`;
+                        
+                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--red-dust); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
+
+                        return `
+                        <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
+                            ${avatarHtml}
                             <div class="mini-info">
-                                <div class="mini-name">${escapeHtml(c.name)}</div>
+                                <div class="mini-name">${escapeHtml(c.name)} ${unreadHtml}</div>
                                 <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
                             </div>
                         </div>
-                    `).join('');
+                        `;
+                    }).join('');
                 } else {
                     document.getElementById('empty-chats').style.display = 'flex';
                     document.getElementById('chats-list').innerHTML = '';
                 }
+                updateChatsBadge(totalUnread);
             });
         }
 
-        function openChat(userId, name) {
+        function openChat(userId, name, photo) {
             currentChatTargetId = userId;
             document.getElementById('chat-target-name').innerText = name;
+            
+            const av = document.getElementById('chat-target-avatar');
+            if (userId === DIMA_ID || photo === 'DIMA') {
+                av.className = 'chat-avatar dima-avatar';
+                av.innerText = 'ДИМА';
+                av.style.backgroundImage = 'none';
+                document.getElementById('tg-exchange-container').style.display = 'none';
+            } else {
+                av.className = 'chat-avatar';
+                av.innerText = '';
+                av.style.backgroundImage = `url('${photo}')`;
+                document.getElementById('tg-exchange-container').style.display = 'block';
+                checkTGExchangeStatus();
+            }
+
             document.getElementById('screen-chat-view').style.display = 'flex';
             document.getElementById('chat-messages').innerHTML = '';
             loadMessages();
+            loadChats(true);
             
             if (chatPollInterval) clearInterval(chatPollInterval);
             chatPollInterval = setInterval(loadMessages, 3000);
@@ -848,11 +882,16 @@
                 
                 if (box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
                 
-                box.innerHTML = msgs.map(m => `
-                    <div class="msg-bubble ${m.sender_id === MY_USER_ID ? 'msg-my' : 'msg-their'}" data-msgid="${m.id}">
+                box.innerHTML = msgs.map(m => {
+                    let cls = 'msg-their';
+                    if (m.sender_id === MY_USER_ID) cls = 'msg-my';
+                    else if (m.sender_id === DIMA_ID) cls = 'msg-dima';
+                    return `
+                    <div class="msg-bubble ${cls}" data-msgid="${m.id}">
                         ${escapeHtml(m.text)}
                     </div>
-                `).join('');
+                    `;
+                }).join('');
                 
                 if (isScrolledToBottom || box.children.length <= 1) {
                     box.scrollTop = box.scrollHeight;
@@ -874,6 +913,53 @@
             .then(r => r.json())
             .then(data => { loadMessages(); });
         }
+
+        /* --- ОБМЕН ТГ --- */
+        function checkTGExchangeStatus() {
+            if (!currentChatTargetId) return;
+            fetch(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+                const btn = document.getElementById('btn-exchange');
+                if (data.status === 2) {
+                    btn.style.background = 'var(--red-dust)';
+                    btn.style.color = '#fff';
+                    btn.innerText = (data.username || 'не указан');
+                } else if (data.status === 1) {
+                    if (data.i_clicked) {
+                        btn.style.background = '#ccc';
+                        btn.style.color = '#000';
+                        btn.innerText = 'ЖДИ СУЧКА';
+                    } else {
+                        btn.style.background = 'var(--red-dust)';
+                        btn.style.color = '#fff';
+                        btn.innerText = 'ОБМЕН ТГ';
+                        btn.classList.add('blink');
+                    }
+                } else {
+                    btn.style.background = 'var(--paper)';
+                    btn.style.color = 'var(--red-dust)';
+                    btn.innerText = 'ОБМЕН ТГ';
+                    btn.classList.remove('blink');
+                }
+            });
+        }
+
+        function exchangeTG() {
+            if (!currentChatTargetId) return;
+            fetch(API_URL + '/exchange_tg', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ my_id: MY_USER_ID, target_id: currentChatTargetId })
+            })
+            .then(r => r.json())
+            .then(data => {
+                checkTGExchangeStatus();
+                if (data.status === 2) tg.showAlert("Вы обменялись ТГ!");
+            });
+        }
+        
+        setInterval(checkTGExchangeStatus, 3000);
     </script>
 </body>
 </html>
