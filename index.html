@@ -103,7 +103,7 @@
         .swipe-btn.skip { background: #ccc; color: var(--black); }
         .swipe-btn.like { background: #a3e635; color: var(--black); }
         
-        .mini-profile { background: var(--paper); border: 3px solid var(--black); padding: 8px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 3px 3px 0 var(--red-dust); }
+        .mini-profile { background: var(--paper); border: 3px solid var(--black); padding: 8px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 3px 3px 0 var(--red-dust); cursor: pointer;}
         .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border: 2px solid var(--black); background: #b0b0b0 center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
         .mini-name { font-family: 'Impact', sans-serif; font-size: 16px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -114,6 +114,20 @@
         .mini-btn.like { background: #a3e635; }
         .mini-btn.write { width: auto; padding: 0 10px; background: var(--black); color: var(--red-dust); font-size: 12px; }
         .mini-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+        /* --- ЧАТЫ --- */
+        .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dust); z-index: 200; display: flex; flex-direction: column; }
+        .chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--black); color: var(--paper); border-bottom: 3px solid var(--red-dust); }
+        .back-btn { background: none; border: none; color: var(--red-dust); font-size: 24px; font-family: 'Impact'; cursor: pointer; margin-right: 15px; }
+        .chat-header div { font-family: 'Impact'; font-size: 20px; text-transform: uppercase; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg-bubble { max-width: 80%; padding: 8px 12px; border: 2px solid var(--black); font-family: 'Courier New'; font-weight: bold; font-size: 14px; word-wrap: break-word;}
+        .msg-my { align-self: flex-end; background: #a3e635; box-shadow: 2px 2px 0 var(--black); border-bottom-right-radius: 0; }
+        .msg-their { align-self: flex-start; background: var(--paper); box-shadow: 2px 2px 0 var(--red-dust); border-bottom-left-radius: 0; }
+        .chat-input-area { padding: 10px; background: var(--paper); border-top: 3px solid var(--black); display: flex; gap: 10px; }
+        .chat-input-area input { flex: 1; margin-bottom: 0; }
+        .send-btn { background: var(--red-dust); color: #fff; border: 3px solid var(--black); padding: 0 15px; font-family: 'Impact'; font-size: 18px; box-shadow: 3px 3px 0 var(--black); cursor: pointer; }
+        .send-btn:active { transform: translate(3px, 3px); box-shadow: none; }
     </style>
 </head>
 <body>
@@ -213,7 +227,7 @@
             <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
         </div>
         <div id="feed-start" class="start-card">
-            <button class="start-btn" onclick="startSwiping()">листать анкеты</button>
+            <button class="start-btn" onclick="startSwiping(true)">листать анкеты</button>
         </div>
         <div id="feed-profiles" style="display: none;">
             <div id="current-profile-card"></div>
@@ -249,7 +263,21 @@
     
     <div id="screen-chats" class="screen">
         <div class="header-title" style="align-self: center; margin-bottom: 15px;">ЧАТЫ</div>
+        <div id="chats-list"></div>
         <div id="empty-chats" class="empty-state"><h2>пусто</h2><span class="green-elephant">🐘</span></div>
+    </div>
+
+    <!-- ЭКРАН ЧАТА -->
+    <div id="screen-chat-view" class="chat-screen" style="display:none;">
+        <div class="chat-header">
+            <button class="back-btn" onclick="closeChatView()">←</button>
+            <div id="chat-target-name">Имя</div>
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Напиши что-нибудь..." onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
     </div>
     
     <div class="bottom-nav" id="main-nav">
@@ -292,9 +320,13 @@
         let profilesList = [];
         let currentProfile = null;
         let isSwiping = false; 
+        let isFetchingProfiles = false; 
+
+        // Переменные для чата
+        let currentChatTargetId = null;
+        let chatPollInterval = null;
 
         window.onload = function() {
-            // 1. Пробуем взять из памяти
             let hasLocalProfile = false;
             try {
                 const saved = localStorage.getItem(PROFILE_KEY);
@@ -306,7 +338,6 @@
                 }
             } catch(e) {}
 
-            // 2. Если в памяти нет — стучимся на сервер (ВОССТАНОВЛЕНИЕ)
             if (!hasLocalProfile && MY_USER_ID !== 0) {
                 fetch(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, { cache: 'no-store' })
                 .then(r => r.json())
@@ -378,7 +409,6 @@
             .catch(e => console.error('Badge check error:', e));
         }
 
-        // ВОЗВРАЩАЕМ СЖАТИЕ ФОТО! (Чтобы лента не тормозила)
         function uploadPhoto(event, type) {
             const file = event.target.files[0];
             if (!file) return;
@@ -388,7 +418,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_SIZE = 600; // Сжимаем до 600px
+                    const MAX_SIZE = 600;
                     let width = img.width;
                     let height = img.height;
 
@@ -403,7 +433,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
                     
-                    const base64Img = canvas.toDataURL('image/jpeg', 0.6); // Качество 60%
+                    const base64Img = canvas.toDataURL('image/jpeg', 0.6);
 
                     if (type === 'main') userProfile.photoMain = base64Img;
                     else if (type === 'p1') userProfile.photo1 = base64Img;
@@ -541,12 +571,20 @@
             if (tabId === 'matches') {
                 loadMatches();
             }
+            if (tabId === 'chats') {
+                loadChats();
+            }
         }
 
-        function startSwiping() {
-            document.getElementById('feed-start').style.display = 'none';
-            document.getElementById('feed-profiles').style.display = 'block';
-            document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; font-family: Impact; color: #888;">ЗАГРУЗКА...</h2>';
+        function startSwiping(isFirstLoad = false) {
+            if (isFetchingProfiles) return;
+            isFetchingProfiles = true;
+
+            if (isFirstLoad) {
+                document.getElementById('feed-start').style.display = 'none';
+                document.getElementById('feed-profiles').style.display = 'block';
+                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; font-family: Impact; color: #888;">ЗАГРУЗКА...</h2>';
+            }
 
             let url = API_URL + '/get_profiles?user_id=' + MY_USER_ID;
             const fCity = document.getElementById('f-city').value;
@@ -560,26 +598,41 @@
             fetch(url, { cache: 'no-store' })
             .then(response => response.json())
             .then(profiles => {
-                profilesList = profiles;
-                showNextProfile();
+                profilesList = profilesList.concat(profiles);
+                isFetchingProfiles = false;
+                if (profilesList.length > 0) {
+                    showNextProfile();
+                } else {
+                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились, лох.</p></div>';
+                }
             })
             .catch(error => {
+                isFetchingProfiles = false;
                 document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: red;">Ошибка сети</h2>';
             });
         }
 
         function showNextProfile() {
+            if (!document.getElementById('screen-feed').classList.contains('active') && document.getElementById('feed-profiles').style.display === 'none') {
+                document.getElementById('feed-start').style.display = 'none';
+                document.getElementById('feed-profiles').style.display = 'block';
+            }
+
+            // Фоновая подгрузка
+            if (profilesList.length <= 2 && !isFetchingProfiles) {
+                startSwiping(false); 
+            }
+
             const cardContainer = document.getElementById('current-profile-card');
             if (profilesList.length === 0) {
                 if (currentProfile === null) {
                     cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились, лох.</p></div>';
                     return;
                 }
-                // Когда пачка (10 штук) кончилась — грузим следующую пачку
-                cardContainer.innerHTML = '<h2 style="text-align:center; font-family: Impact; color: #888;">ПЕРЕЗАПУСК...</h2>';
-                startSwiping();
+                startSwiping(true);
                 return;
             }
+            
             currentProfile = profilesList.shift();
 
             let photosHtml = '';
@@ -691,14 +744,14 @@
                 if (matches.length > 0) {
                     block.style.display = 'block';
                     document.getElementById('mutual-list').innerHTML = matches.map(p => `
-                        <div class="mini-profile">
+                        <div class="mini-profile" onclick="openChat(${p.user_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}')">
                             <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
                             <div class="mini-info">
                                 <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
                                 <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
                             </div>
                             <div class="mini-actions">
-                                <button class="mini-btn write" onclick="openChat(${p.user_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}')">НАПИСАТЬ</button>
+                                <button class="mini-btn write">НАПИСАТЬ</button>
                             </div>
                         </div>
                     `).join('');
@@ -728,10 +781,88 @@
             .catch(e => tg.showAlert("Ошибка: " + e.message));
         }
 
-        function openChat(userId, name) { tg.showAlert("Чат с " + name + " в разработке 🚧"); }
         function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
         function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
-        function applyFilter() { closeFilter(); startSwiping(); }
+        function applyFilter() { closeFilter(); startSwiping(true); }
+
+        /* --- ЛОГИКА ЧАТОВ --- */
+        function loadChats() {
+            if (!MY_USER_ID) return;
+            fetch(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(chats => {
+                if (chats.length > 0) {
+                    document.getElementById('empty-chats').style.display = 'none';
+                    document.getElementById('chats-list').innerHTML = chats.map(c => `
+                        <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">
+                            <div class="mini-photo" style="background-image: url('${c.photoMain || ''}')"></div>
+                            <div class="mini-info">
+                                <div class="mini-name">${escapeHtml(c.name)}</div>
+                                <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('empty-chats').style.display = 'flex';
+                    document.getElementById('chats-list').innerHTML = '';
+                }
+            });
+        }
+
+        function openChat(userId, name) {
+            currentChatTargetId = userId;
+            document.getElementById('chat-target-name').innerText = name;
+            document.getElementById('screen-chat-view').style.display = 'flex';
+            document.getElementById('chat-messages').innerHTML = '';
+            loadMessages();
+            
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            chatPollInterval = setInterval(loadMessages, 3000);
+        }
+
+        function closeChatView() {
+            document.getElementById('screen-chat-view').style.display = 'none';
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            currentChatTargetId = null;
+            loadChats(); 
+        }
+
+        function loadMessages() {
+            if (!currentChatTargetId) return;
+            fetch(API_URL + '/get_messages?user_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(msgs => {
+                const box = document.getElementById('chat-messages');
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 50;
+                
+                if (box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
+                
+                box.innerHTML = msgs.map(m => `
+                    <div class="msg-bubble ${m.sender_id === MY_USER_ID ? 'msg-my' : 'msg-their'}" data-msgid="${m.id}">
+                        ${escapeHtml(m.text)}
+                    </div>
+                `).join('');
+                
+                if (isScrolledToBottom || box.children.length <= 1) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentChatTargetId) return;
+            input.value = '';
+            
+            fetch(API_URL + '/send_message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: text })
+            })
+            .then(r => r.json())
+            .then(data => { loadMessages(); });
+        }
     </script>
 </body>
 </html>
