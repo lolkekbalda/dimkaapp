@@ -45,10 +45,10 @@
             z-index: 2;
         }
         
-        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #090b10; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #090b10; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
         .glitch-text { font-family: 'Impact', sans-serif; font-size: 40px; font-weight: bold; color: var(--accent-red); text-transform: uppercase; text-align: center; letter-spacing: 2px; text-shadow: 0 0 22px var(--accent-glow); }
         .loading-bar { width: 55%; height: 5px; background: #1c2233; margin-top: 25px; border-radius: 4px; overflow: hidden; }
-        .loading-bar-inner { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-violet), var(--accent-cyan)); animation: load 1.8s forwards; }
+        .loading-bar-inner { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-violet), var(--accent-cyan)); animation: load 1.2s forwards; }
         @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
         
         #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,7,12,0.85); backdrop-filter: blur(6px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
@@ -132,7 +132,6 @@
         .mini-btn.like { background: var(--accent-red); color: #fff; }
         .mini-btn.write { width: auto; padding: 0 14px; border-radius: 18px; background: var(--bg-input); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-size: 11px; font-weight: 700; }
 
-        /* --- ЧАТЫ (ИСПРАВЛЕНЫ СЕЛЕКТОРЫ ПУЗЫРЕЙ) --- */
         .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-deep); z-index: 200; display: flex; flex-direction: column; }
         .chat-header { display: flex; align-items: center; padding: 10px 15px; background: rgba(15, 19, 28, 0.96); border-bottom: 1px solid var(--border-color); height: 64px; z-index: 10;}
         .back-btn { background: none; border: none; color: var(--text-main); font-size: 22px; cursor: pointer; margin-right: 12px; }
@@ -351,7 +350,6 @@
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         const DIMA_ID = 777777777;
 
-        // Аватарка Димы: просто слово ДИМКА как на сплэше (без грузит и полоски)
         const DIMA_SVG_RAW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
             <rect width="200" height="200" fill="#090b10"/>
             <text x="100" y="116" font-family="Impact, Arial Black, sans-serif" font-size="46" font-weight="900" fill="#ff2a55" text-anchor="middle" letter-spacing="1">ДИМКА</text>
@@ -480,7 +478,7 @@
                         checkBadge(); 
                     }
                 }, 400);
-            }, 900);
+            }, 700);
         }
 
         function finishWelcome() { 
@@ -877,4 +875,177 @@
                     document.getElementById('empty-chats').style.display = 'none';
                     document.getElementById('chats-list').innerHTML = chats.map(c => {
                         totalUnread += c.unread;
-                       
+                        let avatarStyle = c.user_id === DIMA_ID ? 
+                            `background-image: url('${DIMA_AVATAR_URL}'); background-size: cover; border-color: var(--accent-red);` : 
+                            `background-image: url('${c.photoMain || ''}')`;
+                        
+                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--accent-red); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
+
+                        return `
+                        <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
+                            <div class="mini-photo" style="${avatarStyle}"></div>
+                            <div class="mini-info">
+                                <div class="mini-name">${escapeHtml(c.name)} ${unreadHtml}</div>
+                                <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+                } else {
+                    document.getElementById('empty-chats').style.display = 'flex';
+                    document.getElementById('chats-list').innerHTML = '';
+                }
+                updateChatsBadge(totalUnread);
+            }).catch(e => {});
+        }
+
+        function openChat(userId, name, photo) {
+            currentChatTargetId = userId;
+            document.getElementById('chat-target-name').innerText = name;
+            
+            const av = document.getElementById('chat-target-avatar');
+            if (userId === DIMA_ID || photo === 'DIMA') {
+                av.style.backgroundImage = `url('${DIMA_AVATAR_URL}')`;
+                av.style.borderColor = 'var(--accent-red)';
+                document.getElementById('tg-exchange-container').style.display = 'none';
+            } else {
+                av.style.backgroundImage = `url('${photo}')`;
+                av.style.borderColor = 'var(--border-color)';
+                document.getElementById('tg-exchange-container').style.display = 'block';
+                checkTGExchangeStatus();
+            }
+
+            document.getElementById('screen-chat-view').style.display = 'flex';
+            document.getElementById('chat-messages').innerHTML = '';
+            loadMessages();
+            
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            chatPollInterval = setInterval(loadMessages, 2500);
+        }
+
+        function closeChatView() {
+            document.getElementById('screen-chat-view').style.display = 'none';
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            currentChatTargetId = null;
+            checkChatsBadge();
+            if (document.getElementById('screen-chats').classList.contains('active')) {
+                loadChats();
+            }
+        }
+
+        function loadMessages() {
+            if (!currentChatTargetId) return;
+            fetch(API_URL + '/get_messages?user_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(msgs => {
+                const box = document.getElementById('chat-messages');
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
+                const hasOptimistic = box.querySelector('[data-optimistic="true"]') !== null;
+                
+                if (!hasOptimistic && box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
+                
+                box.innerHTML = msgs.map(m => {
+                    if (m.sender_id === MY_USER_ID) {
+                        return `
+                        <div class="msg-row my" data-msgid="${m.id}">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    } else if (m.sender_id === DIMA_ID) {
+                        return `
+                        <div class="msg-row dima" data-msgid="${m.id}">
+                            <img class="msg-mini-avatar" src="${DIMA_AVATAR_URL}" alt="Д">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    } else {
+                        return `
+                        <div class="msg-row their" data-msgid="${m.id}">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    }
+                }).join('');
+                
+                if (isScrolledToBottom || box.children.length <= 1) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            }).catch(e => {});
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentChatTargetId) return;
+            input.value = '';
+            
+            // Мгновенно рисуем своё сообщение (оптимистично)
+            const box = document.getElementById('chat-messages');
+            const tempRow = document.createElement('div');
+            tempRow.className = 'msg-row my';
+            tempRow.dataset.msgid = 'temp_' + Date.now();
+            tempRow.dataset.optimistic = 'true';
+            tempRow.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+            box.appendChild(tempRow);
+            box.scrollTop = box.scrollHeight;
+
+            fetch(API_URL + '/send_message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: text })
+            })
+            .then(r => r.json())
+            .then(() => { loadMessages(); })
+            .catch(() => {
+                tempRow.remove();
+                tg.showAlert("Ошибка отправки сообщения");
+            });
+        }
+
+        function checkTGExchangeStatus() {
+            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
+            fetch(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+                const btn = document.getElementById('btn-exchange');
+                if (data.status === 2) {
+                    btn.style.background = 'var(--accent-cyan)';
+                    btn.style.color = '#0d1017';
+                    btn.style.borderColor = 'var(--accent-cyan)';
+                    btn.innerText = (data.username ? '@' + data.username : 'НЕТ ТГ');
+                } else if (data.status === 1) {
+                    if (data.i_clicked) {
+                        btn.style.background = 'var(--bg-input)';
+                        btn.style.color = 'var(--text-muted)';
+                        btn.style.borderColor = 'var(--border-color)';
+                        btn.innerText = 'ЖДИ СУЧКА';
+                    } else {
+                        btn.style.background = 'var(--accent-red)';
+                        btn.style.color = '#fff';
+                        btn.style.borderColor = '#fff';
+                        btn.innerText = 'ОБМЕН ТГ 🔥';
+                    }
+                } else {
+                    btn.style.background = 'var(--bg-input)';
+                    btn.style.color = 'var(--accent-cyan)';
+                    btn.style.borderColor = 'var(--border-color)';
+                    btn.innerText = 'ОБМЕН ТГ';
+                }
+            }).catch(e => {});
+        }
+
+        function exchangeTG() {
+            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
+            fetch(API_URL + '/exchange_tg', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ my_id: MY_USER_ID, target_id: currentChatTargetId })
+            })
+            .then(r => r.json())
+            .then(data => {
+                checkTGExchangeStatus();
+                if (data.status === 2) tg.showAlert("Вы обменялись ТГ!");
+            });
+        }
+        
+        setInterval(checkTGExchangeStatus, 3000);
+    </script>
+</body>
+</html>
