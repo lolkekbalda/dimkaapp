@@ -3,155 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>АНКЕТЫ</title>
+    <title>Dimka Dating</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Impact&family=Inter:wght@400;600;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Impact&family=Inter:wght@400;500;600;700;800&display=swap');
         
         :root { 
-            --bg-dust: #f0efeb; 
-            --red-dust: #e63946; 
-            --black: #1d1d1d; 
-            --paper: #ffffff; 
-            --gray: #a8a8a8;
+            --bg-dark: #140d11; 
+            --bg-card: #20161b; 
+            --bg-input: #2a1d23;
+            --border-color: #3d2832;
+            --red-main: #e63946; 
+            --red-glow: rgba(230, 57, 70, 0.35);
+            --gold: #f4a261;
+            --text-main: #f3e6ea; 
+            --text-muted: #9e8a91;
+            --gray-bubble: #362b30;
         }
         
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body { overflow-x: hidden; }
         body { 
-            background-color: var(--bg-dust); 
-            color: var(--black); 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
             font-family: 'Inter', sans-serif; 
             height: 100vh; 
             display: flex; 
             flex-direction: column; 
             position: relative; 
+            background-image: radial-gradient(circle at 50% 0%, #2c141c 0%, #140d11 60%);
+        }
+
+        /* Пыль/искры на фоне */
+        #dust-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; opacity: 0.7;
+        }
+        .screen, .chat-screen, .bottom-nav, .modal, #welcome-modal, #splash-screen {
+            z-index: 1;
         }
         
         /* Загрузка */
-        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050505; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
-        .glitch-text { font-family: 'Impact', sans-serif; font-size: 38px; font-weight: bold; color: var(--red-dust); text-transform: uppercase; text-align: center; letter-spacing: 2px; }
-        .loading-bar { width: 50%; height: 4px; background: #222; margin-top: 30px; border-radius: 2px; overflow: hidden; }
-        .loading-bar-inner { width: 0%; height: 100%; background: var(--red-dust); animation: load 2s forwards; }
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b0709; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
+        .glitch-text { font-family: 'Impact', sans-serif; font-size: 40px; font-weight: bold; color: var(--red-main); text-transform: uppercase; text-align: center; letter-spacing: 2px; text-shadow: 0 0 20px var(--red-glow); }
+        .loading-bar { width: 55%; height: 5px; background: #2a1d23; margin-top: 25px; border-radius: 4px; overflow: hidden; }
+        .loading-bar-inner { width: 0%; height: 100%; background: var(--red-main); box-shadow: 0 0 12px var(--red-main); animation: load 1.8s forwards; }
         @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
         
         /* Модалки */
-        #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
-        .welcome-content { background: var(--paper); border-radius: 16px; padding: 30px; text-align: center; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 28px; color: var(--red-dust); margin-bottom: 15px; text-transform: uppercase;}
-        .welcome-content p { font-size: 15px; line-height: 1.5; margin-bottom: 25px; color: #444; }
+        #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,5,8,0.85); backdrop-filter: blur(6px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .welcome-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 28px; text-align: center; max-width: 350px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 28px; color: var(--red-main); margin-bottom: 12px; text-transform: uppercase;}
+        .welcome-content p { font-size: 15px; line-height: 1.5; margin-bottom: 22px; color: var(--text-muted); }
         
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,5,8,0.85); backdrop-filter: blur(6px); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
         .modal.active { display: flex; }
-        .modal-content { background: var(--paper); border-radius: 16px; padding: 25px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        .modal-content h2 { font-family: 'Impact'; font-size: 24px; color: var(--red-dust); text-align: center; margin-bottom: 20px; text-transform: uppercase;}
+        .modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 24px; width: 100%; max-width: 350px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        .modal-content h2 { font-family: 'Impact'; font-size: 24px; color: var(--red-main); text-align: center; margin-bottom: 18px; text-transform: uppercase;}
         
         /* Экраны */
-        .screen { flex: 1; display: none; flex-direction: column; padding: 20px; padding-bottom: 85px; overflow-y: auto; }
+        .screen { flex: 1; display: none; flex-direction: column; padding: 18px; padding-bottom: 90px; overflow-y: auto; position: relative; z-index: 2; }
         .screen.active { display: flex; }
         
-        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 20px;}
-        .header-title { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; background: var(--black); color: var(--paper); padding: 8px 16px; border-radius: 8px; }
+        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 18px;}
+        .header-title { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; background: linear-gradient(135deg, #2b151d, #1a0f14); color: var(--text-main); padding: 8px 16px; border-radius: 10px; border-left: 4px solid var(--red-main); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         .feed-header .header-title { margin-bottom: 0; font-size: 20px; }
         
-        .filter-btn { font-family: 'Impact', sans-serif; font-size: 16px; border: none; background: var(--paper); padding: 10px 16px; cursor: pointer; border-radius: 8px; color: var(--red-dust); box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.1s;}
-        .filter-btn:active { transform: scale(0.95); }
+        .filter-btn { font-family: 'Impact', sans-serif; font-size: 15px; border: 1px solid var(--border-color); background: var(--bg-card); padding: 9px 14px; cursor: pointer; border-radius: 10px; color: var(--gold); transition: transform 0.1s, background 0.2s;}
+        .filter-btn:active { transform: scale(0.95); background: #2c1d24; }
         
         /* Формы */
-        .form-container { background: var(--paper); border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .photos-section { margin-bottom: 20px; }
-        .main-photo { width: 100%; height: 200px; border-radius: 12px; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 16px; color: var(--gray); cursor: pointer; margin-bottom: 10px; background-size: cover; background-position: center; border: 2px dashed #ccc;}
-        .photo-row { display: flex; gap: 10px; }
-        .photo-rect { flex: 1; height: 80px; border-radius: 8px; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 20px; color: var(--gray); cursor: pointer; background-size: cover; background-position: center; border: 2px dashed #ccc;}
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #555; text-transform: uppercase; letter-spacing: 0.5px;}
-        input, textarea, select { width: 100%; background: #f9f9f9; border: 2px solid #eee; border-radius: 10px; padding: 12px 15px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px; transition: border 0.2s; }
-        input:focus, textarea:focus, select:focus { border-color: var(--red-dust); outline: none; background: #fff;}
+        .form-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+        .photos-section { margin-bottom: 18px; }
+        .main-photo { width: 100%; height: 200px; border-radius: 14px; background: var(--bg-input); display: flex; justify-content: center; align-items: center; font-size: 15px; color: var(--text-muted); cursor: pointer; margin-bottom: 10px; background-size: cover; background-position: center; border: 2px dashed var(--border-color);}
+        .photo-row { display: flex; gap: 8px; }
+        .photo-rect { flex: 1; height: 80px; border-radius: 10px; background: var(--bg-input); display: flex; justify-content: center; align-items: center; font-size: 22px; color: var(--text-muted); cursor: pointer; background-size: cover; background-position: center; border: 2px dashed var(--border-color);}
+        .input-group { margin-bottom: 14px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.5px;}
+        input, textarea, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; color: var(--text-main); font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px; transition: border 0.2s; }
+        input:focus, textarea:focus, select:focus { border-color: var(--red-main); outline: none; }
         
         /* Анкета */
-        .profile-view { background: var(--paper); border-radius: 16px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;}
-        .photo-grid-main { width: 100%; height: 260px; border-radius: 12px; background: #eee center/cover no-repeat; margin-bottom: 10px; }
-        .extra-photos-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-        .extra-photo-row { display: flex; gap: 10px; width: 100%; }
-        .extra-photo-item { border-radius: 8px; background: #eee center/cover no-repeat; }
+        .profile-view { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); margin-bottom: 18px;}
+        .photo-grid-main { width: 100%; height: 260px; border-radius: 12px; background: #2a1d23 center/cover no-repeat; margin-bottom: 10px; }
+        .extra-photos-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+        .extra-photo-row { display: flex; gap: 8px; width: 100%; }
+        .extra-photo-item { border-radius: 8px; background: #2a1d23 center/cover no-repeat; }
         .extra-photo-full { width: 100%; height: 120px; }
         .extra-photo-half { flex: 1; height: 90px; }
 
-        .view-name { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; margin-bottom: 4px;}
-        .view-sub { font-size: 14px; font-weight: 600; color: var(--red-dust); text-transform: uppercase; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 2px solid #eee;}
-        .view-qa { margin-bottom: 15px; }
-        .view-q { font-size: 13px; font-weight: 800; color: var(--black); margin-bottom: 6px;}
-        .view-a { font-size: 15px; color: #444; line-height: 1.4;}
-        .view-note { background: #fff5f5; border-left: 4px solid var(--red-dust); padding: 12px; border-radius: 0 8px 8px 0; }
-        .view-note .view-q { color: var(--red-dust); }
+        .view-name { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; margin-bottom: 4px; color: var(--text-main);}
+        .view-sub { font-size: 13px; font-weight: 700; color: var(--red-main); text-transform: uppercase; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border-color);}
+        .view-qa { margin-bottom: 14px; background: rgba(255,255,255,0.02); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.04);}
+        .view-q { font-size: 12px; font-weight: 800; color: var(--gold); margin-bottom: 5px; text-transform: uppercase;}
+        .view-a { font-size: 15px; color: var(--text-main); line-height: 1.4;}
+        .view-note { background: rgba(230,57,70,0.12); border-left: 3px solid var(--red-main); }
         
-        /* Пустые состояния */
         .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; flex: 1;}
-        .empty-state h2 { font-size: 36px; color: var(--gray); text-transform: uppercase; font-family: 'Impact';}
-        .green-elephant { font-size: 80px; margin-top: 10px; }
+        .empty-state h2 { font-size: 34px; color: var(--border-color); text-transform: uppercase; font-family: 'Impact';}
         
-        /* Нижнее меню */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: var(--paper); box-shadow: 0 -2px 15px rgba(0,0,0,0.05); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
-        .nav-item { color: var(--gray); font-size: 11px; font-weight: 600; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: color 0.2s; }
-        .nav-item.active { color: var(--red-dust); }
-        .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 4px; }
-        .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+        /* Нижнее меню (5 вкладок) */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 74px; background: rgba(24, 16, 20, 0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+        .nav-item { color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: color 0.2s; flex: 1;}
+        .nav-item.active { color: var(--red-main); }
+        .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 3px; }
+        .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
         
-        .nav-badge { position: absolute; top: -6px; right: -8px; background: var(--red-dust); color: #fff; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 10px; min-width: 18px; text-align: center; box-shadow: 0 2px 5px rgba(230,57,70,0.4); }
+        /* Центральная кнопка Димы в меню */
+        .nav-item-dima { position: relative; top: -8px; }
+        .dima-nav-btn {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--red-main), #8f1d28);
+            border: 2px solid var(--gold);
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 18px var(--red-glow);
+            overflow: hidden; margin-bottom: 2px;
+            transition: transform 0.15s;
+        }
+        .nav-item-dima:active .dima-nav-btn { transform: scale(0.92); }
+        .dima-nav-btn img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .nav-badge { position: absolute; top: -5px; right: -8px; background: var(--red-main); color: #fff; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 10px; min-width: 18px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
         
         /* Кнопки */
-        .big-btn { background: var(--red-dust); color: #fff; border: none; border-radius: 12px; padding: 16px; font-family: 'Impact', sans-serif; font-size: 20px; width: 100%; margin-top: 15px; cursor: pointer; transition: transform 0.1s, opacity 0.2s;}
-        .big-btn:active { transform: scale(0.98); opacity: 0.9;}
-        .big-btn.secondary { background: #eee; color: var(--black); }
+        .big-btn { background: linear-gradient(135deg, var(--red-main), #b82330); color: #fff; border: none; border-radius: 12px; padding: 15px; font-family: 'Impact', sans-serif; font-size: 20px; width: 100%; margin-top: 12px; cursor: pointer; box-shadow: 0 4px 15px var(--red-glow); transition: transform 0.1s;}
+        .big-btn:active { transform: scale(0.98); }
+        .big-btn.secondary { background: var(--bg-input); color: var(--text-main); box-shadow: none; border: 1px solid var(--border-color); }
         
         /* Свайпы */
-        .start-card { height: 350px; border-radius: 16px; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.03); margin-top: 20px; border: 2px dashed #ccc;}
-        .start-btn { background: var(--black); color: var(--paper); border: none; padding: 20px 30px; font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; border-radius: 12px; }
+        .start-card { height: 350px; border-radius: 18px; display: flex; justify-content: center; align-items: center; background: rgba(255,255,255,0.02); margin-top: 15px; border: 2px dashed var(--border-color);}
+        .start-btn { background: linear-gradient(135deg, #2b151d, #1a0f14); color: var(--gold); border: 1px solid var(--gold); padding: 20px 32px; font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
         
-        .swipe-controls { display: flex; justify-content: space-around; margin-top: 25px; }
-        .swipe-btn { width: 70px; height: 70px; border-radius: 50%; border: none; font-family: 'Impact'; font-size: 28px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: var(--paper); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.1s; }
+        .swipe-controls { display: flex; justify-content: space-around; margin-top: 22px; }
+        .swipe-btn { width: 68px; height: 68px; border-radius: 50%; border: 1px solid var(--border-color); font-family: 'Impact'; font-size: 26px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: var(--bg-card); box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.1s; }
         .swipe-btn:active { transform: scale(0.9); }
-        .swipe-btn.skip { color: var(--gray); }
-        .swipe-btn.like { color: #fff; background: var(--red-dust); box-shadow: 0 4px 15px rgba(230,57,70,0.4); }
+        .swipe-btn.skip { color: var(--text-muted); }
+        .swipe-btn.like { color: #fff; background: var(--red-main); border-color: #ff6b76; box-shadow: 0 4px 18px var(--red-glow); }
         
         /* Мини-профили */
-        .mini-profile { background: var(--paper); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); cursor: pointer;}
-        .mini-photo { width: 60px; height: 60px; flex-shrink: 0; border-radius: 8px; background: #eee center/cover no-repeat; }
+        .mini-profile { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer;}
+        .mini-photo { width: 56px; height: 56px; flex-shrink: 0; border-radius: 10px; background: #2a1d23 center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
-        .mini-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mini-sub { font-size: 12px; color: var(--gray); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;}
-        .mini-actions { display: flex; gap: 8px; flex-shrink: 0; }
-        .mini-btn { width: 40px; height: 40px; border-radius: 50%; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s;}
+        .mini-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main);}
+        .mini-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;}
+        .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .mini-btn { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s;}
         .mini-btn:active { transform: scale(0.9); }
-        .mini-btn.skip { background: #f0f0f0; color: var(--gray); }
-        .mini-btn.like { background: var(--red-dust); color: #fff; }
-        .mini-btn.write { width: auto; padding: 0 15px; border-radius: 20px; background: var(--black); color: #fff; font-size: 12px; font-weight: 600; }
-        
-        .dima-avatar { background: var(--red-dust) !important; display: flex !important; justify-content: center; align-items: center; color: #fff !important; font-size: 20px; border-radius: 8px;}
+        .mini-btn.skip { background: var(--bg-input); color: var(--text-muted); }
+        .mini-btn.like { background: var(--red-main); color: #fff; }
+        .mini-btn.write { width: auto; padding: 0 14px; border-radius: 18px; background: var(--bg-input); border: 1px solid var(--red-main); color: var(--red-main); font-size: 11px; font-weight: 700; }
 
         /* --- ЧАТЫ --- */
-        .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dust); z-index: 200; display: flex; flex-direction: column; }
-        .chat-header { display: flex; align-items: center; padding: 12px 20px; background: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,0.05); height: 65px; z-index: 10;}
-        .back-btn { background: none; border: none; color: var(--black); font-size: 24px; cursor: pointer; margin-right: 15px; }
+        .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 200; display: flex; flex-direction: column; }
+        .chat-header { display: flex; align-items: center; padding: 10px 15px; background: rgba(24, 16, 20, 0.95); border-bottom: 1px solid var(--border-color); height: 64px; z-index: 10;}
+        .back-btn { background: none; border: none; color: var(--text-main); font-size: 22px; cursor: pointer; margin-right: 12px; }
         .chat-title-area { display: flex; flex-direction: column; margin-right: auto; overflow: hidden;}
-        .chat-title-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .chat-title-name { font-size: 16px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
         
-        .chat-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; background: #eee center/cover no-repeat; margin-right: 12px;}
+        .chat-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #2a1d23 center/cover no-repeat; margin-right: 10px; border: 1px solid var(--border-color);}
         
-        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         
-        .msg-bubble { max-width: 85%; padding: 12px 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; border-radius: 16px;}
-        .msg-my { align-self: flex-end; background: var(--red-dust); color: #fff; border-bottom-right-radius: 4px; }
-        .msg-their { align-self: flex-start; background: var(--paper); color: var(--black); border-bottom-left-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
-        .msg-dima { align-self: flex-start; background: #fff0f1; color: var(--red-dust); border: 1px solid #f7cad0; border-bottom-left-radius: 4px; font-style: italic;}
+        .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; }
+        .msg-row.my { align-self: flex-end; flex-direction: row-reverse; }
+        .msg-row.their { align-self: flex-start; }
+        .msg-row.dima { align-self: flex-start; }
         
-        .chat-input-area { padding: 15px 20px; background: var(--paper); display: flex; gap: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); padding-bottom: calc(15px + env(safe-area-inset-bottom));}
-        .chat-input-area input { flex: 1; margin-bottom: 0; border-radius: 20px; padding: 12px 20px; border: 2px solid #eee; background: #f9f9f9;}
-        .send-btn { background: var(--black); color: #fff; border: none; border-radius: 50%; width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.1s; }
-        .send-btn:active { transform: scale(0.9); }
+        .msg-mini-avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border-color); object-fit: cover; margin-bottom: 2px;}
+        
+        .msg-bubble { padding: 10px 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; border-radius: 16px;}
+        .msg-my .msg-bubble { background: var(--red-main); color: #fff; border-bottom-right-radius: 4px; font-weight: 500;}
+        .msg-their .msg-bubble { background: var(--gray-bubble); color: var(--text-main); border-bottom-left-radius: 4px; }
+        /* Сообщения Димы: такой же серый цвет как у пользователей */
+        .msg-dima .msg-bubble { background: var(--gray-bubble); color: var(--text-main); border-bottom-left-radius: 4px; border: 1px solid #4a3c42; }
+        
+        .chat-input-area { padding: 12px 15px; background: rgba(24, 16, 20, 0.95); border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center; padding-bottom: calc(12px + env(safe-area-inset-bottom));}
+        .chat-input-area input { flex: 1; margin-bottom: 0; border-radius: 22px; padding: 11px 18px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main);}
+        .send-btn { background: var(--red-main); color: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 10px var(--red-glow);}
     </style>
 </head>
 <body>
+    <canvas id="dust-canvas"></canvas>
+
     <input type="file" id="input-main-photo" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'main')">
     <input type="file" id="input-photo-1" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p1')">
     <input type="file" id="input-photo-2" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p2')">
@@ -177,7 +210,7 @@
             <div class="input-group"><label>ВОЗРАСТ (18-25)</label><input type="text" id="f-age" placeholder="18-25"></div>
             <div class="input-group"><label>ПОЛ</label><select id="f-gender"><option>Все равно</option><option>Парень</option><option>Девушка</option></select></div>
             <button class="big-btn" onclick="applyFilter()">ПРИМЕНИТЬ</button>
-            <button class="big-btn secondary" onclick="closeFilter()" style="margin-top: 10px;">ОТМЕНА</button>
+            <button class="big-btn secondary" onclick="closeFilter()" style="margin-top: 8px;">ОТМЕНА</button>
         </div>
     </div>
     
@@ -238,7 +271,7 @@
                 <div class="input-group"><label>За что тебе пожал бы руку сам Путин?</label><textarea rows="2" id="edit-q2"></textarea></div>
                 <div class="input-group"><label>ПРИМЕЧАНИЕ</label><textarea rows="2" id="edit-note"></textarea></div>
                 <button class="big-btn" onclick="saveEditedProfile()">СОХРАНИТЬ</button>
-                <button class="big-btn secondary" onclick="cancelEditMode()" style="margin-top: 10px;">ОТМЕНА</button>
+                <button class="big-btn secondary" onclick="cancelEditMode()" style="margin-top: 8px;">ОТМЕНА</button>
             </div>
         </div>
     </div>
@@ -264,14 +297,14 @@
         <div class="feed-header"><div class="header-title">МЭТЧИ</div></div>
 
         <div id="likes-me-block" style="display: none;">
-            <div style="font-size: 14px; font-weight: 800; margin-bottom: 15px; color: var(--red-dust); text-transform: uppercase;">
+            <div style="font-size: 13px; font-weight: 800; margin-bottom: 12px; color: var(--red-main); text-transform: uppercase;">
                 ❤ ТЕБЯ ЛАЙКНУЛИ (<span id="likes-count">0</span>)
             </div>
             <div id="likes-me-list"></div>
         </div>
 
         <div id="mutual-block" style="display: none;">
-            <div style="font-size: 14px; font-weight: 800; margin: 20px 0 15px 0; color: #2a9d8f; text-transform: uppercase;">
+            <div style="font-size: 13px; font-weight: 800; margin: 18px 0 12px 0; color: #2a9d8f; text-transform: uppercase;">
                 ✓ ВЗАИМНО (<span id="mutual-count">0</span>)
             </div>
             <div id="mutual-list"></div>
@@ -279,14 +312,14 @@
 
         <div id="matches-empty" class="empty-state">
             <h2>пусто</h2>
-            <p style="font-weight: 600; color: var(--gray); margin-top: 10px;">Пока никого нет</p>
+            <p style="font-weight: 600; color: var(--text-muted); margin-top: 8px;">Пока никого нет</p>
         </div>
     </div>
     
     <div id="screen-chats" class="screen">
         <div class="feed-header"><div class="header-title">ЧАТЫ</div></div>
         <div id="chats-list"></div>
-        <div id="empty-chats" class="empty-state"><h2>пусто</h2><span class="green-elephant">🐘</span></div>
+        <div id="empty-chats" class="empty-state"><h2>пусто</h2></div>
     </div>
 
     <!-- ЭКРАН ЧАТА -->
@@ -298,14 +331,14 @@
                 <div id="chat-target-name" class="chat-title-name">Имя</div>
             </div>
             <div id="tg-exchange-container" style="display:none;">
-                <button id="btn-exchange" class="mini-btn" style="width:auto; padding:0 12px; font-size:12px; border-radius:8px; font-weight:700;" onclick="exchangeTG()">ОБМЕН ТГ</button>
+                <button id="btn-exchange" class="mini-btn" style="width:auto; padding:0 12px; font-size:11px; border-radius:8px; font-weight:700;" onclick="exchangeTG()">ОБМЕН ТГ</button>
             </div>
         </div>
         <div id="chat-messages" class="chat-messages"></div>
         <div class="chat-input-area">
             <input type="text" id="chat-input" placeholder="Сообщение..." onkeypress="if(event.key === 'Enter') sendMessage()">
             <button class="send-btn" onclick="sendMessage()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
             </button>
         </div>
     </div>
@@ -319,6 +352,12 @@
                 <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                 <span id="matches-badge" class="nav-badge" style="display: none;">0</span>
             </div>МЭТЧИ
+        </div>
+        <!-- КНОПКА БЫСТРОГО ЗАПУСКА ДИМЫ -->
+        <div class="nav-item nav-item-dima" onclick="launchDimaDirect()">
+            <div class="nav-icon-wrapper">
+                <div class="dima-nav-btn" id="dima-nav-avatar-box"></div>
+            </div>ДИМА
         </div>
         <div class="nav-item" onclick="switchTab('chats', this)">
             <div class="nav-icon-wrapper">
@@ -334,12 +373,58 @@
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.setHeaderColor('#f0efeb');
-        tg.setBackgroundColor('#f0efeb');
+        tg.setHeaderColor('#140d11');
+        tg.setBackgroundColor('#140d11');
 
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         const DIMA_ID = 777777777;
-        
+
+        // --- АВАТАРКА ДИМЫ В СТИЛЕ HAZBIN HOTEL (SVG) ---
+        const DIMA_SVG_RAW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <defs>
+                <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#3a121a"/>
+                    <stop offset="100%" stop-color="#120609"/>
+                </radialGradient>
+                <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#b81d2c"/>
+                    <stop offset="100%" stop-color="#5e0d16"/>
+                </linearGradient>
+            </defs>
+            <rect width="200" height="200" fill="url(#bg)"/>
+            <!-- Рога/уши -->
+            <polygon points="45,75 28,25 75,55" fill="#e63946" stroke="#111" stroke-width="3"/>
+            <polygon points="155,75 172,25 125,55" fill="#e63946" stroke="#111" stroke-width="3"/>
+            <!-- Костюм/плечи -->
+            <path d="M30,200 C30,145 65,130 100,130 C135,130 170,145 170,200 Z" fill="url(#suit)" stroke="#111" stroke-width="4"/>
+            <!-- Воротник и бабочка -->
+            <polygon points="100,135 75,165 90,175 100,155" fill="#f4e9eb" stroke="#111" stroke-width="2"/>
+            <polygon points="100,135 125,165 110,175 100,155" fill="#f4e9eb" stroke="#111" stroke-width="2"/>
+            <polygon points="78,165 100,175 78,185" fill="#111"/>
+            <polygon points="122,165 100,175 122,185" fill="#111"/>
+            <circle cx="100" cy="175" r="4" fill="#e63946"/>
+            <!-- Голова -->
+            <ellipse cx="100" cy="92" rx="46" ry="42" fill="#e8d4d9" stroke="#111" stroke-width="4"/>
+            <!-- Волосы (небрежные черно-красные) -->
+            <path d="M50,85 C45,45 70,28 100,28 C130,28 155,45 150,85 C142,58 125,50 100,50 C75,50 58,58 50,85 Z" fill="#1b1618" stroke="#111" stroke-width="3"/>
+            <path d="M55,68 L78,50 L70,75 L92,48 L95,72 L115,48 L120,75 L138,52 L145,74" fill="#e63946" stroke="#111" stroke-width="2"/>
+            <!-- Глаза (жёлто-красные, хитрые) -->
+            <ellipse cx="80" cy="92" rx="13" ry="11" fill="#ffb703" stroke="#111" stroke-width="3"/>
+            <ellipse cx="120" cy="92" rx="13" ry="11" fill="#ffb703" stroke="#111" stroke-width="3"/>
+            <ellipse cx="80" cy="92" rx="5" ry="8" fill="#e63946"/>
+            <ellipse cx="120" cy="92" rx="5" ry="8" fill="#e63946"/>
+            <path d="M64,85 L94,91" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+            <path d="M136,85 L106,91" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+            <!-- Оскал с острыми зубами -->
+            <path d="M72,108 Q100,122 128,108 L122,118 L114,111 L106,120 L100,112 L94,120 L86,111 L78,118 Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Румянец -->
+            <circle cx="63" cy="104" r="6" fill="#e63946" opacity="0.4"/>
+            <circle cx="137" cy="104" r="6" fill="#e63946" opacity="0.4"/>
+        </svg>`;
+
+        const DIMA_AVATAR_URL = "data:image/svg+xml;utf8," + encodeURIComponent(DIMA_SVG_RAW);
+        document.getElementById('dima-nav-avatar-box').innerHTML = `<img src="${DIMA_AVATAR_URL}" alt="Дима">`;
+
         let MY_USER_ID = tg.initDataUnsafe?.user?.id || 0;
         if (MY_USER_ID === 0) {
             let localId = localStorage.getItem('dimka_web_user_id');
@@ -358,7 +443,47 @@
 
         let currentChatTargetId = null;
         let chatPollInterval = null;
-        let chatMenuPollInterval = null;
+
+        // --- АНИМАЦИЯ ПЫЛИ / ИСКР НА ФОНЕ ---
+        const canvas = document.getElementById('dust-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 55; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2 + 0.5,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: -Math.random() * 0.6 - 0.15,
+                alpha: Math.random() * 0.6 + 0.15,
+                color: Math.random() > 0.5 ? '#e63946' : '#f4a261'
+            });
+        }
+        function animateDust() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.alpha;
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateDust);
+        }
+        animateDust();
 
         window.onload = function() {
             let localProfile = null;
@@ -389,12 +514,8 @@
             })
             .catch(e => goToStart(!!localProfile));
 
-            chatMenuPollInterval = setInterval(() => {
-                if (document.getElementById('screen-chats').classList.contains('active') || document.getElementById('screen-chat-view').style.display === 'flex') {
-                    loadChats(true);
-                } else {
-                    checkChatsBadge();
-                }
+            setInterval(() => {
+                checkChatsBadge();
             }, 10000);
         }
 
@@ -424,15 +545,15 @@
                         switchTab('feed', document.querySelectorAll('.nav-item')[0]);
                         checkBadge(); 
                     }
-                }, 500);
-            }, 1000);
+                }, 400);
+            }, 900);
         }
 
         function finishWelcome() { 
             localStorage.setItem(WELCOME_KEY, 'true');
             document.getElementById('welcome-modal').style.display = 'none'; 
             if (localStorage.getItem(PROFILE_KEY)) {
-                switchTab('profile', document.querySelectorAll('.nav-item')[3]);
+                switchTab('feed', document.querySelectorAll('.nav-item')[0]);
             } else {
                 switchTab('onboarding'); 
                 fillOnboardingInputs();
@@ -552,7 +673,7 @@
             userProfile.q2 = document.getElementById('onb-q2').value || 'Не ответил';
             userProfile.note = document.getElementById('onb-note').value || 'Нет заметки';
             saveToStorage(); loadProfileData(); sendDataToBot();
-            switchTab('profile', document.querySelectorAll('.nav-item')[3]);
+            switchTab('profile', document.querySelectorAll('.nav-item')[4]);
         }
 
         function loadProfileData() {
@@ -601,12 +722,14 @@
                 if(element) element.classList.add('active');
             }
             checkBadge();
-            if (tabId === 'matches') {
-                loadMatches();
-            }
-            if (tabId === 'chats') {
-                loadChats();
-            }
+            if (tabId === 'matches') loadMatches();
+            if (tabId === 'chats') loadChats();
+        }
+
+        // Запуск Димы сразу без захода в список чатов
+        function launchDimaDirect() {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            openChat(DIMA_ID, 'ДИМА', 'DIMA');
         }
 
         function startSwiping(isFirstLoad = false) {
@@ -638,12 +761,12 @@
                 if (profilesList.length > 0) {
                     showNextProfile();
                 } else {
-                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились.</p></div>';
+                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: var(--text-muted); margin-top: 10px;">Анкеты кончились.</p></div>';
                 }
             })
             .catch(error => {
                 isFetchingProfiles = false;
-                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: red; padding:20px;">Ошибка сети</h2>';
+                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: var(--red-main); padding:20px;">Ошибка сети</h2>';
             });
         }
 
@@ -660,7 +783,7 @@
             const cardContainer = document.getElementById('current-profile-card');
             if (profilesList.length === 0) {
                 if (currentProfile === null) {
-                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: #666; margin-top: 10px; text-align: center;">Анкеты кончились.</p></div>';
+                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: var(--text-muted); margin-top: 10px;">Анкеты кончились.</p></div>';
                     return;
                 }
                 startSwiping(true);
@@ -679,9 +802,7 @@
 
             if (p1 || p2 || p3) {
                 photosHtml += `<div class="extra-photos-grid">`;
-                if (p1) {
-                    photosHtml += `<div class="extra-photo-item extra-photo-full" style="background-image: url('${p1}')"></div>`;
-                }
+                if (p1) photosHtml += `<div class="extra-photo-item extra-photo-full" style="background-image: url('${p1}')"></div>`;
                 if (p2 || p3) {
                     photosHtml += `<div class="extra-photo-row">`;
                     if (p2) photosHtml += `<div class="extra-photo-item extra-photo-half" style="background-image: url('${p2}')"></div>`;
@@ -707,7 +828,6 @@
         function swipeAction(action) {
             if (!currentProfile) return;
             const targetId = currentProfile.user_id;
-            
             if (isSwiping) return; 
             isSwiping = true;
 
@@ -722,12 +842,12 @@
                 body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
                 cache: 'no-store'
             })
-            .then(response => {
+            .then(() => {
                 document.getElementById('btn-skip').style.opacity = '1';
                 document.getElementById('btn-like').style.opacity = '1';
                 showNextProfile();
             })
-            .catch(error => {
+            .catch(() => {
                 document.getElementById('btn-skip').style.opacity = '1';
                 document.getElementById('btn-like').style.opacity = '1';
                 isSwiping = false;
@@ -811,7 +931,7 @@
                 cache: 'no-store'
             })
             .then(r => r.json())
-            .then(data => { loadMatches(); })
+            .then(() => { loadMatches(); })
             .catch(e => tg.showAlert("Ошибка: " + e.message));
         }
 
@@ -820,7 +940,7 @@
         function applyFilter() { closeFilter(); startSwiping(true); }
 
         /* --- ЛОГИКА ЧАТОВ --- */
-        function loadChats(silent = false) {
+        function loadChats() {
             if (!MY_USER_ID) return;
             fetch(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' })
             .then(r => r.json())
@@ -830,15 +950,15 @@
                     document.getElementById('empty-chats').style.display = 'none';
                     document.getElementById('chats-list').innerHTML = chats.map(c => {
                         totalUnread += c.unread;
-                        let avatarHtml = c.user_id === DIMA_ID ? 
-                            `<div class="mini-photo dima-avatar">🤖</div>` : 
-                            `<div class="mini-photo" style="background-image: url('${c.photoMain || ''}')"></div>`;
+                        let avatarStyle = c.user_id === DIMA_ID ? 
+                            `background-image: url('${DIMA_AVATAR_URL}'); background-size: cover; border-color: var(--red-main);` : 
+                            `background-image: url('${c.photoMain || ''}')`;
                         
-                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--red-dust); border-radius:10px; padding:2px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
+                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--red-main); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
 
                         return `
                         <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
-                            ${avatarHtml}
+                            <div class="mini-photo" style="${avatarStyle}"></div>
                             <div class="mini-info">
                                 <div class="mini-name">${escapeHtml(c.name)} ${unreadHtml}</div>
                                 <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
@@ -860,14 +980,12 @@
             
             const av = document.getElementById('chat-target-avatar');
             if (userId === DIMA_ID || photo === 'DIMA') {
-                av.className = 'chat-avatar dima-avatar';
-                av.innerText = '🤖';
-                av.style.backgroundImage = 'none';
+                av.style.backgroundImage = `url('${DIMA_AVATAR_URL}')`;
+                av.style.borderColor = 'var(--red-main)';
                 document.getElementById('tg-exchange-container').style.display = 'none';
             } else {
-                av.className = 'chat-avatar';
-                av.innerText = '';
                 av.style.backgroundImage = `url('${photo}')`;
+                av.style.borderColor = 'var(--border-color)';
                 document.getElementById('tg-exchange-container').style.display = 'block';
                 checkTGExchangeStatus();
             }
@@ -875,17 +993,19 @@
             document.getElementById('screen-chat-view').style.display = 'flex';
             document.getElementById('chat-messages').innerHTML = '';
             loadMessages();
-            loadChats(true);
             
             if (chatPollInterval) clearInterval(chatPollInterval);
-            chatPollInterval = setInterval(loadMessages, 3000);
+            chatPollInterval = setInterval(loadMessages, 2500);
         }
 
         function closeChatView() {
             document.getElementById('screen-chat-view').style.display = 'none';
             if (chatPollInterval) clearInterval(chatPollInterval);
             currentChatTargetId = null;
-            loadChats(); 
+            checkChatsBadge();
+            if (document.getElementById('screen-chats').classList.contains('active')) {
+                loadChats();
+            }
         }
 
         function loadMessages() {
@@ -894,19 +1014,29 @@
             .then(r => r.json())
             .then(msgs => {
                 const box = document.getElementById('chat-messages');
-                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 50;
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
                 
                 if (box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
                 
                 box.innerHTML = msgs.map(m => {
-                    let cls = 'msg-their';
-                    if (m.sender_id === MY_USER_ID) cls = 'msg-my';
-                    else if (m.sender_id === DIMA_ID) cls = 'msg-dima';
-                    return `
-                    <div class="msg-bubble ${cls}" data-msgid="${m.id}">
-                        ${escapeHtml(m.text)}
-                    </div>
-                    `;
+                    if (m.sender_id === MY_USER_ID) {
+                        return `
+                        <div class="msg-row my" data-msgid="${m.id}">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    } else if (m.sender_id === DIMA_ID) {
+                        // Дима: серый пузырь + аватарка
+                        return `
+                        <div class="msg-row dima" data-msgid="${m.id}">
+                            <img class="msg-mini-avatar" src="${DIMA_AVATAR_URL}" alt="Д">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    } else {
+                        return `
+                        <div class="msg-row their" data-msgid="${m.id}">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    }
                 }).join('');
                 
                 if (isScrolledToBottom || box.children.length <= 1) {
@@ -927,10 +1057,9 @@
                 body: JSON.stringify({ sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: text })
             })
             .then(r => r.json())
-            .then(data => { loadMessages(); });
+            .then(() => { loadMessages(); });
         }
 
-        /* --- ОБМЕН ТГ --- */
         function checkTGExchangeStatus() {
             if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
             fetch(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
@@ -938,25 +1067,27 @@
             .then(data => {
                 const btn = document.getElementById('btn-exchange');
                 if (data.status === 2) {
-                    btn.style.background = 'var(--red-dust)';
+                    btn.style.background = 'var(--red-main)';
                     btn.style.color = '#fff';
-                    btn.innerText = (data.username || 'не указан');
+                    btn.style.borderColor = 'var(--red-main)';
+                    btn.innerText = (data.username ? '@' + data.username : 'НЕТ ТГ');
                 } else if (data.status === 1) {
                     if (data.i_clicked) {
-                        btn.style.background = '#ccc';
-                        btn.style.color = '#000';
-                        btn.innerText = 'ЖДИ';
+                        btn.style.background = 'var(--bg-input)';
+                        btn.style.color = 'var(--text-muted)';
+                        btn.style.borderColor = 'var(--border-color)';
+                        btn.innerText = 'ЖДИ СУЧКА';
                     } else {
-                        btn.style.background = 'var(--red-dust)';
+                        btn.style.background = 'var(--red-main)';
                         btn.style.color = '#fff';
-                        btn.innerText = 'ОБМЕН ТГ';
-                        btn.classList.add('blink');
+                        btn.style.borderColor = '#fff';
+                        btn.innerText = 'ОБМЕН ТГ 🔥';
                     }
                 } else {
-                    btn.style.background = '#f0f0f0';
-                    btn.style.color = 'var(--black)';
+                    btn.style.background = 'var(--bg-input)';
+                    btn.style.color = 'var(--gold)';
+                    btn.style.borderColor = 'var(--border-color)';
                     btn.innerText = 'ОБМЕН ТГ';
-                    btn.classList.remove('blink');
                 }
             });
         }
