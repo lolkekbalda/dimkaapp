@@ -46,7 +46,7 @@
         }
         
         #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #090b10; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
-        .glitch-text { font-family: 'Impact', sans-serif; font-size: 40px; font-weight: bold; color: var(--accent-violet); text-transform: uppercase; text-align: center; letter-spacing: 2px; text-shadow: 0 0 22px var(--violet-glow); }
+        .glitch-text { font-family: 'Impact', sans-serif; font-size: 40px; font-weight: bold; color: var(--accent-red); text-transform: uppercase; text-align: center; letter-spacing: 2px; text-shadow: 0 0 22px var(--accent-glow); }
         .loading-bar { width: 55%; height: 5px; background: #1c2233; margin-top: 25px; border-radius: 4px; overflow: hidden; }
         .loading-bar-inner { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-violet), var(--accent-cyan)); animation: load 1.8s forwards; }
         @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
@@ -132,6 +132,7 @@
         .mini-btn.like { background: var(--accent-red); color: #fff; }
         .mini-btn.write { width: auto; padding: 0 14px; border-radius: 18px; background: var(--bg-input); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-size: 11px; font-weight: 700; }
 
+        /* --- ЧАТЫ (ИСПРАВЛЕНЫ СЕЛЕКТОРЫ ПУЗЫРЕЙ) --- */
         .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-deep); z-index: 200; display: flex; flex-direction: column; }
         .chat-header { display: flex; align-items: center; padding: 10px 15px; background: rgba(15, 19, 28, 0.96); border-bottom: 1px solid var(--border-color); height: 64px; z-index: 10;}
         .back-btn { background: none; border: none; color: var(--text-main); font-size: 22px; cursor: pointer; margin-right: 12px; }
@@ -142,17 +143,17 @@
         
         .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         
-        .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; }
+        .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
         .msg-row.my { align-self: flex-end; flex-direction: row-reverse; }
         .msg-row.their { align-self: flex-start; }
         .msg-row.dima { align-self: flex-start; }
         
-        .msg-mini-avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--accent-violet); object-fit: cover; margin-bottom: 2px;}
+        .msg-mini-avatar { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; border: 1px solid var(--border-color); object-fit: cover; margin-bottom: 2px;}
         
-        .msg-bubble { padding: 10px 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; border-radius: 16px;}
-        .msg-my .msg-bubble { background: var(--accent-red); color: #fff; border-bottom-right-radius: 4px; font-weight: 500;}
-        .msg-their .msg-bubble { background: var(--gray-bubble); color: var(--text-main); border-bottom-left-radius: 4px; }
-        .msg-dima .msg-bubble { background: var(--gray-bubble); color: var(--text-main); border-bottom-left-radius: 4px; border: 1px solid var(--border-color); }
+        .msg-bubble { padding: 10px 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; border-radius: 16px; display: inline-block; max-width: 100%;}
+        .msg-row.my .msg-bubble { background: var(--accent-red); color: #fff; border-bottom-right-radius: 4px; font-weight: 500;}
+        .msg-row.their .msg-bubble { background: var(--gray-bubble); color: var(--text-main); border-bottom-left-radius: 4px; }
+        .msg-row.dima .msg-bubble { background: var(--gray-bubble); color: var(--text-main); border-bottom-left-radius: 4px; border: 1px solid var(--border-color); }
         
         .chat-input-area { padding: 12px 15px; background: rgba(15, 19, 28, 0.96); border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center; padding-bottom: calc(12px + env(safe-area-inset-bottom));}
         .chat-input-area input { flex: 1; margin-bottom: 0; border-radius: 22px; padding: 11px 18px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main);}
@@ -350,36 +351,10 @@
         const API_URL = "https://lol-kiroyro.waw0.amvera.tech"; 
         const DIMA_ID = 777777777;
 
+        // Аватарка Димы: просто слово ДИМКА как на сплэше (без грузит и полоски)
         const DIMA_SVG_RAW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-            <defs>
-                <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#2a1e5c"/>
-                    <stop offset="100%" stop-color="#0b0714"/>
-                </radialGradient>
-                <linearGradient id="alienBody" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#a855f7"/>
-                    <stop offset="100%" stop-color="#6b21a8"/>
-                </linearGradient>
-            </defs>
-            <rect width="200" height="200" fill="url(#bg)"/>
-            <rect x="25" y="30" width="8" height="8" fill="#2dd4bf" opacity="0.7"/>
-            <rect x="165" y="45" width="10" height="10" fill="#ff2a55" opacity="0.7"/>
-            <rect x="155" y="155" width="8" height="8" fill="#a855f7" opacity="0.8"/>
-            <rect x="35" y="145" width="6" height="6" fill="#facc15" opacity="0.7"/>
-            <path d="M60,45 C65,30 135,30 140,45 L165,90 L175,145 L150,155 L140,175 L60,175 L50,155 L25,145 L35,90 Z" fill="url(#alienBody)" stroke="#0b0714" stroke-width="5"/>
-            <path d="M62,50 C42,35 35,15 40,10 C50,18 58,28 72,40 Z" fill="#ff2a55" stroke="#0b0714" stroke-width="3"/>
-            <path d="M138,50 C158,35 165,15 160,10 C150,18 142,28 128,40 Z" fill="#ff2a55" stroke="#0b0714" stroke-width="3"/>
-            <ellipse cx="72" cy="88" rx="20" ry="16" fill="#facc15" stroke="#0b0714" stroke-width="4"/>
-            <ellipse cx="128" cy="88" rx="20" ry="16" fill="#facc15" stroke="#0b0714" stroke-width="4"/>
-            <circle cx="76" cy="88" r="7" fill="#ff2a55"/>
-            <circle cx="124" cy="88" r="7" fill="#ff2a55"/>
-            <path d="M52,76 L90,86" stroke="#0b0714" stroke-width="5" stroke-linecap="round"/>
-            <path d="M148,76 L110,86" stroke="#0b0714" stroke-width="5" stroke-linecap="round"/>
-            <path d="M55,120 Q100,115 145,120 L138,152 L124,136 L112,158 L100,138 L88,158 L76,136 L62,152 Z" fill="#0b0714" stroke="#0b0714" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M62,124 L138,124 L132,144 L122,132 L112,150 L100,133 L88,150 L78,132 L68,144 Z" fill="#ffffff"/>
-            <polygon points="100,175 80,190 90,198 100,186" fill="#ff2a55" stroke="#0b0714" stroke-width="2"/>
-            <polygon points="100,175 120,190 110,198 100,186" fill="#ff2a55" stroke="#0b0714" stroke-width="2"/>
-            <circle cx="100" cy="181" r="5" fill="#2dd4bf" stroke="#0b0714" stroke-width="2"/>
+            <rect width="200" height="200" fill="#090b10"/>
+            <text x="100" y="116" font-family="Impact, Arial Black, sans-serif" font-size="46" font-weight="900" fill="#ff2a55" text-anchor="middle" letter-spacing="1">ДИМКА</text>
         </svg>`;
 
         const DIMA_AVATAR_URL = "data:image/svg+xml;utf8," + encodeURIComponent(DIMA_SVG_RAW);
@@ -902,162 +877,4 @@
                     document.getElementById('empty-chats').style.display = 'none';
                     document.getElementById('chats-list').innerHTML = chats.map(c => {
                         totalUnread += c.unread;
-                        let avatarStyle = c.user_id === DIMA_ID ? 
-                            `background-image: url('${DIMA_AVATAR_URL}'); background-size: cover; border-color: var(--accent-violet);` : 
-                            `background-image: url('${c.photoMain || ''}')`;
-                        
-                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--accent-red); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
-
-                        return `
-                        <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
-                            <div class="mini-photo" style="${avatarStyle}"></div>
-                            <div class="mini-info">
-                                <div class="mini-name">${escapeHtml(c.name)} ${unreadHtml}</div>
-                                <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
-                            </div>
-                        </div>
-                        `;
-                    }).join('');
-                } else {
-                    document.getElementById('empty-chats').style.display = 'flex';
-                    document.getElementById('chats-list').innerHTML = '';
-                }
-                updateChatsBadge(totalUnread);
-            });
-        }
-
-        function openChat(userId, name, photo) {
-            currentChatTargetId = userId;
-            document.getElementById('chat-target-name').innerText = name;
-            
-            const av = document.getElementById('chat-target-avatar');
-            if (userId === DIMA_ID || photo === 'DIMA') {
-                av.style.backgroundImage = `url('${DIMA_AVATAR_URL}')`;
-                av.style.borderColor = 'var(--accent-violet)';
-                document.getElementById('tg-exchange-container').style.display = 'none';
-            } else {
-                av.style.backgroundImage = `url('${photo}')`;
-                av.style.borderColor = 'var(--border-color)';
-                document.getElementById('tg-exchange-container').style.display = 'block';
-                checkTGExchangeStatus();
-            }
-
-            document.getElementById('screen-chat-view').style.display = 'flex';
-            document.getElementById('chat-messages').innerHTML = '';
-            loadMessages();
-            
-            if (chatPollInterval) clearInterval(chatPollInterval);
-            chatPollInterval = setInterval(loadMessages, 2500);
-        }
-
-        function closeChatView() {
-            document.getElementById('screen-chat-view').style.display = 'none';
-            if (chatPollInterval) clearInterval(chatPollInterval);
-            currentChatTargetId = null;
-            checkChatsBadge();
-            if (document.getElementById('screen-chats').classList.contains('active')) {
-                loadChats();
-            }
-        }
-
-        function loadMessages() {
-            if (!currentChatTargetId) return;
-            fetch(API_URL + '/get_messages?user_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(msgs => {
-                const box = document.getElementById('chat-messages');
-                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
-                
-                if (box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
-                
-                box.innerHTML = msgs.map(m => {
-                    if (m.sender_id === MY_USER_ID) {
-                        return `
-                        <div class="msg-row my" data-msgid="${m.id}">
-                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
-                        </div>`;
-                    } else if (m.sender_id === DIMA_ID) {
-                        return `
-                        <div class="msg-row dima" data-msgid="${m.id}">
-                            <img class="msg-mini-avatar" src="${DIMA_AVATAR_URL}" alt="Д">
-                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
-                        </div>`;
-                    } else {
-                        return `
-                        <div class="msg-row their" data-msgid="${m.id}">
-                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
-                        </div>`;
-                    }
-                }).join('');
-                
-                if (isScrolledToBottom || box.children.length <= 1) {
-                    box.scrollTop = box.scrollHeight;
-                }
-            });
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text || !currentChatTargetId) return;
-            input.value = '';
-            
-            fetch(API_URL + '/send_message', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: text })
-            })
-            .then(r => r.json())
-            .then(() => { loadMessages(); });
-        }
-
-        function checkTGExchangeStatus() {
-            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
-            fetch(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(data => {
-                const btn = document.getElementById('btn-exchange');
-                if (data.status === 2) {
-                    btn.style.background = 'var(--accent-cyan)';
-                    btn.style.color = '#0d1017';
-                    btn.style.borderColor = 'var(--accent-cyan)';
-                    btn.innerText = (data.username ? '@' + data.username : 'НЕТ ТГ');
-                } else if (data.status === 1) {
-                    if (data.i_clicked) {
-                        btn.style.background = 'var(--bg-input)';
-                        btn.style.color = 'var(--text-muted)';
-                        btn.style.borderColor = 'var(--border-color)';
-                        btn.innerText = 'ЖДИ СУЧКА';
-                    } else {
-                        btn.style.background = 'var(--accent-red)';
-                        btn.style.color = '#fff';
-                        btn.style.borderColor = '#fff';
-                        btn.innerText = 'ОБМЕН ТГ 🔥';
-                    }
-                } else {
-                    btn.style.background = 'var(--bg-input)';
-                    btn.style.color = 'var(--accent-cyan)';
-                    btn.style.borderColor = 'var(--border-color)';
-                    btn.innerText = 'ОБМЕН ТГ';
-                }
-            });
-        }
-
-        function exchangeTG() {
-            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
-            fetch(API_URL + '/exchange_tg', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ my_id: MY_USER_ID, target_id: currentChatTargetId })
-            })
-            .then(r => r.json())
-            .then(data => {
-                checkTGExchangeStatus();
-                if (data.status === 2) tg.showAlert("Вы обменялись ТГ!");
-            });
-        }
-        
-        setInterval(checkTGExchangeStatus, 3000);
-    </script>
-</body>
-</html>
+                       
