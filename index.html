@@ -25,6 +25,7 @@
         }
         
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
         html, body { overflow-x: hidden; }
         body { 
             background-color: var(--bg-deep); 
@@ -45,49 +46,74 @@
             z-index: 2;
         }
         
-        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #090b10; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #090b10; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.35s ease; }
         .glitch-text { font-family: 'Impact', sans-serif; font-size: 40px; font-weight: bold; color: var(--accent-red); text-transform: uppercase; text-align: center; letter-spacing: 2px; text-shadow: 0 0 22px var(--accent-glow); }
         .loading-bar { width: 55%; height: 5px; background: #1c2233; margin-top: 25px; border-radius: 4px; overflow: hidden; }
         .loading-bar-inner { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-violet), var(--accent-cyan)); animation: load 1.2s forwards; }
         @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
         
         #welcome-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,7,12,0.85); backdrop-filter: blur(6px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
-        .welcome-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 28px; text-align: center; max-width: 350px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        .welcome-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 28px; text-align: center; max-width: 350px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); animation: popIn 0.25s ease; }
         .welcome-content h2 { font-family: 'Impact', sans-serif; font-size: 28px; color: var(--accent-cyan); margin-bottom: 12px; text-transform: uppercase;}
         .welcome-content p { font-size: 15px; line-height: 1.5; margin-bottom: 22px; color: var(--text-muted); }
         
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,7,12,0.85); backdrop-filter: blur(6px); z-index: 8000; display: none; justify-content: center; align-items: center; padding: 20px;}
         .modal.active { display: flex; }
-        .modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; width: 100%; max-width: 350px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        .modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; width: 100%; max-width: 350px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); animation: popIn 0.25s ease; }
         .modal-content h2 { font-family: 'Impact'; font-size: 24px; color: var(--accent-violet); text-align: center; margin-bottom: 18px; text-transform: uppercase;}
+        @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
         
         .screen { flex: 1; display: none; flex-direction: column; padding: 18px; padding-bottom: 90px; overflow-y: auto; position: relative; z-index: 2; }
-        .screen.active { display: flex; }
+        .screen.active { display: flex; animation: screenIn 0.22s ease; }
+        @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         
-        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 18px;}
+        .feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 18px; gap: 8px; flex-wrap: wrap;}
         .header-title { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; background: linear-gradient(135deg, #271f4a, #18152e); color: var(--text-main); padding: 8px 16px; border-radius: 10px; border-left: 4px solid var(--accent-cyan); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         .feed-header .header-title { margin-bottom: 0; font-size: 20px; }
+
+        .online-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 8px 12px;
+            font-size: 13px; font-weight: 700; color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transition: transform 0.2s;
+        }
+        .online-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #22c55e; box-shadow: 0 0 8px #22c55e;
+            animation: pulseGreen 1.8s infinite;
+        }
+        @keyframes pulseGreen {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.85); }
+        }
         
-        .filter-btn { font-family: 'Impact', sans-serif; font-size: 15px; border: 1px solid var(--border-color); background: var(--bg-card); padding: 9px 14px; cursor: pointer; border-radius: 10px; color: var(--accent-cyan); transition: transform 0.1s, background 0.2s;}
+        .filter-btn { font-family: 'Impact', sans-serif; font-size: 15px; border: 1px solid var(--border-color); background: var(--bg-card); padding: 9px 14px; cursor: pointer; border-radius: 10px; color: var(--accent-cyan); transition: transform 0.15s, background 0.2s;}
         .filter-btn:active { transform: scale(0.95); background: var(--bg-elevated); }
         
         .form-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
         .photos-section { margin-bottom: 18px; }
-        .main-photo { width: 100%; height: 200px; border-radius: 14px; background: var(--bg-input); display: flex; justify-content: center; align-items: center; font-size: 15px; color: var(--text-muted); cursor: pointer; margin-bottom: 10px; background-size: cover; background-position: center; border: 2px dashed var(--border-color);}
+        .main-photo { width: 100%; height: 200px; border-radius: 14px; background: var(--bg-input); display: flex; justify-content: center; align-items: center; font-size: 15px; color: var(--text-muted); cursor: pointer; margin-bottom: 10px; background-size: cover; background-position: center; border: 2px dashed var(--border-color); transition: border-color .2s, transform .2s;}
+        .main-photo:active { transform: scale(0.99); border-color: var(--accent-violet); }
         .photo-row { display: flex; gap: 8px; }
-        .photo-rect { flex: 1; height: 80px; border-radius: 10px; background: var(--bg-input); display: flex; justify-content: center; align-items: center; font-size: 22px; color: var(--text-muted); cursor: pointer; background-size: cover; background-position: center; border: 2px dashed var(--border-color);}
+        .photo-rect { flex: 1; height: 80px; border-radius: 10px; background: var(--bg-input); display: flex; justify-content: center; align-items: center; font-size: 22px; color: var(--text-muted); cursor: pointer; background-size: cover; background-position: center; border: 2px dashed var(--border-color); transition: border-color .2s, transform .2s;}
+        .photo-rect:active { transform: scale(0.97); border-color: var(--accent-violet); }
         .input-group { margin-bottom: 14px; }
         .input-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px;}
-        input, textarea, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; color: var(--text-main); font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px; transition: border 0.2s; }
-        input:focus, textarea:focus, select:focus { border-color: var(--accent-violet); outline: none; }
+        input, textarea, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; color: var(--text-main); font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px; transition: border 0.2s, background .2s; }
+        input:focus, textarea:focus, select:focus { border-color: var(--accent-violet); outline: none; background: #262e42; }
+        input[type=range] { padding: 0; height: 28px; accent-color: var(--accent-violet); }
         
         .profile-view { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); margin-bottom: 18px;}
-        .photo-grid-main { width: 100%; height: 260px; border-radius: 12px; background: #1a2030 center/cover no-repeat; margin-bottom: 10px; }
+        .photo-grid-main { width: 100%; height: 260px; border-radius: 12px; background: #1a2030 center/cover no-repeat; margin-bottom: 10px; transition: transform .2s, box-shadow .2s;}
         .extra-photos-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
         .extra-photo-row { display: flex; gap: 8px; width: 100%; }
-        .extra-photo-item { border-radius: 8px; background: #1a2030 center/cover no-repeat; }
+        .extra-photo-item { border-radius: 8px; background: #1a2030 center/cover no-repeat; transition: transform .2s;}
         .extra-photo-full { width: 100%; height: 120px; }
         .extra-photo-half { flex: 1; height: 90px; }
+        .zoomable-photo { cursor: zoom-in; }
+        .zoomable-photo:active { transform: scale(0.985); }
 
         .view-name { font-family: 'Impact', sans-serif; font-size: 26px; text-transform: uppercase; margin-bottom: 4px; color: var(--text-main);}
         .view-sub { font-size: 13px; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border-color);}
@@ -100,49 +126,55 @@
         .empty-state h2 { font-size: 34px; color: var(--border-color); text-transform: uppercase; font-family: 'Impact';}
         
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 72px; background: rgba(15, 19, 28, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
-        .nav-item { color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: color 0.2s; flex: 1;}
+        .nav-item { color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: color 0.2s, transform 0.15s; flex: 1;}
+        .nav-item:active { transform: scale(0.94); }
         .nav-item.active { color: var(--accent-cyan); }
         .nav-icon-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 3px; }
         .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
         
         .nav-badge { position: absolute; top: -5px; right: -8px; background: var(--accent-red); color: #fff; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 10px; min-width: 18px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
         
-        .big-btn { background: linear-gradient(135deg, var(--accent-violet), #6d28d9); color: #fff; border: none; border-radius: 12px; padding: 15px; font-family: 'Impact', sans-serif; font-size: 20px; width: 100%; margin-top: 12px; cursor: pointer; box-shadow: 0 4px 15px var(--violet-glow); transition: transform 0.1s;}
-        .big-btn:active { transform: scale(0.98); }
+        .big-btn { background: linear-gradient(135deg, var(--accent-violet), #6d28d9); color: #fff; border: none; border-radius: 12px; padding: 15px; font-family: 'Impact', sans-serif; font-size: 20px; width: 100%; margin-top: 12px; cursor: pointer; box-shadow: 0 4px 15px var(--violet-glow); transition: transform 0.12s, opacity .2s;}
+        .big-btn:active { transform: scale(0.97); }
         .big-btn.secondary { background: var(--bg-input); color: var(--text-main); box-shadow: none; border: 1px solid var(--border-color); }
         
         .start-card { height: 350px; border-radius: 18px; display: flex; justify-content: center; align-items: center; background: rgba(255,255,255,0.02); margin-top: 15px; border: 2px dashed var(--border-color);}
-        .start-btn { background: linear-gradient(135deg, #271f4a, #16122b); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); padding: 20px 32px; font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .start-btn { background: linear-gradient(135deg, #271f4a, #16122b); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); padding: 20px 32px; font-family: 'Impact', sans-serif; font-size: 24px; cursor: pointer; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); transition: transform .15s;}
+        .start-btn:active { transform: scale(0.96); }
         
         .swipe-controls { display: flex; justify-content: space-around; margin-top: 22px; }
-        .swipe-btn { width: 68px; height: 68px; border-radius: 50%; border: 1px solid var(--border-color); font-family: 'Impact'; font-size: 26px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: var(--bg-card); box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.1s; }
-        .swipe-btn:active { transform: scale(0.9); }
+        .swipe-btn { width: 68px; height: 68px; border-radius: 50%; border: 1px solid var(--border-color); font-family: 'Impact'; font-size: 26px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: var(--bg-card); box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.12s, opacity .2s; }
+        .swipe-btn:active { transform: scale(0.88); }
         .swipe-btn.skip { color: var(--text-muted); }
         .swipe-btn.like { color: #fff; background: var(--accent-red); border-color: #ff6b8b; box-shadow: 0 4px 18px var(--accent-glow); }
         
-        .mini-profile { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer;}
+        .mini-profile { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; transition: transform .15s, border-color .2s;}
+        .mini-profile:active { transform: scale(0.985); border-color: var(--accent-violet); }
         .mini-photo { width: 56px; height: 56px; flex-shrink: 0; border-radius: 10px; background: #1a2030 center/cover no-repeat; }
         .mini-info { flex: 1; min-width: 0; }
         .mini-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main);}
         .mini-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;}
         .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
-        .mini-btn { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s;}
-        .mini-btn:active { transform: scale(0.9); }
+        .mini-btn { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.12s;}
+        .mini-btn:active { transform: scale(0.88); }
         .mini-btn.skip { background: var(--bg-input); color: var(--text-muted); }
         .mini-btn.like { background: var(--accent-red); color: #fff; }
         .mini-btn.write { width: auto; padding: 0 14px; border-radius: 18px; background: var(--bg-input); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-size: 11px; font-weight: 700; }
 
-        .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-deep); z-index: 200; display: flex; flex-direction: column; }
+        .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-deep); z-index: 200; display: flex; flex-direction: column; animation: screenIn .2s ease; }
         .chat-header { display: flex; align-items: center; padding: 10px 15px; background: rgba(15, 19, 28, 0.96); border-bottom: 1px solid var(--border-color); height: 64px; z-index: 10;}
-        .back-btn { background: none; border: none; color: var(--text-main); font-size: 22px; cursor: pointer; margin-right: 12px; }
-        .chat-title-area { display: flex; flex-direction: column; margin-right: auto; overflow: hidden;}
+        .back-btn { background: none; border: none; color: var(--text-main); font-size: 22px; cursor: pointer; margin-right: 12px; transition: transform .15s;}
+        .back-btn:active { transform: scale(0.88); }
+        .chat-title-area { display: flex; flex-direction: column; margin-right: auto; overflow: hidden; cursor: pointer;}
         .chat-title-name { font-size: 16px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
         
-        .chat-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #1a2030 center/cover no-repeat; margin-right: 10px; border: 1px solid var(--border-color);}
+        .chat-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #1a2030 center/cover no-repeat; margin-right: 10px; border: 1px solid var(--border-color); cursor: pointer; transition: transform .15s;}
+        .chat-avatar:active { transform: scale(0.92); }
         
         .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         
-        .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
+        .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; animation: msgIn .18s ease; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(4px);} to { opacity:1; transform:none;} }
         .msg-row.my { align-self: flex-end; flex-direction: row-reverse; }
         .msg-row.their { align-self: flex-start; }
         .msg-row.dima { align-self: flex-start; }
@@ -156,16 +188,26 @@
         
         .chat-input-area { padding: 12px 15px; background: rgba(15, 19, 28, 0.96); border-top: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center; padding-bottom: calc(12px + env(safe-area-inset-bottom));}
         .chat-input-area input { flex: 1; margin-bottom: 0; border-radius: 22px; padding: 11px 18px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main);}
-        .send-btn { background: var(--accent-violet); color: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 10px var(--violet-glow);}
+        .send-btn { background: var(--accent-violet); color: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 10px var(--violet-glow); transition: transform .15s;}
+        .send-btn:active { transform: scale(0.88); }
+
+        /* Lightbox */
+        #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.94); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 16px; animation: popIn .18s ease; }
+        #lightbox.active { display: flex; }
+        #lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+
+        /* Crop canvas */
+        #crop-canvas { touch-action: none; cursor: grab; }
+        #crop-canvas:active { cursor: grabbing; }
     </style>
 </head>
 <body>
     <canvas id="dust-canvas"></canvas>
 
-    <input type="file" id="input-main-photo" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'main')">
-    <input type="file" id="input-photo-1" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p1')">
-    <input type="file" id="input-photo-2" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p2')">
-    <input type="file" id="input-photo-3" accept="image/*" style="display: none;" onchange="uploadPhoto(event, 'p3')">
+    <input type="file" id="input-main-photo" accept="image/*" style="display: none;" onchange="onPhotoSelected(event, 'main')">
+    <input type="file" id="input-photo-1" accept="image/*" style="display: none;" onchange="onPhotoSelected(event, 'p1')">
+    <input type="file" id="input-photo-2" accept="image/*" style="display: none;" onchange="onPhotoSelected(event, 'p2')">
+    <input type="file" id="input-photo-3" accept="image/*" style="display: none;" onchange="onPhotoSelected(event, 'p3')">
     
     <div id="splash-screen">
         <div class="glitch-text">ДИМКА ГРУЗИТ</div>
@@ -189,6 +231,35 @@
             <button class="big-btn" onclick="applyFilter()">ПРИМЕНИТЬ</button>
             <button class="big-btn secondary" onclick="closeFilter()" style="margin-top: 8px;">ОТМЕНА</button>
         </div>
+    </div>
+
+    <!-- МОДАЛКА ПОЛНОЙ АНКЕТЫ -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content" style="max-width: 92%; max-height: 88vh; overflow-y: auto;">
+            <h2 id="modal-profile-title">АНКЕТА</h2>
+            <div id="modal-profile-body"></div>
+            <button class="big-btn secondary" onclick="closeProfileModal()" style="margin-top:12px;">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА ОБРЕЗКИ ФОТО -->
+    <div id="crop-modal" class="modal">
+        <div class="modal-content">
+            <h2>ОБРЕЗКА ФОТО</h2>
+            <div style="display:flex; justify-content:center; margin-bottom:12px;">
+                <canvas id="crop-canvas" width="600" height="600" style="width:260px; height:260px; border-radius:14px; border:1px solid var(--border-color); background:#111;"></canvas>
+            </div>
+            <div class="input-group"><label>МАСШТАБ</label><input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"></div>
+            <div class="input-group"><label>СДВИГ X</label><input type="range" id="crop-x" min="-100" max="100" value="0"></div>
+            <div class="input-group"><label>СДВИГ Y</label><input type="range" id="crop-y" min="-100" max="100" value="0"></div>
+            <button class="big-btn" onclick="applyCrop()">ПРИМЕНИТЬ</button>
+            <button class="big-btn secondary" onclick="closeCropModal()" style="margin-top:8px;">ОТМЕНА</button>
+        </div>
+    </div>
+
+    <!-- ЛАЙТБОКС -->
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="">
     </div>
     
     <div id="screen-onboarding" class="screen">
@@ -218,12 +289,12 @@
         <div class="feed-header"><div class="header-title">ТВОЯ АНКЕТА</div></div>
         <div id="profile-view-mode">
             <div class="profile-view">
-                <div class="photo-grid-main" id="v-photo-main"></div>
+                <div class="photo-grid-main zoomable-photo" id="v-photo-main"></div>
                 <div class="extra-photos-grid" id="v-extra-photos">
-                    <div class="extra-photo-item extra-photo-full" id="v-photo-1" style="display: none;"></div>
+                    <div class="extra-photo-item extra-photo-full zoomable-photo" id="v-photo-1" style="display: none;"></div>
                     <div class="extra-photo-row">
-                        <div class="extra-photo-item extra-photo-half" id="v-photo-2" style="display: none;"></div>
-                        <div class="extra-photo-item extra-photo-half" id="v-photo-3" style="display: none;"></div>
+                        <div class="extra-photo-item extra-photo-half zoomable-photo" id="v-photo-2" style="display: none;"></div>
+                        <div class="extra-photo-item extra-photo-half zoomable-photo" id="v-photo-3" style="display: none;"></div>
                     </div>
                 </div>
                 <div class="view-name" id="v-name">Имя</div><div class="view-sub" id="v-sub">Пол • Возраст • Город</div>
@@ -256,7 +327,13 @@
     <div id="screen-feed" class="screen">
         <div class="feed-header">
             <div class="header-title">АНКЕТЫ</div>
-            <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <div class="online-badge" id="online-badge" title="Сейчас в приложении">
+                    <span class="online-dot"></span>
+                    <span id="online-count">...</span>
+                </div>
+                <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
+            </div>
         </div>
         <div id="feed-start" class="start-card">
             <button class="start-btn" onclick="startSwiping(true)">ЛИСТАТЬ</button>
@@ -303,8 +380,8 @@
     <div id="screen-chat-view" class="chat-screen" style="display:none;">
         <div class="chat-header">
             <button class="back-btn" onclick="closeChatView()">←</button>
-            <div id="chat-target-avatar" class="chat-avatar"></div>
-            <div class="chat-title-area">
+            <div id="chat-target-avatar" class="chat-avatar" onclick="if(currentChatTargetId) openUserProfile(currentChatTargetId)"></div>
+            <div class="chat-title-area" onclick="if(currentChatTargetId) openUserProfile(currentChatTargetId)">
                 <div id="chat-target-name" class="chat-title-name">Имя</div>
             </div>
             <div id="tg-exchange-container" style="display:none;">
@@ -366,16 +443,47 @@
 
         const PROFILE_KEY = 'dimka_profile_' + MY_USER_ID;
         const WELCOME_KEY = 'dimka_welcome_' + MY_USER_ID;
+        const CHATS_CACHE_KEY = 'dimka_cache_chats_' + MY_USER_ID;
+        const MATCHES_CACHE_KEY = 'dimka_cache_matches_' + MY_USER_ID;
 
         let userProfile = { name: 'Аноним', age: '?', gender: 'Другое', city: 'Город', q1: 'Не ответил', q2: 'Не ответил', note: 'Нет заметки', photoMain: null, photo1: null, photo2: null, photo3: null, tg_username: null };
         let profilesList = [];
         let currentProfile = null;
         let isSwiping = false; 
         let isFetchingProfiles = false; 
+        let isLoadingMessages = false;
 
         let currentChatTargetId = null;
         let chatPollInterval = null;
 
+        // --- FETCH С ТАЙМАУТОМ И РЕТРАЯМИ ---
+        function fetchWithRetry(url, options = {}, retries = 2, timeout = 8000) {
+            return new Promise((resolve, reject) => {
+                let attempt = 0;
+                const doFetch = () => {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), timeout);
+                    fetch(url, { ...options, signal: controller.signal })
+                        .then(res => {
+                            clearTimeout(timer);
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            resolve(res);
+                        })
+                        .catch(err => {
+                            clearTimeout(timer);
+                            if (attempt < retries) {
+                                attempt++;
+                                setTimeout(doFetch, 600 * attempt);
+                            } else {
+                                reject(err);
+                            }
+                        });
+                };
+                doFetch();
+            });
+        }
+
+        // --- ФОН (пыль/искры) ---
         const canvas = document.getElementById('dust-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -417,635 +525,31 @@
         }
         animateDust();
 
-        window.onload = function() {
-            let localProfile = null;
-            try {
-                const saved = localStorage.getItem(PROFILE_KEY);
-                if (saved) { 
-                    localProfile = JSON.parse(saved); 
-                    userProfile = localProfile;
-                    loadProfileData(); 
-                    updatePhotoUI(); 
-                    fillOnboardingInputs();
-                }
-            } catch(e) {}
-
-            fetch(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, { cache: 'no-store' })
+        // --- ONLINE ---
+        function pingOnline() {
+            if (!MY_USER_ID) return;
+            fetchWithRetry(API_URL + '/ping?user_id=' + MY_USER_ID, { cache: 'no-store' }, 1, 5000)
             .then(r => r.json())
             .then(data => {
-                if (data.status === 'success' && data.profile) {
-                    userProfile = data.profile;
-                    saveToStorage();
-                    loadProfileData(); 
-                    updatePhotoUI();
-                    fillOnboardingInputs();
-                    goToStart(true);
-                } else {
-                    goToStart(!!localProfile);
-                }
+                const el = document.getElementById('online-count');
+                if (el && typeof data.online === 'number') el.innerText = data.online;
             })
-            .catch(e => goToStart(!!localProfile));
-
-            setInterval(() => {
-                checkChatsBadge();
-            }, 10000);
+            .catch(() => {});
         }
 
-        function fillOnboardingInputs() {
-            if (userProfile.name && userProfile.name !== 'Аноним') document.getElementById('onb-name').value = userProfile.name;
-            if (userProfile.age && userProfile.age !== '?') document.getElementById('onb-age').value = userProfile.age;
-            if (userProfile.gender) document.getElementById('onb-gender').value = userProfile.gender;
-            if (userProfile.city && userProfile.city !== 'Город') document.getElementById('onb-city').value = userProfile.city;
-            if (userProfile.tg_username) document.getElementById('onb-tg').value = userProfile.tg_username;
-            if (userProfile.q1 && userProfile.q1 !== 'Не ответил') document.getElementById('onb-q1').value = userProfile.q1;
-            if (userProfile.q2 && userProfile.q2 !== 'Не ответил') document.getElementById('onb-q2').value = userProfile.q2;
-            if (userProfile.note && userProfile.note !== 'Нет заметки') document.getElementById('onb-note').value = userProfile.note;
+        // --- LIGHTBOX & ZOOM ---
+        function openLightbox(url) {
+            if (!url) return;
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox').classList.add('active');
         }
-
-        function goToStart(hasProfile) {
-            setTimeout(() => {
-                document.getElementById('splash-screen').style.opacity = '0';
-                setTimeout(() => { 
-                    document.getElementById('splash-screen').style.display = 'none'; 
-                    const welcomeShown = localStorage.getItem(WELCOME_KEY);
-                    if (!welcomeShown) {
-                        document.getElementById('welcome-modal').style.display = 'flex'; 
-                    } else if (!hasProfile) {
-                        switchTab('onboarding'); 
-                        fillOnboardingInputs();
-                    } else {
-                        switchTab('feed', document.querySelectorAll('.nav-item')[0]);
-                        checkBadge(); 
-                    }
-                }, 400);
-            }, 700);
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.getElementById('lightbox-img').src = '';
         }
-
-        function finishWelcome() { 
-            localStorage.setItem(WELCOME_KEY, 'true');
-            document.getElementById('welcome-modal').style.display = 'none'; 
-            if (localStorage.getItem(PROFILE_KEY)) {
-                switchTab('feed', document.querySelectorAll('.nav-item')[0]);
-            } else {
-                switchTab('onboarding'); 
-                fillOnboardingInputs();
-            }
-        }
-
-        function saveToStorage() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile)); } catch(e) {} }
-
-        function updateMatchesBadge(count) {
-            const badge = document.getElementById('matches-badge');
-            if (badge) {
-                if (count > 0) { badge.innerText = count > 9 ? '9+' : count; badge.style.display = 'block'; }
-                else { badge.style.display = 'none'; }
-            }
-        }
-
-        function updateChatsBadge(count) {
-            const badge = document.getElementById('chats-badge');
-            if (badge) {
-                if (count > 0) { badge.innerText = count > 9 ? '9+' : count; badge.style.display = 'block'; }
-                else { badge.style.display = 'none'; }
-            }
-        }
-
-        function checkBadge() {
-            if (!MY_USER_ID) return;
-            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' })
-            .then(r => r.json()).then(likes => updateMatchesBadge(likes.length)).catch(e => {});
-            checkChatsBadge();
-        }
-
-        function checkChatsBadge() {
-            if (!MY_USER_ID) return;
-            fetch(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' })
-            .then(r => r.json()).then(chats => {
-                let unread = 0;
-                chats.forEach(c => unread += c.unread);
-                updateChatsBadge(unread);
-            }).catch(e => {});
-        }
-
-        function uploadPhoto(event, type) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_SIZE = 600;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > height) { if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; } }
-                    else { if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; } }
-                    canvas.width = width; canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const base64Img = canvas.toDataURL('image/jpeg', 0.6);
-                    if (type === 'main') userProfile.photoMain = base64Img;
-                    else if (type === 'p1') userProfile.photo1 = base64Img;
-                    else if (type === 'p2') userProfile.photo2 = base64Img;
-                    else if (type === 'p3') userProfile.photo3 = base64Img;
-                    updatePhotoUI(); saveToStorage();
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function updatePhotoUI() {
-            if (userProfile.photoMain) {
-                document.getElementById('onb-main-photo-box').style.backgroundImage = `url(${userProfile.photoMain})`; document.getElementById('onb-main-photo-box').innerText = '';
-                document.getElementById('edit-main-photo-box').style.backgroundImage = `url(${userProfile.photoMain})`; document.getElementById('edit-main-photo-box').innerText = '';
-                document.getElementById('v-photo-main').style.backgroundImage = `url(${userProfile.photoMain})`;
-            }
-            if (userProfile.photo1) {
-                document.getElementById('onb-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('onb-photo-1-box').innerText = '';
-                document.getElementById('edit-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('edit-photo-1-box').innerText = '';
-                document.getElementById('v-photo-1').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('v-photo-1').style.display = 'block';
-            }
-            if (userProfile.photo2) {
-                document.getElementById('onb-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('onb-photo-2-box').innerText = '';
-                document.getElementById('edit-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('edit-photo-2-box').innerText = '';
-                document.getElementById('v-photo-2').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('v-photo-2').style.display = 'block';
-            }
-            if (userProfile.photo3) {
-                document.getElementById('onb-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('onb-photo-3-box').innerText = '';
-                document.getElementById('edit-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('edit-photo-3-box').innerText = '';
-                document.getElementById('v-photo-3').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('v-photo-3').style.display = 'block';
-            }
-            const extra = document.getElementById('v-extra-photos');
-            if (userProfile.photo1 || userProfile.photo2 || userProfile.photo3) extra.style.display = 'flex';
-            else extra.style.display = 'none';
-        }
-
-        function sendDataToBot() {
-            const dataToSend = { 
-                user_id: MY_USER_ID, name: userProfile.name, age: userProfile.age, gender: userProfile.gender, 
-                city: userProfile.city, q1: userProfile.q1, q2: userProfile.q2, note: userProfile.note,
-                photoMain: userProfile.photoMain, photo1: userProfile.photo1, photo2: userProfile.photo2, photo3: userProfile.photo3,
-                tg_username: userProfile.tg_username
-            };
-            fetch(API_URL + '/save_profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataToSend), cache: 'no-store' })
-            .then(res => res.json()).then(data => { 
-                if (data.status === 'success') tg.showAlert("✅ Анкета сохранена!"); 
-                else tg.showAlert("❌ Ошибка: " + data.message); 
-            }).catch(err => tg.showAlert("❌ Ошибка сети."));
-        }
-
-        function saveOnboarding() {
-            userProfile.name = document.getElementById('onb-name').value || 'Аноним';
-            userProfile.age = document.getElementById('onb-age').value || '?';
-            userProfile.gender = document.getElementById('onb-gender').value;
-            userProfile.city = document.getElementById('onb-city').value || 'Город';
-            userProfile.tg_username = document.getElementById('onb-tg').value.replace('@','').trim();
-            userProfile.q1 = document.getElementById('onb-q1').value || 'Не ответил';
-            userProfile.q2 = document.getElementById('onb-q2').value || 'Не ответил';
-            userProfile.note = document.getElementById('onb-note').value || 'Нет заметки';
-            saveToStorage(); loadProfileData(); sendDataToBot();
-            switchTab('profile', document.querySelectorAll('.nav-item')[3]);
-        }
-
-        function loadProfileData() {
-            document.getElementById('v-name').innerText = userProfile.name + ", " + userProfile.age;
-            document.getElementById('v-sub').innerText = userProfile.gender + " • " + userProfile.city;
-            document.getElementById('v-q1').innerText = userProfile.q1;
-            document.getElementById('v-q2').innerText = userProfile.q2;
-            document.getElementById('v-note').innerText = userProfile.note;
-        }
-
-        function enableEditMode() {
-            document.getElementById('edit-name').value = userProfile.name;
-            document.getElementById('edit-age').value = userProfile.age;
-            document.getElementById('edit-gender').value = userProfile.gender;
-            document.getElementById('edit-city').value = userProfile.city;
-            document.getElementById('edit-tg').value = userProfile.tg_username || '';
-            document.getElementById('edit-q1').value = userProfile.q1;
-            document.getElementById('edit-q2').value = userProfile.q2;
-            document.getElementById('edit-note').value = userProfile.note;
-            document.getElementById('profile-view-mode').style.display = 'none';
-            document.getElementById('profile-edit-mode').style.display = 'block';
-        }
-
-        function cancelEditMode() {
-            document.getElementById('profile-edit-mode').style.display = 'none';
-            document.getElementById('profile-view-mode').style.display = 'block';
-        }
-
-        function saveEditedProfile() {
-            userProfile.name = document.getElementById('edit-name').value || 'Аноним';
-            userProfile.age = document.getElementById('edit-age').value || '?';
-            userProfile.gender = document.getElementById('edit-gender').value;
-            userProfile.city = document.getElementById('edit-city').value || 'Город';
-            userProfile.tg_username = document.getElementById('edit-tg').value.replace('@','').trim();
-            userProfile.q1 = document.getElementById('edit-q1').value || 'Не ответил';
-            userProfile.q2 = document.getElementById('edit-q2').value || 'Не ответил';
-            userProfile.note = document.getElementById('edit-note').value || 'Нет заметки';
-            saveToStorage(); loadProfileData(); sendDataToBot(); cancelEditMode();
-        }
-
-        function switchTab(tabId, element) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById('screen-' + tabId).classList.add('active');
-            if (tabId !== 'onboarding' && tabId !== 'chat-view') {
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                if(element) element.classList.add('active');
-            }
-            checkBadge();
-            if (tabId === 'matches') loadMatches();
-            if (tabId === 'chats') loadChats();
-        }
-
-        function startSwiping(isFirstLoad = false) {
-            if (isFetchingProfiles) return;
-            isFetchingProfiles = true;
-
-            if (isFirstLoad) {
-                document.getElementById('feed-start').style.display = 'none';
-                document.getElementById('feed-profiles').style.display = 'block';
-                if (!document.getElementById('current-profile-card').innerHTML.trim()) {
-                    document.getElementById('current-profile-card').innerHTML = '<div style="height: 400px;"></div>';
-                }
-            }
-
-            let url = API_URL + '/get_profiles?user_id=' + MY_USER_ID;
-            const fCity = document.getElementById('f-city').value;
-            const fAge = document.getElementById('f-age').value;
-            const fGender = document.getElementById('f-gender').value; 
-            
-            if (fCity) url += '&city=' + encodeURIComponent(fCity);
-            if (fAge) url += '&age=' + encodeURIComponent(fAge);
-            if (fGender && fGender !== 'Все равно') url += '&gender=' + encodeURIComponent(fGender);
-
-            fetch(url, { cache: 'no-store' })
-            .then(response => response.json())
-            .then(profiles => {
-                profilesList = profilesList.concat(profiles);
-                isFetchingProfiles = false;
-                if (profilesList.length > 0) {
-                    showNextProfile();
-                } else {
-                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: var(--text-muted); margin-top: 10px;">Анкеты кончились.</p></div>';
-                }
-            })
-            .catch(error => {
-                isFetchingProfiles = false;
-                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: var(--accent-red); padding:20px;">Ошибка сети</h2>';
-            });
-        }
-
-        function showNextProfile() {
-            if (!document.getElementById('screen-feed').classList.contains('active') && document.getElementById('feed-profiles').style.display === 'none') {
-                document.getElementById('feed-start').style.display = 'none';
-                document.getElementById('feed-profiles').style.display = 'block';
-            }
-
-            if (profilesList.length <= 2 && !isFetchingProfiles) {
-                startSwiping(false); 
-            }
-
-            const cardContainer = document.getElementById('current-profile-card');
-            if (profilesList.length === 0) {
-                if (currentProfile === null) {
-                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: var(--text-muted); margin-top: 10px;">Анкеты кончились.</p></div>';
-                    return;
-                }
-                startSwiping(true);
-                return;
-            }
-            
-            currentProfile = profilesList.shift();
-
-            let photosHtml = '';
-            let mainPhotoUrl = currentProfile.photoMain ? currentProfile.photoMain : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop';
-            photosHtml += `<div class="photo-grid-main" style="background-image: url('${mainPhotoUrl}')"></div>`;
-            
-            let p1 = currentProfile.photo1;
-            let p2 = currentProfile.photo2;
-            let p3 = currentProfile.photo3;
-
-            if (p1 || p2 || p3) {
-                photosHtml += `<div class="extra-photos-grid">`;
-                if (p1) photosHtml += `<div class="extra-photo-item extra-photo-full" style="background-image: url('${p1}')"></div>`;
-                if (p2 || p3) {
-                    photosHtml += `<div class="extra-photo-row">`;
-                    if (p2) photosHtml += `<div class="extra-photo-item extra-photo-half" style="background-image: url('${p2}')"></div>`;
-                    if (p3) photosHtml += `<div class="extra-photo-item extra-photo-half" style="background-image: url('${p3}')"></div>`;
-                    photosHtml += `</div>`;
-                }
-                photosHtml += `</div>`;
-            }
-
-            cardContainer.innerHTML = `
-                <div class="profile-view">
-                    ${photosHtml}
-                    <div class="view-name">${escapeHtml(currentProfile.name)}, ${escapeHtml(currentProfile.age)}</div>
-                    <div class="view-sub">${escapeHtml(currentProfile.gender)} • ${escapeHtml(currentProfile.city)}</div>
-                    <div class="view-qa"><div class="view-q">Ты тварь дрожащая или право имеющая?</div><div class="view-a">${escapeHtml(currentProfile.q1)}</div></div>
-                    <div class="view-qa"><div class="view-q">За что тебе пожал бы руку сам Путин?</div><div class="view-a">${escapeHtml(currentProfile.q2)}</div></div>
-                    <div class="view-qa view-note"><div class="view-q">//ПРИМЕЧАНИЕ</div><div class="view-a">${escapeHtml(currentProfile.note)}</div></div>
-                </div>
-            `;
-            isSwiping = false; 
-        }
-
-        function swipeAction(action) {
-            if (!currentProfile) return;
-            const targetId = currentProfile.user_id;
-            if (isSwiping) return; 
-            isSwiping = true;
-
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-            
-            document.getElementById('btn-skip').style.opacity = '0.5';
-            document.getElementById('btn-like').style.opacity = '0.5';
-
-            fetch(API_URL + '/swipe', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
-                cache: 'no-store'
-            })
-            .then(() => {
-                document.getElementById('btn-skip').style.opacity = '1';
-                document.getElementById('btn-like').style.opacity = '1';
-                showNextProfile();
-            })
-            .catch(() => {
-                document.getElementById('btn-skip').style.opacity = '1';
-                document.getElementById('btn-like').style.opacity = '1';
-                isSwiping = false;
-                tg.showAlert("Ошибка сети при лайке.");
-            });
-        }
-
-        function escapeHtml(s) {
-            return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        }
-
-        function loadMatches() {
-            if (!MY_USER_ID) return;
-
-            fetch(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(likes => {
-                const block = document.getElementById('likes-me-block');
-                document.getElementById('likes-count').innerText = likes.length;
-                updateMatchesBadge(likes.length); 
-
-                if (likes.length > 0) {
-                    block.style.display = 'block';
-                    document.getElementById('likes-me-list').innerHTML = likes.map(p => `
-                        <div class="mini-profile">
-                            <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
-                            <div class="mini-info">
-                                <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
-                                <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
-                            </div>
-                            <div class="mini-actions">
-                                <button class="mini-btn skip" onclick="actFromMatches(${p.user_id}, 'skip')">✖</button>
-                                <button class="mini-btn like" onclick="actFromMatches(${p.user_id}, 'like')">✓</button>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    block.style.display = 'none';
-                }
-                updateMatchesEmpty();
-            });
-
-            fetch(API_URL + '/get_matches?user_id=' + MY_USER_ID, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(matches => {
-                const block = document.getElementById('mutual-block');
-                document.getElementById('mutual-count').innerText = matches.length;
-                if (matches.length > 0) {
-                    block.style.display = 'block';
-                    document.getElementById('mutual-list').innerHTML = matches.map(p => `
-                        <div class="mini-profile" onclick="openChat(${p.user_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}', '${p.photoMain || ''}')">
-                            <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
-                            <div class="mini-info">
-                                <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
-                                <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
-                            </div>
-                            <div class="mini-actions">
-                                <button class="mini-btn write">НАПИСАТЬ</button>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    block.style.display = 'none';
-                }
-                updateMatchesEmpty();
-            });
-        }
-
-        function updateMatchesEmpty() {
-            const hasLikes  = document.getElementById('likes-me-block').style.display === 'block';
-            const hasMutual = document.getElementById('mutual-block').style.display === 'block';
-            document.getElementById('matches-empty').style.display = (hasLikes || hasMutual) ? 'none' : 'flex';
-        }
-
-        function actFromMatches(targetId, action) {
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-            fetch(API_URL + '/swipe', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
-                cache: 'no-store'
-            })
-            .then(r => r.json())
-            .then(() => { loadMatches(); })
-            .catch(e => tg.showAlert("Ошибка: " + e.message));
-        }
-
-        function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
-        function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
-        function applyFilter() { closeFilter(); startSwiping(true); }
-
-        function loadChats() {
-            if (!MY_USER_ID) return;
-            fetch(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(chats => {
-                let totalUnread = 0;
-                if (chats.length > 0) {
-                    document.getElementById('empty-chats').style.display = 'none';
-                    document.getElementById('chats-list').innerHTML = chats.map(c => {
-                        totalUnread += c.unread;
-                        let avatarStyle = c.user_id === DIMA_ID ? 
-                            `background-image: url('${DIMA_AVATAR_URL}'); background-size: cover; border-color: var(--accent-red);` : 
-                            `background-image: url('${c.photoMain || ''}')`;
-                        
-                        let unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--accent-red); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
-
-                        return `
-                        <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
-                            <div class="mini-photo" style="${avatarStyle}"></div>
-                            <div class="mini-info">
-                                <div class="mini-name">${escapeHtml(c.name)} ${unreadHtml}</div>
-                                <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
-                            </div>
-                        </div>
-                        `;
-                    }).join('');
-                } else {
-                    document.getElementById('empty-chats').style.display = 'flex';
-                    document.getElementById('chats-list').innerHTML = '';
-                }
-                updateChatsBadge(totalUnread);
-            }).catch(e => {});
-        }
-
-        function openChat(userId, name, photo) {
-            currentChatTargetId = userId;
-            document.getElementById('chat-target-name').innerText = name;
-            
-            const av = document.getElementById('chat-target-avatar');
-            if (userId === DIMA_ID || photo === 'DIMA') {
-                av.style.backgroundImage = `url('${DIMA_AVATAR_URL}')`;
-                av.style.borderColor = 'var(--accent-red)';
-                document.getElementById('tg-exchange-container').style.display = 'none';
-            } else {
-                av.style.backgroundImage = `url('${photo}')`;
-                av.style.borderColor = 'var(--border-color)';
-                document.getElementById('tg-exchange-container').style.display = 'block';
-                checkTGExchangeStatus();
-            }
-
-            document.getElementById('screen-chat-view').style.display = 'flex';
-            document.getElementById('chat-messages').innerHTML = '';
-            loadMessages();
-            
-            if (chatPollInterval) clearInterval(chatPollInterval);
-            chatPollInterval = setInterval(loadMessages, 2500);
-        }
-
-        function closeChatView() {
-            document.getElementById('screen-chat-view').style.display = 'none';
-            if (chatPollInterval) clearInterval(chatPollInterval);
-            currentChatTargetId = null;
-            checkChatsBadge();
-            if (document.getElementById('screen-chats').classList.contains('active')) {
-                loadChats();
-            }
-        }
-
-        function loadMessages() {
-            if (!currentChatTargetId) return;
-            fetch(API_URL + '/get_messages?user_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(msgs => {
-                const box = document.getElementById('chat-messages');
-                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
-                const hasOptimistic = box.querySelector('[data-optimistic="true"]') !== null;
-                
-                if (!hasOptimistic && box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
-                
-                box.innerHTML = msgs.map(m => {
-                    if (m.sender_id === MY_USER_ID) {
-                        return `
-                        <div class="msg-row my" data-msgid="${m.id}">
-                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
-                        </div>`;
-                    } else if (m.sender_id === DIMA_ID) {
-                        return `
-                        <div class="msg-row dima" data-msgid="${m.id}">
-                            <img class="msg-mini-avatar" src="${DIMA_AVATAR_URL}" alt="Д">
-                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
-                        </div>`;
-                    } else {
-                        return `
-                        <div class="msg-row their" data-msgid="${m.id}">
-                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
-                        </div>`;
-                    }
-                }).join('');
-                
-                if (isScrolledToBottom || box.children.length <= 1) {
-                    box.scrollTop = box.scrollHeight;
-                }
-            }).catch(e => {});
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text || !currentChatTargetId) return;
-            input.value = '';
-            
-            // Мгновенно рисуем своё сообщение (оптимистично)
-            const box = document.getElementById('chat-messages');
-            const tempRow = document.createElement('div');
-            tempRow.className = 'msg-row my';
-            tempRow.dataset.msgid = 'temp_' + Date.now();
-            tempRow.dataset.optimistic = 'true';
-            tempRow.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
-            box.appendChild(tempRow);
-            box.scrollTop = box.scrollHeight;
-
-            fetch(API_URL + '/send_message', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: text })
-            })
-            .then(r => r.json())
-            .then(() => { loadMessages(); })
-            .catch(() => {
-                tempRow.remove();
-                tg.showAlert("Ошибка отправки сообщения");
-            });
-        }
-
-        function checkTGExchangeStatus() {
-            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
-            fetch(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(data => {
-                const btn = document.getElementById('btn-exchange');
-                if (data.status === 2) {
-                    btn.style.background = 'var(--accent-cyan)';
-                    btn.style.color = '#0d1017';
-                    btn.style.borderColor = 'var(--accent-cyan)';
-                    btn.innerText = (data.username ? '@' + data.username : 'НЕТ ТГ');
-                } else if (data.status === 1) {
-                    if (data.i_clicked) {
-                        btn.style.background = 'var(--bg-input)';
-                        btn.style.color = 'var(--text-muted)';
-                        btn.style.borderColor = 'var(--border-color)';
-                        btn.innerText = 'ЖДИ СУЧКА';
-                    } else {
-                        btn.style.background = 'var(--accent-red)';
-                        btn.style.color = '#fff';
-                        btn.style.borderColor = '#fff';
-                        btn.innerText = 'ОБМЕН ТГ 🔥';
-                    }
-                } else {
-                    btn.style.background = 'var(--bg-input)';
-                    btn.style.color = 'var(--accent-cyan)';
-                    btn.style.borderColor = 'var(--border-color)';
-                    btn.innerText = 'ОБМЕН ТГ';
-                }
-            }).catch(e => {});
-        }
-
-        function exchangeTG() {
-            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
-            fetch(API_URL + '/exchange_tg', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ my_id: MY_USER_ID, target_id: currentChatTargetId })
-            })
-            .then(r => r.json())
-            .then(data => {
-                checkTGExchangeStatus();
-                if (data.status === 2) tg.showAlert("Вы обменялись ТГ!");
-            });
-        }
-        
-        setInterval(checkTGExchangeStatus, 3000);
-    </script>
-</body>
-</html>
+        document.addEventListener('click', function(e) {
+            const el = e.target.closest('.zoomable-photo');
+            if (el) {
+                let url = '';
+                if (el.dataset.photoUrl) url = el.dataset.photoUrl;
+                else if (el.style.backgroundImage)
