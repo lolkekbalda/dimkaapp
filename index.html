@@ -240,7 +240,7 @@ input[type=range]{padding:0;height:26px;accent-color:var(--violet)}
   <div class="feed-header">
     <div class="header-title">АНКЕТЫ</div>
     <div style="display:flex;gap:8px;align-items:center">
-      <div class="online-badge" title="Сейчас в сети"><span class="online-dot"></span><span id="online-count">...</span></div>
+      <div class="online-badge" title="Сейчас в сети"><span class="online-dot"></span><span id="online-count">1</span></div>
       <button class="filter-btn" onclick="openFilter()">ФИЛЬТР</button>
     </div>
   </div>
@@ -270,7 +270,7 @@ input[type=range]{padding:0;height:26px;accent-color:var(--violet)}
 <div id="screen-chats" class="screen">
   <div class="feed-header"><div class="header-title">ЧАТЫ</div></div>
   <div id="chats-list"></div>
-  <div id="empty-chats" class="empty-state"><h2>пусто</h2></div>
+  <div id="empty-chats" class="empty-state" style="display:none"><h2>пусто</h2></div>
 </div>
 
 <div id="screen-chat-view" class="chat-screen" style="display:none">
@@ -342,7 +342,7 @@ let currentChatTargetId=null,chatPollInterval=null;
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-function fetchRetry(url,opts={},retries=2,timeout=8000){
+function fetchRetry(url,opts={},retries=1,timeout=6000){
   return new Promise((res,rej)=>{
     let a=0;
     const go=()=>{
@@ -350,7 +350,7 @@ function fetchRetry(url,opts={},retries=2,timeout=8000){
       const t=setTimeout(()=>{if(ctrl)ctrl.abort()},timeout);
       const o=ctrl?{...opts,signal:ctrl.signal}:opts;
       fetch(url,o).then(r=>{clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);res(r)})
-      .catch(e=>{clearTimeout(t);if(a<retries){a++;setTimeout(go,500*a)}else rej(e)});
+      .catch(e=>{clearTimeout(t);if(a<retries){a++;setTimeout(go,400*a)}else rej(e)});
     };
     go();
   });
@@ -376,7 +376,7 @@ animDust();
 
 function pingOnline(){
   if(!MY_USER_ID)return;
-  fetchRetry(API_URL+'/ping?user_id='+MY_USER_ID,{cache:'no-store'},1,5000)
+  fetchRetry(API_URL+'/ping?user_id='+MY_USER_ID,{cache:'no-store'},1,4000)
   .then(r=>r.json()).then(d=>{const el=document.getElementById('online-count');if(el&&typeof d.online==='number')el.innerText=d.online}).catch(()=>{});
 }
 
@@ -492,7 +492,7 @@ function openUserProfile(uid){
     document.getElementById('profile-modal').classList.add('active');
     return;
   }
-  fetchRetry(API_URL+'/get_profile_by_id?user_id='+uid,{cache:'no-store'},2,7000)
+  fetchRetry(API_URL+'/get_profile_by_id?user_id='+uid,{cache:'no-store'},1,5000)
   .then(r=>r.json()).then(d=>{
     if(d.status==='success'&&d.profile){
       const p=d.profile;
@@ -508,7 +508,7 @@ function openUserProfile(uid){
         </div>`;
       document.getElementById('profile-modal').classList.add('active');
     }else tg.showAlert('Анкета не найдена');
-  }).catch(()=>tg.showAlert('Не удалось загрузить анкету'));
+  }).catch(()=>tg.showAlert('Ошибка загрузки анкеты'));
 }
 function closeProfileModal(){document.getElementById('profile-modal').classList.remove('active')}
 
@@ -521,8 +521,8 @@ function hideSplash(){
   sp.style.opacity='0';
   setTimeout(()=>{sp.style.display='none'},300);
 }
-setTimeout(hideSplash,2500);
-window.addEventListener('error',()=>setTimeout(hideSplash,200));
+setTimeout(hideSplash,2000);
+window.addEventListener('error',()=>setTimeout(hideSplash,150));
 
 window.addEventListener('DOMContentLoaded',()=>{
   let localProfile=null;
@@ -537,9 +537,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     if(!wShown){document.getElementById('welcome-modal').classList.add('show')}
     else if(!localProfile){switchTab('onboarding');fillOnb()}
     else{switchTab('feed',document.querySelectorAll('.nav-item')[0]);checkBadge()}
-  },600);
+  },500);
 
-  fetchRetry(API_URL+'/get_my_profile?user_id='+MY_USER_ID,{cache:'no-store'},2,7000)
+  fetchRetry(API_URL+'/get_my_profile?user_id='+MY_USER_ID,{cache:'no-store'},1,5000)
   .then(r=>r.json()).then(d=>{
     if(d.status==='success'&&d.profile){
       userProfile=d.profile;saveStorage();loadProfileData();updatePhotoUI();fillOnb();
@@ -564,12 +564,12 @@ function saveStorage(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(userP
 function setBadge(id,n){const b=document.getElementById(id);if(!b)return;if(n>0){b.innerText=n>9?'9+':n;b.style.display='block'}else b.style.display='none'}
 function checkBadge(){
   if(!MY_USER_ID)return;
-  fetchRetry(API_URL+'/get_likes_me?user_id='+MY_USER_ID,{cache:'no-store'},1,6000).then(r=>r.json()).then(l=>setBadge('matches-badge',l.length)).catch(()=>{});
+  fetchRetry(API_URL+'/get_likes_me?user_id='+MY_USER_ID,{cache:'no-store'},1,4000).then(r=>r.json()).then(l=>setBadge('matches-badge',l.length)).catch(()=>{});
   checkChatsBadge();
 }
 function checkChatsBadge(){
   if(!MY_USER_ID)return;
-  fetchRetry(API_URL+'/get_chats?user_id='+MY_USER_ID,{cache:'no-store'},1,6000).then(r=>r.json()).then(ch=>{
+  fetchRetry(API_URL+'/get_chats?user_id='+MY_USER_ID,{cache:'no-store'},1,4000).then(r=>r.json()).then(ch=>{
     let u=0;ch.forEach(c=>u+=c.unread||0);setBadge('chats-badge',u);
   }).catch(()=>{});
 }
@@ -583,7 +583,7 @@ function updatePhotoUI(){
 }
 function sendProfile(){
   const d={user_id:MY_USER_ID,name:userProfile.name,age:userProfile.age,gender:userProfile.gender,city:userProfile.city,q1:userProfile.q1,q2:userProfile.q2,note:userProfile.note,photoMain:userProfile.photoMain,photo1:userProfile.photo1,photo2:userProfile.photo2,photo3:userProfile.photo3,tg_username:userProfile.tg_username};
-  fetchRetry(API_URL+'/save_profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),cache:'no-store'},1,10000)
+  fetchRetry(API_URL+'/save_profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),cache:'no-store'},1,8000)
   .then(r=>r.json()).then(res=>{if(res.status==='success')tg.showAlert('✅ Анкета сохранена!');else tg.showAlert('❌ Ошибка: '+res.message)})
   .catch(()=>tg.showAlert('❌ Ошибка сети'));
 }
@@ -654,10 +654,10 @@ function startSwiping(first=false){
   if(c)url+='&city='+encodeURIComponent(c);
   if(a)url+='&age='+encodeURIComponent(a);
   if(g&&g!=='Все равно')url+='&gender='+encodeURIComponent(g);
-  fetchRetry(url,{cache:'no-store'},2,9000).then(r=>r.json()).then(pr=>{
+  fetchRetry(url,{cache:'no-store'},1,7000).then(r=>r.json()).then(pr=>{
     profilesList=profilesList.concat(pr);isFetching=false;
     if(profilesList.length)showNext();else document.getElementById('current-profile-card').innerHTML='<div class="empty-state" style="height:280px"><h2>пусто</h2><p style="color:var(--muted)">Анкеты кончились</p></div>';
-  }).catch(()=>{isFetching=false;document.getElementById('current-profile-card').innerHTML='<h2 style="text-align:center;color:var(--red);padding:20px">Ошибка сети</h2>'});
+  }).catch(()=>{isFetching=false;document.getElementById('current-profile-card').innerHTML='<h2 style="text-align:center;color:var(--red);padding:20px">Ошибка сети — проверь логи Амверы</h2>'});
 }
 function showNext(){
   if(!document.getElementById('screen-feed').classList.contains('active')&&document.getElementById('feed-profiles').style.display==='none'){
@@ -678,7 +678,7 @@ function swipeAction(act){
   const tid=currentProfile.user_id;
   if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');
   document.getElementById('btn-skip').style.opacity='.5';document.getElementById('btn-like').style.opacity='.5';
-  fetchRetry(API_URL+'/swipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:MY_USER_ID,target_id:tid,action:act}),cache:'no-store'},1,8000)
+  fetchRetry(API_URL+'/swipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:MY_USER_ID,target_id:tid,action:act}),cache:'no-store'},1,6000)
   .then(()=>{document.getElementById('btn-skip').style.opacity='1';document.getElementById('btn-like').style.opacity='1';showNext()})
   .catch(()=>{document.getElementById('btn-skip').style.opacity='1';document.getElementById('btn-like').style.opacity='1';isSwiping=false;tg.showAlert('Ошибка сети')});
 }
@@ -704,38 +704,53 @@ function renderMatches(likes,matches){
 function loadMatches(){
   if(!MY_USER_ID)return;
   try{const c=localStorage.getItem(MATCHES_CACHE_KEY);if(c){const d=JSON.parse(c);renderMatches(d.likes||[],d.matches||[])}}catch(e){}
-  fetchRetry(API_URL+'/get_likes_me?user_id='+MY_USER_ID,{cache:'no-store'},2,8000).then(r=>r.json()).then(likes=>{
-    return fetchRetry(API_URL+'/get_matches?user_id='+MY_USER_ID,{cache:'no-store'},2,8000).then(r=>r.json()).then(matches=>{
+  fetchRetry(API_URL+'/get_likes_me?user_id='+MY_USER_ID,{cache:'no-store'},1,5000).then(r=>r.json()).then(likes=>{
+    return fetchRetry(API_URL+'/get_matches?user_id='+MY_USER_ID,{cache:'no-store'},1,5000).then(r=>r.json()).then(matches=>{
       localStorage.setItem(MATCHES_CACHE_KEY,JSON.stringify({likes,matches}));renderMatches(likes,matches);
     });
   }).catch(()=>{});
 }
 function actMatch(tid,act){
   if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');
-  fetchRetry(API_URL+'/swipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:MY_USER_ID,target_id:tid,action:act}),cache:'no-store'},1,8000)
+  fetchRetry(API_URL+'/swipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:MY_USER_ID,target_id:tid,action:act}),cache:'no-store'},1,6000)
   .then(()=>loadMatches()).catch(e=>tg.showAlert('Ошибка: '+e.message));
 }
 
+// ДИМА ВСЕГДА ЛОКАЛЬНО
+function getDimaChat(){
+  let lastMsg='Напиши мне, че надо',unread=0;
+  try{
+    const c=localStorage.getItem(CHATS_CACHE_KEY);
+    if(c){
+      const arr=JSON.parse(c);
+      const found=arr.find(x=>x.user_id===DIMA_ID);
+      if(found){lastMsg=found.last_message||lastMsg;unread=found.unread||0}
+    }
+  }catch(e){}
+  return {user_id:DIMA_ID,name:'ДИМА',photoMain:'DIMA_AVATAR',last_message:lastMsg,unread};
+}
+
 function renderChats(ch){
+  if(!ch.some(x=>x.user_id===DIMA_ID))ch=[getDimaChat(),...ch];
+  else ch=ch.map(x=>x.user_id===DIMA_ID?{...x,name:'ДИМА'}:x);
   let u=0;
-  if(ch.length){
-    document.getElementById('empty-chats').style.display='none';
-    document.getElementById('chats-list').innerHTML=ch.map(c=>{
-      u+=c.unread||0;
-      const style=c.user_id===DIMA_ID?`background-image:url('${DIMA_AVATAR_URL}');background-size:cover;border-color:var(--red)`:`background-image:url('${c.photoMain||''}')`;
-      const badge=c.unread>0?`<span style="color:#fff;background:var(--red);border-radius:10px;padding:1px 6px;font-size:10px;margin-left:5px">${c.unread}</span>`:'';
-      return `<div class="mini-profile" onclick="openChat(${c.user_id},'${esc(c.name).replace(/'/g,"\\'")}','${c.user_id===DIMA_ID?'DIMA':c.photoMain||''}')"><div class="mini-photo" style="${style}"></div><div class="mini-info"><div class="mini-name">${esc(c.name)} ${badge}</div><div class="mini-sub">${c.last_message?esc(c.last_message):'Нет сообщений'}</div></div></div>`;
-    }).join('');
-  }else{
-    document.getElementById('empty-chats').style.display='flex';
-    document.getElementById('chats-list').innerHTML='';
-  }
+  document.getElementById('empty-chats').style.display='none';
+  document.getElementById('chats-list').innerHTML=ch.map(c=>{
+    u+=c.unread||0;
+    const style=c.user_id===DIMA_ID?`background-image:url('${DIMA_AVATAR_URL}');background-size:cover;border-color:var(--red)`:`background-image:url('${c.photoMain||''}')`;
+    const badge=c.unread>0?`<span style="color:#fff;background:var(--red);border-radius:10px;padding:1px 6px;font-size:10px;margin-left:5px">${c.unread}</span>`:'';
+    return `<div class="mini-profile" onclick="openChat(${c.user_id},'${esc(c.name).replace(/'/g,"\\'")}','${c.user_id===DIMA_ID?'DIMA':c.photoMain||''}')"><div class="mini-photo" style="${style}"></div><div class="mini-info"><div class="mini-name">${esc(c.name)} ${badge}</div><div class="mini-sub">${c.last_message?esc(c.last_message):'Нет сообщений'}</div></div></div>`;
+  }).join('');
   setBadge('chats-badge',u);
 }
 function loadChats(){
   if(!MY_USER_ID)return;
-  try{const c=localStorage.getItem(CHATS_CACHE_KEY);if(c)renderChats(JSON.parse(c))}catch(e){}
-  fetchRetry(API_URL+'/get_chats?user_id='+MY_USER_ID,{cache:'no-store'},2,8000).then(r=>r.json()).then(ch=>{
+  // сразу рисуем Диму и кэш
+  let cached=[];
+  try{const c=localStorage.getItem(CHATS_CACHE_KEY);if(c)cached=JSON.parse(c)}catch(e){}
+  renderChats(cached);
+
+  fetchRetry(API_URL+'/get_chats?user_id='+MY_USER_ID,{cache:'no-store'},1,5000).then(r=>r.json()).then(ch=>{
     localStorage.setItem(CHATS_CACHE_KEY,JSON.stringify(ch));renderChats(ch);
   }).catch(()=>{});
 }
@@ -764,7 +779,7 @@ function closeChatView(){
 }
 function loadMsgs(){
   if(!currentChatTargetId||isLoadingMsgs)return;isLoadingMsgs=true;
-  fetchRetry(API_URL+'/get_messages?user_id='+MY_USER_ID+'&target_id='+currentChatTargetId,{cache:'no-store'},1,7000)
+  fetchRetry(API_URL+'/get_messages?user_id='+MY_USER_ID+'&target_id='+currentChatTargetId,{cache:'no-store'},1,5000)
   .then(r=>r.json()).then(msgs=>{
     isLoadingMsgs=false;
     const box=document.getElementById('chat-messages');
@@ -788,12 +803,12 @@ function sendMessage(){
   tmp.className='msg-row my';tmp.dataset.msgid='t'+Date.now();tmp.dataset.optimistic='true';
   tmp.innerHTML=`<div class="msg-bubble">${esc(txt)}</div>`;
   box.appendChild(tmp);box.scrollTop=box.scrollHeight;
-  fetchRetry(API_URL+'/send_message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sender_id:MY_USER_ID,receiver_id:currentChatTargetId,text:txt})},1,8000)
+  fetchRetry(API_URL+'/send_message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sender_id:MY_USER_ID,receiver_id:currentChatTargetId,text:txt})},1,6000)
   .then(()=>loadMsgs()).catch(()=>{tmp.remove();tg.showAlert('Ошибка отправки')});
 }
 function checkTG(){
   if(!currentChatTargetId||currentChatTargetId===DIMA_ID)return;
-  fetchRetry(API_URL+'/check_tg_exchange?my_id='+MY_USER_ID+'&target_id='+currentChatTargetId,{cache:'no-store'},1,5000)
+  fetchRetry(API_URL+'/check_tg_exchange?my_id='+MY_USER_ID+'&target_id='+currentChatTargetId,{cache:'no-store'},1,4000)
   .then(r=>r.json()).then(d=>{
     const b=document.getElementById('btn-exchange');
     if(d.status===2){b.style.background='var(--cyan)';b.style.color='#0d1017';b.style.borderColor='var(--cyan)';b.innerText=d.username?'@'+d.username:'НЕТ ТГ'}
@@ -805,7 +820,7 @@ function checkTG(){
 }
 function exchangeTG(){
   if(!currentChatTargetId||currentChatTargetId===DIMA_ID)return;
-  fetchRetry(API_URL+'/exchange_tg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({my_id:MY_USER_ID,target_id:currentChatTargetId})},1,8000)
+  fetchRetry(API_URL+'/exchange_tg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({my_id:MY_USER_ID,target_id:currentChatTargetId})},1,6000)
   .then(r=>r.json()).then(d=>{checkTG();if(d.status===2)tg.showAlert('Вы обменялись ТГ!')}).catch(()=>{});
 }
 setInterval(()=>{if(currentChatTargetId)checkTG()},4000);
