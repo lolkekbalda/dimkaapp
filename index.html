@@ -552,4 +552,822 @@
             if (el) {
                 let url = '';
                 if (el.dataset.photoUrl) url = el.dataset.photoUrl;
-                else if (el.style.backgroundImage)
+                else if (el.style.backgroundImage) {
+                    const m = el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+                    if (m) url = m[1];
+                }
+                if (url) { e.stopPropagation(); openLightbox(url); }
+            }
+        });
+
+        // --- ОБРЕЗКА ФОТО ---
+        let cropState = { img: null, type: null, zoom: 1, offsetX: 0, offsetY: 0 };
+        let cropDrag = { active: false, x: 0, y: 0 };
+
+        function onPhotoSelected(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            event.target.value = '';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    cropState = { img, type, zoom: 1, offsetX: 0, offsetY: 0 };
+                    document.getElementById('crop-zoom').value = 1;
+                    document.getElementById('crop-x').value = 0;
+                    document.getElementById('crop-y').value = 0;
+                    syncCropSliders();
+                    drawCropPreview();
+                    document.getElementById('crop-modal').classList.add('active');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clampCropOffsets() {
+            if (!cropState.img) return;
+            const W = 600, H = 600;
+            const img = cropState.img;
+            const baseScale = Math.max(W / img.width, H / img.height);
+            const scale = baseScale * cropState.zoom;
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const maxX = Math.max(0, (drawW - W) / 2);
+            const maxY = Math.max(0, (drawH - H) / 2);
+            cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+            cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+
+            const sx = document.getElementById('crop-x');
+            const sy = document.getElementById('crop-y');
+            sx.min = -maxX; sx.max = maxX;
+            sy.min = -maxY; sy.max = maxY;
+            if (+sx.value < -maxX) sx.value = -maxX;
+            if (+sx.value > maxX) sx.value = maxX;
+            if (+sy.value < -maxY) sy.value = -maxY;
+            if (+sy.value > maxY) sy.value = maxY;
+        }
+
+        function syncCropSliders() {
+            document.getElementById('crop-x').value = cropState.offsetX;
+            document.getElementById('crop-y').value = cropState.offsetY;
+        }
+
+        function drawCropPreview() {
+            const canvas = document.getElementById('crop-canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 600, H = 600;
+            ctx.clearRect(0, 0, W, H);
+            if (!cropState.img) return;
+            const img = cropState.img;
+            const baseScale = Math.max(W / img.width, H / img.height);
+            const scale = baseScale * cropState.zoom;
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const x = (W - drawW) / 2 + cropState.offsetX;
+            const y = (H - drawH) / 2 + cropState.offsetY;
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, W, H);
+            ctx.drawImage(img, x, y, drawW, drawH);
+        }
+
+        function updateCropFromSliders() {
+            cropState.zoom = parseFloat(document.getElementById('crop-zoom').value);
+            cropState.offsetX = parseFloat(document.getElementById('crop-x').value);
+            cropState.offsetY = parseFloat(document.getElementById('crop-y').value);
+            clampCropOffsets();
+            drawCropPreview();
+        }
+
+        function applyCrop() {
+            const canvas = document.getElementById('crop-canvas');
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            if (cropState.type === 'main') userProfile.photoMain = dataUrl;
+            else if (cropState.type === 'p1') userProfile.photo1 = dataUrl;
+            else if (cropState.type === 'p2') userProfile.photo2 = dataUrl;
+            else if (cropState.type === 'p3') userProfile.photo3 = dataUrl;
+            updatePhotoUI();
+            saveToStorage();
+            closeCropModal();
+        }
+
+        function closeCropModal() {
+            document.getElementById('crop-modal').classList.remove('active');
+            cropState.img = null;
+        }
+
+        // Drag на канвасе обрезки
+        const cropCanvas = document.getElementById('crop-canvas');
+        cropCanvas.addEventListener('pointerdown', e => {
+            if (!cropState.img) return;
+            cropDrag.active = true;
+            cropDrag.x = e.clientX;
+            cropDrag.y = e.clientY;
+            cropCanvas.setPointerCapture(e.pointerId);
+        });
+        cropCanvas.addEventListener('pointermove', e => {
+            if (!cropDrag.active) return;
+            const scale = 600 / cropCanvas.clientWidth;
+            const dx = (e.clientX - cropDrag.x) * scale;
+            const dy = (e.clientY - cropDrag.y) * scale;
+            cropDrag.x = e.clientX;
+            cropDrag.y = e.clientY;
+            cropState.offsetX += dx;
+            cropState.offsetY += dy;
+            clampCropOffsets();
+            syncCropSliders();
+            drawCropPreview();
+        });
+        cropCanvas.addEventListener('pointerup', () => { cropDrag.active = false; });
+        cropCanvas.addEventListener('pointercancel', () => { cropDrag.active = false; });
+
+        document.getElementById('crop-zoom').addEventListener('input', updateCropFromSliders);
+        document.getElementById('crop-x').addEventListener('input', updateCropFromSliders);
+        document.getElementById('crop-y').addEventListener('input', updateCropFromSliders);
+
+        // --- ПОЛНАЯ АНКЕТА ---
+        function buildPhotosHtml(p) {
+            if (!p) return '';
+            let photosHtml = '';
+            const mainPhotoUrl = p.photoMain ? p.photoMain : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400&auto=format&fit=crop';
+            photosHtml += `<div class="photo-grid-main zoomable-photo" style="background-image: url('${mainPhotoUrl}')"></div>`;
+            const p1 = p.photo1, p2 = p.photo2, p3 = p.photo3;
+            if (p1 || p2 || p3) {
+                photosHtml += `<div class="extra-photos-grid">`;
+                if (p1) photosHtml += `<div class="extra-photo-item extra-photo-full zoomable-photo" style="background-image: url('${p1}')"></div>`;
+                if (p2 || p3) {
+                    photosHtml += `<div class="extra-photo-row">`;
+                    if (p2) photosHtml += `<div class="extra-photo-item extra-photo-half zoomable-photo" style="background-image: url('${p2}')"></div>`;
+                    if (p3) photosHtml += `<div class="extra-photo-item extra-photo-half zoomable-photo" style="background-image: url('${p3}')"></div>`;
+                    photosHtml += `</div>`;
+                }
+                photosHtml += `</div>`;
+            }
+            return photosHtml;
+        }
+
+        function openUserProfile(userId) {
+            if (!userId) return;
+            if (userId === DIMA_ID) {
+                document.getElementById('modal-profile-title').innerText = 'ДИМА';
+                document.getElementById('modal-profile-body').innerHTML = `
+                    <div style="text-align:center;">
+                        <div style="width:96px;height:96px;border-radius:20px;margin:0 auto 14px;background-image:url('${DIMA_AVATAR_URL}');background-size:cover;border:1px solid var(--accent-red);"></div>
+                        <div class="view-name">ДИМА</div>
+                        <div class="view-sub">Токсичный ИИ-друг</div>
+                        <div class="view-qa"><div class="view-q">Кто это</div><div class="view-a">Фембой-омежка, который вклинивается в чаты и подкалывает.</div></div>
+                        <div class="view-qa view-note"><div class="view-q">//СОВЕТ</div><div class="view-a">Напиши ему в личном чате — он ответит в своём стиле.</div></div>
+                    </div>`;
+                document.getElementById('profile-modal').classList.add('active');
+                return;
+            }
+            fetchWithRetry(API_URL + '/get_profile_by_id?user_id=' + userId, { cache: 'no-store' }, 2, 7000)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success' && data.profile) {
+                    renderProfileModal(data.profile);
+                } else {
+                    tg.showAlert('Анкета не найдена');
+                }
+            })
+            .catch(() => tg.showAlert('Не удалось загрузить анкету'));
+        }
+
+        function renderProfileModal(p) {
+            document.getElementById('modal-profile-title').innerText = 'АНКЕТА';
+            document.getElementById('modal-profile-body').innerHTML = `
+                <div class="profile-view" style="box-shadow:none;border:none;padding:0;margin-bottom:0;background:transparent;">
+                    ${buildPhotosHtml(p)}
+                    <div class="view-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
+                    <div class="view-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
+                    <div class="view-qa"><div class="view-q">Ты тварь дрожащая или право имеющая?</div><div class="view-a">${escapeHtml(p.q1)}</div></div>
+                    <div class="view-qa"><div class="view-q">За что тебе пожал бы руку сам Путин?</div><div class="view-a">${escapeHtml(p.q2)}</div></div>
+                    <div class="view-qa view-note"><div class="view-q">//ПРИМЕЧАНИЕ</div><div class="view-a">${escapeHtml(p.note)}</div></div>
+                </div>`;
+            document.getElementById('profile-modal').classList.add('active');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.remove('active');
+        }
+
+        // --- СТАРТ ПРИЛОЖЕНИЯ ---
+        window.onload = function() {
+            let localProfile = null;
+            try {
+                const saved = localStorage.getItem(PROFILE_KEY);
+                if (saved) { 
+                    localProfile = JSON.parse(saved); 
+                    userProfile = localProfile;
+                    loadProfileData(); 
+                    updatePhotoUI(); 
+                    fillOnboardingInputs();
+                }
+            } catch(e) {}
+
+            // Сразу открываем приложение по локальным данным
+            setTimeout(() => {
+                document.getElementById('splash-screen').style.opacity = '0';
+                setTimeout(() => { 
+                    document.getElementById('splash-screen').style.display = 'none'; 
+                    const welcomeShown = localStorage.getItem(WELCOME_KEY);
+                    if (!welcomeShown) {
+                        document.getElementById('welcome-modal').style.display = 'flex'; 
+                    } else if (!localProfile) {
+                        switchTab('onboarding'); 
+                        fillOnboardingInputs();
+                    } else {
+                        switchTab('feed', document.querySelectorAll('.nav-item')[0]);
+                        checkBadge(); 
+                    }
+                }, 350);
+            }, 600);
+
+            // Фоновая синхронизация профиля
+            fetchWithRetry(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, { cache: 'no-store' }, 2, 7000)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success' && data.profile) {
+                    userProfile = data.profile;
+                    saveToStorage();
+                    loadProfileData(); 
+                    updatePhotoUI();
+                    fillOnboardingInputs();
+                    if (!localProfile && localStorage.getItem(WELCOME_KEY)) {
+                        switchTab('feed', document.querySelectorAll('.nav-item')[0]);
+                        checkBadge();
+                    }
+                }
+            })
+            .catch(() => {});
+
+            pingOnline();
+            setInterval(pingOnline, 25000);
+            setInterval(checkChatsBadge, 15000);
+        }
+
+        function fillOnboardingInputs() {
+            if (userProfile.name && userProfile.name !== 'Аноним') document.getElementById('onb-name').value = userProfile.name;
+            if (userProfile.age && userProfile.age !== '?') document.getElementById('onb-age').value = userProfile.age;
+            if (userProfile.gender) document.getElementById('onb-gender').value = userProfile.gender;
+            if (userProfile.city && userProfile.city !== 'Город') document.getElementById('onb-city').value = userProfile.city;
+            if (userProfile.tg_username) document.getElementById('onb-tg').value = userProfile.tg_username;
+            if (userProfile.q1 && userProfile.q1 !== 'Не ответил') document.getElementById('onb-q1').value = userProfile.q1;
+            if (userProfile.q2 && userProfile.q2 !== 'Не ответил') document.getElementById('onb-q2').value = userProfile.q2;
+            if (userProfile.note && userProfile.note !== 'Нет заметки') document.getElementById('onb-note').value = userProfile.note;
+        }
+
+        function finishWelcome() { 
+            localStorage.setItem(WELCOME_KEY, 'true');
+            document.getElementById('welcome-modal').style.display = 'none'; 
+            if (localStorage.getItem(PROFILE_KEY)) {
+                switchTab('feed', document.querySelectorAll('.nav-item')[0]);
+            } else {
+                switchTab('onboarding'); 
+                fillOnboardingInputs();
+            }
+        }
+
+        function saveToStorage() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile)); } catch(e) {} }
+
+        function updateMatchesBadge(count) {
+            const badge = document.getElementById('matches-badge');
+            if (badge) {
+                if (count > 0) { badge.innerText = count > 9 ? '9+' : count; badge.style.display = 'block'; }
+                else { badge.style.display = 'none'; }
+            }
+        }
+
+        function updateChatsBadge(count) {
+            const badge = document.getElementById('chats-badge');
+            if (badge) {
+                if (count > 0) { badge.innerText = count > 9 ? '9+' : count; badge.style.display = 'block'; }
+                else { badge.style.display = 'none'; }
+            }
+        }
+
+        function checkBadge() {
+            if (!MY_USER_ID) return;
+            fetchWithRetry(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' }, 1, 6000)
+            .then(r => r.json()).then(likes => updateMatchesBadge(likes.length)).catch(() => {});
+            checkChatsBadge();
+        }
+
+        function checkChatsBadge() {
+            if (!MY_USER_ID) return;
+            fetchWithRetry(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' }, 1, 6000)
+            .then(r => r.json()).then(chats => {
+                let unread = 0;
+                chats.forEach(c => unread += c.unread);
+                updateChatsBadge(unread);
+            }).catch(() => {});
+        }
+
+        function updatePhotoUI() {
+            if (userProfile.photoMain) {
+                document.getElementById('onb-main-photo-box').style.backgroundImage = `url(${userProfile.photoMain})`; document.getElementById('onb-main-photo-box').innerText = '';
+                document.getElementById('edit-main-photo-box').style.backgroundImage = `url(${userProfile.photoMain})`; document.getElementById('edit-main-photo-box').innerText = '';
+                document.getElementById('v-photo-main').style.backgroundImage = `url(${userProfile.photoMain})`;
+            }
+            if (userProfile.photo1) {
+                document.getElementById('onb-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('onb-photo-1-box').innerText = '';
+                document.getElementById('edit-photo-1-box').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('edit-photo-1-box').innerText = '';
+                document.getElementById('v-photo-1').style.backgroundImage = `url(${userProfile.photo1})`; document.getElementById('v-photo-1').style.display = 'block';
+            }
+            if (userProfile.photo2) {
+                document.getElementById('onb-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('onb-photo-2-box').innerText = '';
+                document.getElementById('edit-photo-2-box').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('edit-photo-2-box').innerText = '';
+                document.getElementById('v-photo-2').style.backgroundImage = `url(${userProfile.photo2})`; document.getElementById('v-photo-2').style.display = 'block';
+            }
+            if (userProfile.photo3) {
+                document.getElementById('onb-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('onb-photo-3-box').innerText = '';
+                document.getElementById('edit-photo-3-box').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('edit-photo-3-box').innerText = '';
+                document.getElementById('v-photo-3').style.backgroundImage = `url(${userProfile.photo3})`; document.getElementById('v-photo-3').style.display = 'block';
+            }
+            const extra = document.getElementById('v-extra-photos');
+            if (userProfile.photo1 || userProfile.photo2 || userProfile.photo3) extra.style.display = 'flex';
+            else extra.style.display = 'none';
+        }
+
+        function sendDataToBot() {
+            const dataToSend = { 
+                user_id: MY_USER_ID, name: userProfile.name, age: userProfile.age, gender: userProfile.gender, 
+                city: userProfile.city, q1: userProfile.q1, q2: userProfile.q2, note: userProfile.note,
+                photoMain: userProfile.photoMain, photo1: userProfile.photo1, photo2: userProfile.photo2, photo3: userProfile.photo3,
+                tg_username: userProfile.tg_username
+            };
+            fetchWithRetry(API_URL + '/save_profile', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(dataToSend),
+                cache: 'no-store'
+            }, 1, 10000)
+            .then(res => res.json()).then(data => { 
+                if (data.status === 'success') tg.showAlert("✅ Анкета сохранена!"); 
+                else tg.showAlert("❌ Ошибка: " + data.message); 
+            }).catch(() => tg.showAlert("❌ Ошибка сети."));
+        }
+
+        function saveOnboarding() {
+            userProfile.name = document.getElementById('onb-name').value || 'Аноним';
+            userProfile.age = document.getElementById('onb-age').value || '?';
+            userProfile.gender = document.getElementById('onb-gender').value;
+            userProfile.city = document.getElementById('onb-city').value || 'Город';
+            userProfile.tg_username = document.getElementById('onb-tg').value.replace('@','').trim();
+            userProfile.q1 = document.getElementById('onb-q1').value || 'Не ответил';
+            userProfile.q2 = document.getElementById('onb-q2').value || 'Не ответил';
+            userProfile.note = document.getElementById('onb-note').value || 'Нет заметки';
+            saveToStorage(); loadProfileData(); sendDataToBot();
+            switchTab('profile', document.querySelectorAll('.nav-item')[3]);
+        }
+
+        function loadProfileData() {
+            document.getElementById('v-name').innerText = userProfile.name + ", " + userProfile.age;
+            document.getElementById('v-sub').innerText = userProfile.gender + " • " + userProfile.city;
+            document.getElementById('v-q1').innerText = userProfile.q1;
+            document.getElementById('v-q2').innerText = userProfile.q2;
+            document.getElementById('v-note').innerText = userProfile.note;
+        }
+
+        function enableEditMode() {
+            document.getElementById('edit-name').value = userProfile.name;
+            document.getElementById('edit-age').value = userProfile.age;
+            document.getElementById('edit-gender').value = userProfile.gender;
+            document.getElementById('edit-city').value = userProfile.city;
+            document.getElementById('edit-tg').value = userProfile.tg_username || '';
+            document.getElementById('edit-q1').value = userProfile.q1;
+            document.getElementById('edit-q2').value = userProfile.q2;
+            document.getElementById('edit-note').value = userProfile.note;
+            document.getElementById('profile-view-mode').style.display = 'none';
+            document.getElementById('profile-edit-mode').style.display = 'block';
+        }
+
+        function cancelEditMode() {
+            document.getElementById('profile-edit-mode').style.display = 'none';
+            document.getElementById('profile-view-mode').style.display = 'block';
+        }
+
+        function saveEditedProfile() {
+            userProfile.name = document.getElementById('edit-name').value || 'Аноним';
+            userProfile.age = document.getElementById('edit-age').value || '?';
+            userProfile.gender = document.getElementById('edit-gender').value;
+            userProfile.city = document.getElementById('edit-city').value || 'Город';
+            userProfile.tg_username = document.getElementById('edit-tg').value.replace('@','').trim();
+            userProfile.q1 = document.getElementById('edit-q1').value || 'Не ответил';
+            userProfile.q2 = document.getElementById('edit-q2').value || 'Не ответил';
+            userProfile.note = document.getElementById('edit-note').value || 'Нет заметки';
+            saveToStorage(); loadProfileData(); sendDataToBot(); cancelEditMode();
+        }
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + tabId).classList.add('active');
+            if (tabId !== 'onboarding' && tabId !== 'chat-view') {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                if(element) element.classList.add('active');
+            }
+            checkBadge();
+            if (tabId === 'matches') loadMatches();
+            if (tabId === 'chats') loadChats();
+        }
+
+        function startSwiping(isFirstLoad = false) {
+            if (isFetchingProfiles) return;
+            isFetchingProfiles = true;
+
+            if (isFirstLoad) {
+                document.getElementById('feed-start').style.display = 'none';
+                document.getElementById('feed-profiles').style.display = 'block';
+                if (!document.getElementById('current-profile-card').innerHTML.trim()) {
+                    document.getElementById('current-profile-card').innerHTML = '<div style="height: 400px;"></div>';
+                }
+            }
+
+            let url = API_URL + '/get_profiles?user_id=' + MY_USER_ID;
+            const fCity = document.getElementById('f-city').value;
+            const fAge = document.getElementById('f-age').value;
+            const fGender = document.getElementById('f-gender').value; 
+            
+            if (fCity) url += '&city=' + encodeURIComponent(fCity);
+            if (fAge) url += '&age=' + encodeURIComponent(fAge);
+            if (fGender && fGender !== 'Все равно') url += '&gender=' + encodeURIComponent(fGender);
+
+            fetchWithRetry(url, { cache: 'no-store' }, 2, 9000)
+            .then(response => response.json())
+            .then(profiles => {
+                profilesList = profilesList.concat(profiles);
+                isFetchingProfiles = false;
+                if (profilesList.length > 0) {
+                    showNextProfile();
+                } else {
+                    document.getElementById('current-profile-card').innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: var(--text-muted); margin-top: 10px;">Анкеты кончились.</p></div>';
+                }
+            })
+            .catch(() => {
+                isFetchingProfiles = false;
+                document.getElementById('current-profile-card').innerHTML = '<h2 style="text-align:center; color: var(--accent-red); padding:20px;">Ошибка сети</h2>';
+            });
+        }
+
+        function showNextProfile() {
+            if (!document.getElementById('screen-feed').classList.contains('active') && document.getElementById('feed-profiles').style.display === 'none') {
+                document.getElementById('feed-start').style.display = 'none';
+                document.getElementById('feed-profiles').style.display = 'block';
+            }
+
+            if (profilesList.length <= 2 && !isFetchingProfiles) {
+                startSwiping(false); 
+            }
+
+            const cardContainer = document.getElementById('current-profile-card');
+            if (profilesList.length === 0) {
+                if (currentProfile === null) {
+                    cardContainer.innerHTML = '<div class="empty-state" style="height: 300px;"><h2>пусто</h2><p style="font-weight: bold; color: var(--text-muted); margin-top: 10px;">Анкеты кончились.</p></div>';
+                    return;
+                }
+                startSwiping(true);
+                return;
+            }
+            
+            currentProfile = profilesList.shift();
+            const photosHtml = buildPhotosHtml(currentProfile);
+
+            cardContainer.innerHTML = `
+                <div class="profile-view">
+                    ${photosHtml}
+                    <div class="view-name">${escapeHtml(currentProfile.name)}, ${escapeHtml(currentProfile.age)}</div>
+                    <div class="view-sub">${escapeHtml(currentProfile.gender)} • ${escapeHtml(currentProfile.city)}</div>
+                    <div class="view-qa"><div class="view-q">Ты тварь дрожащая или право имеющая?</div><div class="view-a">${escapeHtml(currentProfile.q1)}</div></div>
+                    <div class="view-qa"><div class="view-q">За что тебе пожал бы руку сам Путин?</div><div class="view-a">${escapeHtml(currentProfile.q2)}</div></div>
+                    <div class="view-qa view-note"><div class="view-q">//ПРИМЕЧАНИЕ</div><div class="view-a">${escapeHtml(currentProfile.note)}</div></div>
+                </div>
+            `;
+            isSwiping = false; 
+        }
+
+        function swipeAction(action) {
+            if (!currentProfile) return;
+            const targetId = currentProfile.user_id;
+            if (isSwiping) return; 
+            isSwiping = true;
+
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            
+            document.getElementById('btn-skip').style.opacity = '0.5';
+            document.getElementById('btn-like').style.opacity = '0.5';
+
+            fetchWithRetry(API_URL + '/swipe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
+                cache: 'no-store'
+            }, 1, 8000)
+            .then(() => {
+                document.getElementById('btn-skip').style.opacity = '1';
+                document.getElementById('btn-like').style.opacity = '1';
+                showNextProfile();
+            })
+            .catch(() => {
+                document.getElementById('btn-skip').style.opacity = '1';
+                document.getElementById('btn-like').style.opacity = '1';
+                isSwiping = false;
+                tg.showAlert("Ошибка сети при лайке.");
+            });
+        }
+
+        function escapeHtml(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        // --- МЭТЧИ С КЭШЕМ ---
+        function renderMatchesData(likes, matches) {
+            const likesBlock = document.getElementById('likes-me-block');
+            document.getElementById('likes-count').innerText = likes.length;
+            updateMatchesBadge(likes.length);
+
+            if (likes.length > 0) {
+                likesBlock.style.display = 'block';
+                document.getElementById('likes-me-list').innerHTML = likes.map(p => `
+                    <div class="mini-profile" onclick="openUserProfile(${p.user_id})">
+                        <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
+                        <div class="mini-info">
+                            <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
+                            <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
+                        </div>
+                        <div class="mini-actions">
+                            <button class="mini-btn skip" onclick="event.stopPropagation(); actFromMatches(${p.user_id}, 'skip')">✖</button>
+                            <button class="mini-btn like" onclick="event.stopPropagation(); actFromMatches(${p.user_id}, 'like')">✓</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                likesBlock.style.display = 'none';
+            }
+
+            const mutualBlock = document.getElementById('mutual-block');
+            document.getElementById('mutual-count').innerText = matches.length;
+            if (matches.length > 0) {
+                mutualBlock.style.display = 'block';
+                document.getElementById('mutual-list').innerHTML = matches.map(p => `
+                    <div class="mini-profile" onclick="openUserProfile(${p.user_id})">
+                        <div class="mini-photo" style="background-image: url('${p.photoMain || ''}')"></div>
+                        <div class="mini-info">
+                            <div class="mini-name">${escapeHtml(p.name)}, ${escapeHtml(p.age)}</div>
+                            <div class="mini-sub">${escapeHtml(p.gender)} • ${escapeHtml(p.city)}</div>
+                        </div>
+                        <div class="mini-actions">
+                            <button class="mini-btn write" onclick="event.stopPropagation(); openChat(${p.user_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}', '${p.photoMain || ''}')">НАПИСАТЬ</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                mutualBlock.style.display = 'none';
+            }
+
+            document.getElementById('matches-empty').style.display = (likes.length > 0 || matches.length > 0) ? 'none' : 'flex';
+        }
+
+        function loadMatches() {
+            if (!MY_USER_ID) return;
+
+            // Мгновенно из кэша
+            try {
+                const cached = localStorage.getItem(MATCHES_CACHE_KEY);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    renderMatchesData(parsed.likes || [], parsed.matches || []);
+                }
+            } catch(e) {}
+
+            fetchWithRetry(API_URL + '/get_likes_me?user_id=' + MY_USER_ID, { cache: 'no-store' }, 2, 8000)
+            .then(r => r.json())
+            .then(likes => {
+                return fetchWithRetry(API_URL + '/get_matches?user_id=' + MY_USER_ID, { cache: 'no-store' }, 2, 8000)
+                    .then(r => r.json())
+                    .then(matches => {
+                        localStorage.setItem(MATCHES_CACHE_KEY, JSON.stringify({ likes, matches }));
+                        renderMatchesData(likes, matches);
+                    });
+            })
+            .catch(() => {});
+        }
+
+        function actFromMatches(targetId, action) {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            fetchWithRetry(API_URL + '/swipe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: MY_USER_ID, target_id: targetId, action: action }),
+                cache: 'no-store'
+            }, 1, 8000)
+            .then(r => r.json())
+            .then(() => { loadMatches(); })
+            .catch(e => tg.showAlert("Ошибка: " + e.message));
+        }
+
+        function openFilter() { document.getElementById('filter-modal').classList.add('active'); }
+        function closeFilter() { document.getElementById('filter-modal').classList.remove('active'); }
+        function applyFilter() { closeFilter(); startSwiping(true); }
+
+        // --- ЧАТЫ С КЭШЕМ ---
+        function renderChats(chats) {
+            let totalUnread = 0;
+            if (chats.length > 0) {
+                document.getElementById('empty-chats').style.display = 'none';
+                document.getElementById('chats-list').innerHTML = chats.map(c => {
+                    totalUnread += c.unread;
+                    const avatarStyle = c.user_id === DIMA_ID ? 
+                        `background-image: url('${DIMA_AVATAR_URL}'); background-size: cover; border-color: var(--accent-red);` : 
+                        `background-image: url('${c.photoMain || ''}')`;
+                    
+                    const unreadHtml = c.unread > 0 ? `<span style="color:#fff; background:var(--accent-red); border-radius:10px; padding:1px 6px; font-size:10px; margin-left:5px;">${c.unread}</span>` : '';
+
+                    return `
+                    <div class="mini-profile" onclick="openChat(${c.user_id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', '${c.user_id === DIMA_ID ? 'DIMA' : c.photoMain || ''}')">
+                        <div class="mini-photo" style="${avatarStyle}"></div>
+                        <div class="mini-info">
+                            <div class="mini-name">${escapeHtml(c.name)} ${unreadHtml}</div>
+                            <div class="mini-sub">${c.last_message ? escapeHtml(c.last_message) : 'Нет сообщений'}</div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+            } else {
+                document.getElementById('empty-chats').style.display = 'flex';
+                document.getElementById('chats-list').innerHTML = '';
+            }
+            updateChatsBadge(totalUnread);
+        }
+
+        function loadChats() {
+            if (!MY_USER_ID) return;
+
+            try {
+                const cached = localStorage.getItem(CHATS_CACHE_KEY);
+                if (cached) renderChats(JSON.parse(cached));
+            } catch(e) {}
+
+            fetchWithRetry(API_URL + '/get_chats?user_id=' + MY_USER_ID, { cache: 'no-store' }, 2, 8000)
+            .then(r => r.json())
+            .then(chats => {
+                localStorage.setItem(CHATS_CACHE_KEY, JSON.stringify(chats));
+                renderChats(chats);
+            })
+            .catch(() => {});
+        }
+
+        function openChat(userId, name, photo) {
+            currentChatTargetId = userId;
+            document.getElementById('chat-target-name').innerText = name;
+            
+            const av = document.getElementById('chat-target-avatar');
+            if (userId === DIMA_ID || photo === 'DIMA') {
+                av.style.backgroundImage = `url('${DIMA_AVATAR_URL}')`;
+                av.style.borderColor = 'var(--accent-red)';
+                document.getElementById('tg-exchange-container').style.display = 'none';
+            } else {
+                av.style.backgroundImage = `url('${photo}')`;
+                av.style.borderColor = 'var(--border-color)';
+                document.getElementById('tg-exchange-container').style.display = 'block';
+                checkTGExchangeStatus();
+            }
+
+            document.getElementById('screen-chat-view').style.display = 'flex';
+            document.getElementById('chat-messages').innerHTML = '';
+            loadMessages();
+            
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            chatPollInterval = setInterval(loadMessages, 3500);
+        }
+
+        function closeChatView() {
+            document.getElementById('screen-chat-view').style.display = 'none';
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            currentChatTargetId = null;
+            checkChatsBadge();
+            if (document.getElementById('screen-chats').classList.contains('active')) {
+                loadChats();
+            }
+        }
+
+        function loadMessages() {
+            if (!currentChatTargetId || isLoadingMessages) return;
+            isLoadingMessages = true;
+            fetchWithRetry(API_URL + '/get_messages?user_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' }, 1, 7000)
+            .then(r => r.json())
+            .then(msgs => {
+                isLoadingMessages = false;
+                const box = document.getElementById('chat-messages');
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
+                const hasOptimistic = box.querySelector('[data-optimistic="true"]') !== null;
+                
+                if (!hasOptimistic && box.children.length === msgs.length && msgs.length > 0 && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
+                
+                box.innerHTML = msgs.map(m => {
+                    if (m.sender_id === MY_USER_ID) {
+                        return `
+                        <div class="msg-row my" data-msgid="${m.id}">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    } else if (m.sender_id === DIMA_ID) {
+                        return `
+                        <div class="msg-row dima" data-msgid="${m.id}">
+                            <img class="msg-mini-avatar" src="${DIMA_AVATAR_URL}" alt="Д">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    } else {
+                        return `
+                        <div class="msg-row their" data-msgid="${m.id}">
+                            <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        </div>`;
+                    }
+                }).join('');
+                
+                if (isScrolledToBottom || box.children.length <= 1) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            })
+            .catch(() => { isLoadingMessages = false; });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentChatTargetId) return;
+            input.value = '';
+            
+            const box = document.getElementById('chat-messages');
+            const tempRow = document.createElement('div');
+            tempRow.className = 'msg-row my';
+            tempRow.dataset.msgid = 'temp_' + Date.now();
+            tempRow.dataset.optimistic = 'true';
+            tempRow.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+            box.appendChild(tempRow);
+            box.scrollTop = box.scrollHeight;
+
+            fetchWithRetry(API_URL + '/send_message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: text })
+            }, 1, 8000)
+            .then(r => r.json())
+            .then(() => { loadMessages(); })
+            .catch(() => {
+                tempRow.remove();
+                tg.showAlert("Ошибка отправки сообщения");
+            });
+        }
+
+        function checkTGExchangeStatus() {
+            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
+            fetchWithRetry(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, { cache: 'no-store' }, 1, 5000)
+            .then(r => r.json())
+            .then(data => {
+                const btn = document.getElementById('btn-exchange');
+                if (data.status === 2) {
+                    btn.style.background = 'var(--accent-cyan)';
+                    btn.style.color = '#0d1017';
+                    btn.style.borderColor = 'var(--accent-cyan)';
+                    btn.innerText = (data.username ? '@' + data.username : 'НЕТ ТГ');
+                } else if (data.status === 1) {
+                    if (data.i_clicked) {
+                        btn.style.background = 'var(--bg-input)';
+                        btn.style.color = 'var(--text-muted)';
+                        btn.style.borderColor = 'var(--border-color)';
+                        btn.innerText = 'ЖДИ СУЧКА';
+                    } else {
+                        btn.style.background = 'var(--accent-red)';
+                        btn.style.color = '#fff';
+                        btn.style.borderColor = '#fff';
+                        btn.innerText = 'ОБМЕН ТГ 🔥';
+                    }
+                } else {
+                    btn.style.background = 'var(--bg-input)';
+                    btn.style.color = 'var(--accent-cyan)';
+                    btn.style.borderColor = 'var(--border-color)';
+                    btn.innerText = 'ОБМЕН ТГ';
+                }
+            }).catch(() => {});
+        }
+
+        function exchangeTG() {
+            if (!currentChatTargetId || currentChatTargetId === DIMA_ID) return;
+            fetchWithRetry(API_URL + '/exchange_tg', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ my_id: MY_USER_ID, target_id: currentChatTargetId })
+            }, 1, 8000)
+            .then(r => r.json())
+            .then(data => {
+                checkTGExchangeStatus();
+                if (data.status === 2) tg.showAlert("Вы обменялись ТГ!");
+            })
+            .catch(() => {});
+        }
+        
+        setInterval(() => {
+            if (currentChatTargetId) checkTGExchangeStatus();
+        }, 4000);
+    </script>
+</body>
+</html>
