@@ -6,104 +6,133 @@
 <title>Dimka Dating</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Impact&family=Inter:wght@400;500;600;700;800&display=swap');
-:root{--bg-deep:#0d1017;--bg-card:#161b26;--bg-input:#22293a;--border:#2d364d;--violet:#8b5cf6;--cyan:#2dd4bf;--red:#ff2a55;--glow:rgba(255,42,85,.35);--violet-glow:rgba(139,92,246,.3);--text:#f1f4f9;--muted:#8b95ab;--gray-bubble:#252c3d}
+@import url('https://fonts.googleapis.com/css2?family=Impact&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+:root{
+  --bg:#07080d; --panel:#11131c; --panel2:#171a26; --input:#1d2030;
+  --line:rgba(255,255,255,.09); --mint:#3ee6c4; --coral:#ff5c6c; --amber:#f5b971;
+  --violet:#9b7bff; --ink:#f4f2ee; --muted:#8a92a8; --bubble:#232838;
+  --glow-coral:rgba(255,92,108,.35); --glow-mint:rgba(62,230,196,.25);
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{overflow-x:hidden}
-body{background:var(--bg-deep);color:var(--text);font-family:'Inter',sans-serif;height:100vh;display:flex;flex-direction:column;position:relative;background-image:radial-gradient(circle at 50% 0%,#1d1736 0%,#0d1017 65%)}
-#dust-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.75}
-#splash-screen{position:fixed;inset:0;background:#090b10;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .35s}
-.glitch{font-family:'Impact';font-size:40px;color:var(--red);text-transform:uppercase;letter-spacing:2px;text-shadow:0 0 22px var(--glow)}
-.load-bar{width:55%;height:5px;background:#1c2233;margin-top:25px;border-radius:4px;overflow:hidden}
-.load-bar-in{width:0%;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));animation:load 1.2s forwards}
+body{
+  background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif;
+  height:100vh; display:flex; flex-direction:column; position:relative;
+  background-image:radial-gradient(circle at 20% 0%,#1a1630 0%,transparent 55%),radial-gradient(circle at 90% 20%,#0e2a28 0%,transparent 45%);
+}
+#dust-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.7}
+#splash-screen{position:fixed;inset:0;background:#06070b;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .35s}
+.glitch{font-family:'Impact';font-size:42px;color:var(--coral);text-transform:uppercase;letter-spacing:2px;text-shadow:0 0 24px var(--glow-coral)}
+.load-bar{width:54%;height:4px;background:#1a1c28;margin-top:24px;border-radius:4px;overflow:hidden}
+.load-bar-in{width:0%;height:100%;background:linear-gradient(90deg,var(--violet),var(--mint));animation:load 1.2s forwards}
 @keyframes load{to{width:100%}}
-.modal{position:fixed;inset:0;background:rgba(5,7,12,.85);backdrop-filter:blur(6px);z-index:8000;display:none;justify-content:center;align-items:center;padding:20px}
+.modal{position:fixed;inset:0;background:rgba(4,5,9,.86);backdrop-filter:blur(8px);z-index:8000;display:none;justify-content:center;align-items:center;padding:16px}
 .modal.active{display:flex}
-.modal-content{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%;max-width:360px;box-shadow:0 15px 35px rgba(0,0,0,.6);animation:popIn .25s ease;max-height:88vh;overflow-y:auto}
-.modal-content h2{font-family:'Impact';font-size:24px;color:var(--violet);text-align:center;margin-bottom:14px;text-transform:uppercase}
-#welcome-modal{position:fixed;inset:0;background:rgba(5,7,12,.88);backdrop-filter:blur(8px);z-index:5000;display:none;justify-content:center;align-items:center;padding:20px}
+.modal-content{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:370px;box-shadow:0 20px 50px rgba(0,0,0,.65);animation:popIn .28s cubic-bezier(.22,1,.36,1);max-height:90vh;overflow-y:auto}
+.modal-content h2{font-family:'Impact';font-size:23px;color:var(--violet);text-align:center;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+#welcome-modal{position:fixed;inset:0;background:rgba(4,5,9,.9);backdrop-filter:blur(8px);z-index:5000;display:none;justify-content:center;align-items:center;padding:16px}
 #welcome-modal.show{display:flex}
-.welcome-content{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:26px;text-align:center;max-width:350px}
-.welcome-content h2{font-family:'Impact';font-size:26px;color:var(--cyan);margin-bottom:12px;text-transform:uppercase}
-.welcome-content p{font-size:15px;line-height:1.5;margin-bottom:16px;color:var(--muted)}
-.tg-link{display:inline-block;margin-bottom:16px;color:var(--cyan);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--cyan);font-size:15px}
-@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-.screen{flex:1;display:none;flex-direction:column;padding:16px;padding-bottom:88px;overflow-y:auto;position:relative;z-index:2}
-.screen.active{display:flex;animation:scrIn .22s ease}
-@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.feed-header{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:14px;gap:8px}
-.header-title{font-family:'Impact';font-size:20px;text-transform:uppercase;background:linear-gradient(135deg,#271f4a,#18152e);color:var(--text);padding:8px 16px;border-radius:10px;border-left:4px solid var(--cyan);box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.online-badge{display:flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
-.online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:pulseG 1.8s infinite}
-@keyframes pulseG{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
-.input-group{margin-bottom:12px}
-.input-group label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--cyan);text-transform:uppercase}
-input,textarea,select{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'Inter';font-weight:500;font-size:15px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--violet)}
-.big-btn{background:linear-gradient(135deg,var(--violet),#6d28d9);color:#fff;border:none;border-radius:12px;padding:14px;font-family:'Impact';font-size:19px;width:100%;margin-top:10px;cursor:pointer;box-shadow:0 4px 15px var(--violet-glow);transition:transform .12s}
+.welcome-content{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px 22px;text-align:center;max-width:350px;box-shadow:0 20px 50px rgba(0,0,0,.7);position:relative;overflow:hidden}
+.welcome-content::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--mint),var(--violet),var(--coral))}
+.welcome-content h2{font-family:'Impact';font-size:27px;color:var(--mint);margin-bottom:10px;text-transform:uppercase}
+.welcome-content p{font-size:14.5px;line-height:1.55;margin-bottom:14px;color:var(--muted)}
+.tg-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(62,230,196,.5);font-size:14.5px;padding-bottom:2px}
+@keyframes popIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+.screen{flex:1;display:none;flex-direction:column;padding:14px;padding-bottom:86px;overflow-y:auto;position:relative;z-index:2;width:100%}
+.screen.active{display:flex;animation:scrIn .28s cubic-bezier(.22,1,.36,1)}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.feed-header{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:12px;gap:8px}
+.header-title{font-family:'Impact';font-size:20px;text-transform:uppercase;background:linear-gradient(135deg,#241d46,#151324);color:var(--ink);padding:8px 15px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--mint);box-shadow:0 6px 16px rgba(0,0,0,.35);letter-spacing:.5px}
+.online-badge{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12px;font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace}
+.online-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulseG 1.8s infinite}
+@keyframes pulseG{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.input-group{margin-bottom:11px}
+.input-group label{display:block;font-size:11px;font-weight:800;margin-bottom:5px;color:var(--mint);text-transform:uppercase;letter-spacing:.7px;font-family:'JetBrains Mono',monospace}
+input,textarea,select{width:100%;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--ink);font-family:'Inter';font-weight:500;font-size:15px;outline:none;transition:border-color .2s,background .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--mint);background:#23273a}
+.big-btn{background:linear-gradient(135deg,var(--coral),#d9344a);color:#fff;border:none;border-radius:14px;padding:14px;font-family:'Impact';font-size:19px;width:100%;margin-top:8px;cursor:pointer;box-shadow:0 6px 20px var(--glow-coral);transition:transform .14s cubic-bezier(.22,1,.36,1),filter .2s;letter-spacing:.4px}
 .big-btn:active{transform:scale(.97)}
-.big-btn.sec{background:var(--bg-input);color:var(--text);box-shadow:none;border:1px solid var(--border)}
-.avatar-edit{width:96px;height:96px;border-radius:50%;background:var(--bg-input) center/cover no-repeat;margin:0 auto;display:flex;justify-content:center;align-items:center;color:var(--muted);font-size:30px;border:2px dashed var(--border);cursor:pointer}
-.bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:70px;background:rgba(15,19,28,.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
-.nav-item{color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;cursor:pointer;flex:1}
-.nav-item.active{color:var(--cyan)}
+.big-btn.mint{background:linear-gradient(135deg,var(--mint),#1eb89b);color:#06201b;box-shadow:0 6px 20px var(--glow-mint)}
+.big-btn.sec{background:var(--panel2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.avatar-edit{width:118px;height:118px;border-radius:18px;background:var(--input) center/cover no-repeat;margin:0 auto;display:flex;justify-content:center;align-items:center;color:var(--muted);font-size:34px;border:2px dashed rgba(245,185,113,.65);cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .2s,border-color .2s}
+.avatar-edit:active{transform:scale(.97);border-color:var(--mint)}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:68px;background:rgba(12,14,22,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:110;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;cursor:pointer;flex:1;letter-spacing:.6px;transition:color .2s,transform .15s}
+.nav-item:active{transform:scale(.94)}
+.nav-item.active{color:var(--mint)}
 .nav-ic{position:relative;display:flex;justify-content:center;align-items:center;margin-bottom:3px}
 .nav-item svg{width:22px;height:22px;fill:currentColor}
-.nav-badge{position:absolute;top:-5px;right:-8px;background:var(--red);color:#fff;font-size:10px;font-weight:bold;padding:2px 5px;border-radius:10px;min-width:18px;text-align:center}
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px 10px;text-align:center}
-.empty-state h2{font-size:30px;color:var(--border);text-transform:uppercase;font-family:'Impact';margin-bottom:8px}
-.empty-state p{color:var(--muted);font-size:14px;line-height:1.4}
-.room-screen{position:fixed;inset:0;background:var(--bg-deep);z-index:200;display:flex;flex-direction:column;animation:scrIn .2s ease}
-.room-header{display:flex;align-items:center;padding:10px 14px;background:rgba(15,19,28,.96);border-bottom:1px solid var(--border);height:62px;gap:8px;z-index:10}
-.back-btn{background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;margin-right:4px}
-.room-avatar{width:40px;height:40px;flex-shrink:0;border-radius:10px;background:#1a2030 center/cover no-repeat;border:1px solid var(--border);cursor:pointer}
-.room-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.room-messages{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.msg-row{display:flex;align-items:flex-end;gap:8px;max-width:88%;animation:msgIn .18s ease}
-@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nav-badge{position:absolute;top:-5px;right:-9px;background:var(--coral);color:#fff;font-size:10px;font-weight:bold;padding:2px 5px;border-radius:10px;min-width:18px;text-align:center;box-shadow:0 2px 8px rgba(255,92,108,.5);font-family:'JetBrains Mono',monospace}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:36px 14px;text-align:center}
+.empty-state h2{font-size:28px;color:#2c3348;text-transform:uppercase;font-family:'Impact';margin-bottom:8px}
+.empty-state p{color:var(--muted);font-size:13.5px;line-height:1.5;max-width:260px}
+.room-screen,.chat-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;animation:scrIn .22s ease}
+.room-screen{z-index:250}
+.chat-screen{z-index:300}
+.room-header,.chat-header{display:flex;align-items:center;padding:10px 12px;background:rgba(12,14,22,.96);border-bottom:1px solid var(--line);height:64px;gap:9px;z-index:10;flex-shrink:0}
+.back-btn{background:none;border:none;color:var(--ink);font-size:22px;cursor:pointer;padding:2px 6px;line-height:1}
+.room-avatar,.chat-avatar{width:42px;height:42px;flex-shrink:0;border-radius:12px;background:#1a2030 center/cover no-repeat;border:2px solid rgba(245,185,113,.75);cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.room-title,.chat-title-name{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.chat-title-area{display:flex;flex-direction:column;flex:1;min-width:0;cursor:pointer}
+.room-messages,.chat-messages{flex:1;min-height:0;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg-row{display:flex;align-items:flex-end;gap:8px;max-width:88%;animation:msgIn .2s cubic-bezier(.22,1,.36,1)}
+@keyframes msgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .msg-row.my{align-self:flex-end;flex-direction:row-reverse}
 .msg-row.their,.msg-row.dima{align-self:flex-start}
-.msg-mini-avatar{width:30px;height:30px;border-radius:8px;flex-shrink:0;border:1px solid var(--border);background:#1a2030 center/cover no-repeat;margin-bottom:2px}
-.msg-col{display:flex;flex-direction:column}
-.sender-label{font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px;margin-left:2px}
-.msg-bubble{padding:10px 14px;font-size:15px;line-height:1.4;word-wrap:break-word;border-radius:16px;display:inline-block;max-width:100%;margin-bottom:4px}
-.msg-row.my .msg-bubble{background:var(--red);color:#fff;border-bottom-right-radius:4px;font-weight:500}
-.msg-row.their .msg-bubble{background:var(--gray-bubble);color:var(--text);border-bottom-left-radius:4px}
-.msg-row.dima .msg-bubble{background:var(--gray-bubble);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
-.msg-img{max-width:220px;max-height:260px;border-radius:12px;display:block;margin-bottom:4px;border:1px solid var(--border);cursor:zoom-in}
+.msg-mini-avatar{width:34px;height:34px;border-radius:9px;flex-shrink:0;border:1px solid rgba(255,255,255,.16);background:#1a2030 center/cover no-repeat;margin-bottom:2px}
+.msg-row.dima .msg-mini-avatar{border-color:var(--coral);box-shadow:0 0 10px rgba(255,92,108,.3)}
+.msg-col{display:flex;flex-direction:column;min-width:0}
+.sender-label{font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px;margin-left:2px;font-family:'JetBrains Mono',monospace}
+.msg-bubble{padding:9px 13px;font-size:15px;line-height:1.4;word-wrap:break-word;border-radius:16px;display:inline-block;max-width:100%;margin-bottom:4px}
+.msg-row.my .msg-bubble{background:linear-gradient(135deg,#ff5c6c,#d63b4e);color:#fff;border-bottom-right-radius:4px;font-weight:500}
+.msg-row.their .msg-bubble{background:var(--bubble);color:var(--ink);border-bottom-left-radius:4px;border:1px solid rgba(255,255,255,.05)}
+.msg-row.dima .msg-bubble{background:#1e2233;color:var(--ink);border-bottom-left-radius:4px;border:1px solid rgba(62,230,196,.28)}
+.msg-img{max-width:210px;max-height:240px;border-radius:12px;display:block;margin-bottom:4px;border:2px solid rgba(245,185,113,.5);cursor:zoom-in;object-fit:cover}
+.msg-audio{max-width:220px;width:220px;border-radius:12px;margin-bottom:3px;filter:invert(.92) hue-rotate(180deg) contrast(.95)}
 .msg-actions{display:flex;gap:6px;margin-top:4px}
-.small-btn{background:var(--bg-input);border:1px solid var(--cyan);color:var(--cyan);font-size:11px;font-weight:700;padding:4px 10px;border-radius:14px;cursor:pointer}
-.input-area{padding:10px 14px;background:rgba(15,19,28,.96);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-.input-area input{flex:1;margin-bottom:0;border-radius:22px;padding:11px 18px}
-.send-btn{background:var(--violet);color:#fff;border:none;border-radius:50%;width:44px;height:44px;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0}
-.attach-btn{background:var(--bg-input);color:var(--cyan);border:1px solid var(--border);border-radius:50%;width:44px;height:44px;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0;font-size:18px}
-.guest-banner{background:rgba(255,42,85,.14);border:1px solid var(--red);color:#fff;border-radius:12px;padding:10px 12px;margin:10px 14px 0;font-size:13px;font-weight:700;text-align:center;cursor:pointer}
-.mini-profile{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
-.mini-photo{width:52px;height:52px;flex-shrink:0;border-radius:10px;background:#1a2030 center/cover no-repeat}
-.mini-info{flex:1;min-width:0}
-.mini-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small-btn{background:var(--panel2);border:1px solid var(--mint);color:var(--mint);font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:14px;cursor:pointer;letter-spacing:.3px;transition:transform .12s,background .2s}
+.small-btn:active{transform:scale(.95);background:rgba(62,230,196,.12)}
+.input-area{padding:9px 11px;background:rgba(12,14,22,.98);border-top:1px solid var(--line);display:flex;gap:7px;align-items:center;flex-shrink:0;padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+.input-area input{flex:1;margin-bottom:0;border-radius:22px;padding:10px 15px;min-width:0}
+.attach-btn,.send-btn,.voice-btn{width:42px;height:42px;border-radius:50%;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0;font-size:17px;border:1px solid var(--line);transition:transform .12s,background .2s}
+.attach-btn{background:var(--input);color:var(--amber)}
+.voice-btn{background:var(--input);color:var(--mint)}
+.voice-btn.recording{background:var(--coral);color:#fff;border-color:#fff;animation:recPulse 1s infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,108,.6)}50%{box-shadow:0 0 0 8px rgba(255,92,108,0)}}
+.send-btn{background:linear-gradient(135deg,var(--violet),#6d28d9);color:#fff;border:none}
+.attach-btn:active,.send-btn:active,.voice-btn:active{transform:scale(.9)}
+.guest-banner{background:linear-gradient(135deg,rgba(255,92,108,.2),rgba(155,123,255,.15));border:1px solid rgba(255,92,108,.65);color:#fff;border-radius:12px;padding:10px 12px;margin:8px 12px 0;font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;animation:scrIn .25s ease}
+.mini-profile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .15s,border-color .2s}
+.mini-profile:active{transform:scale(.985);border-color:rgba(62,230,196,.4)}
+.mini-photo{width:52px;height:52px;flex-shrink:0;border-radius:12px;background:#1a2030 center/cover no-repeat;border:2px solid rgba(245,185,113,.65)}
+.mini-info{flex:1;min-width:0;cursor:pointer}
+.mini-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-sub{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:10000;display:none;justify-content:center;align-items:center;padding:16px}
+.filter-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#my-room-messages{flex:1;min-height:0;overflow-y:auto}
+#screen-my-room{padding:0;padding-bottom:70px;overflow:hidden}
+#screen-my-room .room-header{flex-shrink:0}
+#screen-my-room .input-area{flex-shrink:0}
+#room-settings-modal .avatar-edit,#onb-avatar-box{border-radius:18px;width:118px;height:118px}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:10000;display:none;justify-content:center;align-items:center;padding:16px}
 #lightbox.active{display:flex}
-#lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
-.chat-screen{position:fixed;inset:0;background:var(--bg-deep);z-index:200;display:flex;flex-direction:column;animation:scrIn .2s ease}
-.chat-header{display:flex;align-items:center;padding:10px 14px;background:rgba(15,19,28,.96);border-bottom:1px solid var(--border);height:62px;gap:8px;z-index:10}
-.chat-title-area{display:flex;flex-direction:column;margin-right:auto;overflow:hidden;cursor:pointer;flex:1}
-.chat-title-name{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-avatar{width:40px;height:40px;flex-shrink:0;border-radius:10px;background:#1a2030 center/cover no-repeat;border:1px solid var(--border);cursor:pointer}
-.chat-messages{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-#screen-my-room{padding:0;padding-bottom:0;overflow:hidden}
-#screen-my-room .room-messages{padding-bottom:10px}
-#my-room-banner-wrap{width:100%}
-#feed-start .big-btn{padding:20px;font-size:22px}
+#lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;border:2px solid rgba(245,185,113,.5)}
+#crop-canvas{touch-action:none;cursor:grab;border-radius:14px;border:2px solid var(--amber)}
+.hint{font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:12px;line-height:1.45}
+.onb-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
 <canvas id="dust-canvas"></canvas>
+
 <input type="file" id="file-onb-photo" accept="image/*" style="display:none" onchange="onPhotoPicked(event,'onb')">
 <input type="file" id="file-set-photo" accept="image/*" style="display:none" onchange="onPhotoPicked(event,'set')">
 <input type="file" id="file-room-photo" accept="image/*" style="display:none" onchange="onRoomPhotoPicked(event)">
 <input type="file" id="file-guest-photo" accept="image/*" style="display:none" onchange="onGuestPhotoPicked(event)">
+<input type="file" id="file-chat-photo" accept="image/*" style="display:none" onchange="onChatPhotoPicked(event)">
+<input type="file" id="file-room-audio" accept="audio/*" style="display:none" onchange="onAudioFilePicked(event,'room')">
+<input type="file" id="file-guest-audio" accept="audio/*" style="display:none" onchange="onAudioFilePicked(event,'guest')">
+<input type="file" id="file-chat-audio" accept="audio/*" style="display:none" onchange="onAudioFilePicked(event,'chat')">
 
 <div id="splash-screen">
   <div class="glitch">ДИМКА ГРУЗИТ</div>
@@ -113,12 +142,28 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
 <div id="welcome-modal">
   <div class="welcome-content">
     <h2>Комнаты вайба</h2>
-    <p>Тут нет анкет. Только комната с Димой: пиши что угодно, кидай фото, он отвечает и подкалывает. Другие читают твой вайб и могут написать.</p>
-    <a class="tg-link" href="https://t.me/dimadating" target="_blank">ТГК проекта: @dimadating</a>
-    <button class="big-btn" onclick="finishWelcome()">ПОНЯЛ, ПОГНАЛИ</button>
+    <p>Тут нет анкет. Только комната с Димой: пиши что угодно, кидай фото и голосовые, он отвечает и подкалывает. Другие читают твой вайб и могут написать.</p>
+    <a class="tg-link" href="https://t.me/dimadating" target="_blank">ТГК проекта: @dimadating ↗</a>
+    <button class="big-btn mint" onclick="finishWelcome()">ПОНЯЛ, ПОГНАЛИ</button>
   </div>
 </div>
 
+<!-- КРОП ФОТО -->
+<div id="crop-modal" class="modal">
+  <div class="modal-content">
+    <h2>КВАДРАТНОЕ ФОТО</h2>
+    <div style="display:flex;justify-content:center;margin-bottom:10px">
+      <canvas id="crop-canvas" width="600" height="600" style="width:240px;height:240px;background:#111"></canvas>
+    </div>
+    <div class="input-group"><label>МАСШТАБ</label><input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"></div>
+    <div class="input-group"><label>СДВИГ X</label><input type="range" id="crop-x" min="-100" max="100" value="0"></div>
+    <div class="input-group"><label>СДВИГ Y</label><input type="range" id="crop-y" min="-100" max="100" value="0"></div>
+    <button class="big-btn" onclick="applyCrop()">ПРИМЕНИТЬ</button>
+    <button class="big-btn sec" onclick="closeCropModal()" style="margin-top:6px">ОТМЕНА</button>
+  </div>
+</div>
+
+<!-- РЕДАКТИРОВАНИЕ КОМНАТЫ -->
 <div id="room-settings-modal" class="modal">
   <div class="modal-content">
     <h2>РЕДАКТИРОВАТЬ КОМНАТУ</h2>
@@ -138,15 +183,15 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
 <!-- ОНБОРДИНГ -->
 <div id="screen-onboarding" class="screen">
   <div class="feed-header"><div class="header-title">СОЗДАЙ КОМНАТУ</div></div>
-  <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px;line-height:1.4">Дима поможет: загрузи публичное фото, придумай название, укажи возраст, пол и город (для фильтров).</div>
-  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:16px">
+  <div class="hint">Дима поможет: загрузи квадратное публичное фото, придумай название комнаты и укажи возраст/пол/город — по ним тебя будут находить.</div>
+  <div class="onb-card">
     <div class="avatar-edit" id="onb-avatar-box" onclick="document.getElementById('file-onb-photo').click()">+</div>
     <div class="input-group" style="margin-top:14px"><label>НАЗВАНИЕ КОМНАТЫ</label><input type="text" id="onb-name" placeholder="Твоё имя"></div>
     <div class="input-group"><label>ВОЗРАСТ</label><input type="number" id="onb-age" placeholder="Сколько лет?"></div>
     <div class="input-group"><label>ПОЛ</label><select id="onb-gender"><option value="Парень">Парень</option><option value="Девушка">Девушка</option><option value="Другое">Другое</option></select></div>
     <div class="input-group"><label>ГОРОД</label><input type="text" id="onb-city" placeholder="Город"></div>
     <div class="input-group"><label>TELEGRAM (необяз.)</label><input type="text" id="onb-tg" placeholder="@username"></div>
-    <button class="big-btn" onclick="saveOnboarding()">СОЗДАТЬ КОМНАТУ</button>
+    <button class="big-btn mint" onclick="saveOnboarding()">СОЗДАТЬ КОМНАТУ</button>
   </div>
 </div>
 
@@ -156,15 +201,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
     <div class="header-title">ПОИСК КОМНАТ</div>
     <div class="online-badge"><span class="online-dot"></span><span id="online-count">1</span></div>
   </div>
-  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px">
+  <div class="filter-card">
     <div class="input-group"><label>ГОРОД</label><input type="text" id="f-city" placeholder="Любой"></div>
     <div class="input-group"><label>ВОЗРАСТ (18-25)</label><input type="text" id="f-age" placeholder="Любой"></div>
     <div class="input-group" style="margin-bottom:0"><label>ПОЛ</label><select id="f-gender"><option>Все равно</option><option>Парень</option><option>Девушка</option></select></div>
   </div>
-  <div id="feed-start">
-    <button class="big-btn" onclick="startRandomRoom()">ЗАЙТИ В КОМНАТУ</button>
-  </div>
-  <div id="feed-status" style="text-align:center;color:var(--muted);margin-top:12px;font-size:13px"></div>
+  <button class="big-btn mint" onclick="startRandomRoom()">ЗАЙТИ В КОМНАТУ</button>
+  <div id="feed-status" style="text-align:center;color:var(--muted);margin-top:12px;font-size:13px;min-height:18px"></div>
 </div>
 
 <!-- ЧАТЫ -->
@@ -176,7 +219,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
 
 <!-- МОЯ КОМНАТА -->
 <div id="screen-my-room" class="screen">
-  <div class="room-header" style="background:rgba(15,19,28,.96);border-bottom:1px solid var(--border)">
+  <div class="room-header">
     <div class="room-avatar" id="my-room-avatar" onclick="openSettings()"></div>
     <div class="room-title" id="my-room-name" onclick="openSettings()">Моя комната</div>
     <button class="small-btn" onclick="openSettings()">РЕДАКТИРОВАТЬ</button>
@@ -184,10 +227,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
   <div id="my-room-banner-wrap"></div>
   <div id="my-room-messages" class="room-messages"></div>
   <div class="input-area">
-    <button class="attach-btn" onclick="document.getElementById('file-room-photo').click()">📷</button>
+    <button class="attach-btn" onclick="document.getElementById('file-room-photo').click()" title="Фото">📷</button>
+    <button class="voice-btn" id="voice-btn-room" onclick="toggleVoice('room')" title="Голосовое">🎤</button>
     <input id="my-room-input" placeholder="Напиши Диме..." onkeypress="if(event.key==='Enter')sendMyRoomMessage()">
     <button class="send-btn" onclick="sendMyRoomMessage()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
     </button>
   </div>
 </div>
@@ -202,10 +246,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
   </div>
   <div id="room-messages" class="room-messages"></div>
   <div class="input-area">
-    <button class="attach-btn" onclick="document.getElementById('file-guest-photo').click()">📷</button>
+    <button class="attach-btn" onclick="document.getElementById('file-guest-photo').click()" title="Фото">📷</button>
+    <button class="voice-btn" id="voice-btn-guest" onclick="toggleVoice('guest')" title="Голосовое">🎤</button>
     <input id="guest-input" placeholder="Написать гостевой комментарий..." onkeypress="if(event.key==='Enter')sendGuestComment()">
     <button class="send-btn" onclick="sendGuestComment()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
     </button>
   </div>
 </div>
@@ -224,9 +269,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
   </div>
   <div id="chat-messages" class="chat-messages"></div>
   <div class="input-area">
+    <button class="attach-btn" onclick="document.getElementById('file-chat-photo').click()" title="Фото">📷</button>
+    <button class="voice-btn" id="voice-btn-chat" onclick="toggleVoice('chat')" title="Голосовое">🎤</button>
     <input id="chat-input" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')sendMessage()">
     <button class="send-btn" onclick="sendMessage()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
     </button>
   </div>
 </div>
@@ -252,8 +299,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--violet)}
 <script>
 const tg = window.Telegram?.WebApp || {expand(){},setHeaderColor(){},setBackgroundColor(){},showAlert(m){alert(m)},initDataUnsafe:{},HapticFeedback:null};
 if (tg.expand) tg.expand();
-if (tg.setHeaderColor) tg.setHeaderColor('#0d1017');
-if (tg.setBackgroundColor) tg.setBackgroundColor('#0d1017');
+if (tg.setHeaderColor) tg.setHeaderColor('#07080d');
+if (tg.setBackgroundColor) tg.setBackgroundColor('#07080d');
 
 const API_URL = "https://lol-kiroyro.waw0.amvera.tech";
 const DIMA_ID = 777777777;
@@ -271,10 +318,11 @@ const WELCOME_KEY = 'dimka_welcome_' + MY_USER_ID;
 const FILTER_KEY = 'dimka_filter_' + MY_USER_ID;
 
 let me = {name: '', age: '', gender: 'Парень', city: '', photoMain: null, tg_username: ''};
+let _pendingPhotoTarget = null;
 let _setPhotoData = null;
 let _onbPhotoData = null;
 
-let roomState = null; // {ownerId, room, messages, participants}
+let roomState = null;
 let roomPoll = null;
 let myRoomPoll = null;
 let myRoomSig = '';
@@ -282,7 +330,11 @@ let myRoomUnread = 0;
 let currentChatTargetId = null;
 let chatPoll = null;
 let isLoadingMsgs = false;
-let _guestPhotoData = null;
+let lastFeedExclude = 0;
+
+// запись голоса
+let recState = null; // {target, mediaRecorder, chunks, stream}
+let recBusy = false;
 
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -305,8 +357,8 @@ const canvas = document.getElementById('dust-canvas'), ctx = canvas.getContext('
 let parts = [];
 function resizeC(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeC); resizeC();
-const cols = ['#8b5cf6','#2dd4bf','#ff2a55','#facc15'];
-for (let i = 0; i < 55; i++) parts.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2+0.5, vx: (Math.random()-0.5)*0.35, vy: -Math.random()*0.5-0.1, a: Math.random()*0.6+0.15, c: cols[Math.floor(Math.random()*cols.length)]});
+const cols = ['#3ee6c4','#9b7bff','#ff5c6c','#f5b971'];
+for (let i = 0; i < 50; i++) parts.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2+0.4, vx: (Math.random()-0.5)*0.3, vy: -Math.random()*0.45-0.08, a: Math.random()*0.55+0.15, c: cols[Math.floor(Math.random()*cols.length)]});
 function animDust(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   for (const p of parts){
@@ -324,11 +376,94 @@ function pingOnline(){
   fetchRetry(API_URL + '/ping?user_id=' + MY_USER_ID, {cache:'no-store'}, 1, 4000)
     .then(r => r.json()).then(d => { const el = document.getElementById('online-count'); if (el && typeof d.online === 'number') el.innerText = d.online; }).catch(()=>{});
 }
-
 function openLightbox(u){ if(!u) return; document.getElementById('lightbox-img').src = u; document.getElementById('lightbox').classList.add('active'); }
 function closeLightbox(){ document.getElementById('lightbox').classList.remove('active'); document.getElementById('lightbox-img').src = ''; }
 
-function compressImage(file, maxSize = 700, quality = 0.6) {
+// --- КРОП ФОТО ---
+let cropState = {img:null, zoom:1, ox:0, oy:0}, cropDrag = {on:false, x:0, y:0};
+
+function startCropFromFile(file, target){
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      _pendingPhotoTarget = target;
+      cropState = {img, zoom:1, ox:0, oy:0};
+      document.getElementById('crop-zoom').value = 1;
+      document.getElementById('crop-x').value = 0;
+      document.getElementById('crop-y').value = 0;
+      clampCrop(); drawCrop();
+      document.getElementById('crop-modal').classList.add('active');
+    };
+    img.src = e.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+function clampCrop(){
+  if (!cropState.img) return;
+  const W = 600, H = 600, img = cropState.img;
+  const base = Math.max(W/img.width, H/img.height), sc = base * cropState.zoom;
+  const dw = img.width * sc, dh = img.height * sc;
+  const mx = Math.max(0, (dw - W)/2), my = Math.max(0, (dh - H)/2);
+  cropState.ox = Math.max(-mx, Math.min(mx, cropState.ox));
+  cropState.oy = Math.max(-my, Math.min(my, cropState.oy));
+  const sx = document.getElementById('crop-x'), sy = document.getElementById('crop-y');
+  sx.min = -mx; sx.max = mx; sy.min = -my; sy.max = my;
+  sx.value = cropState.ox; sy.value = cropState.oy;
+}
+function drawCrop(){
+  const c = document.getElementById('crop-canvas'), g = c.getContext('2d'), W = 600, H = 600;
+  g.clearRect(0,0,W,H); g.fillStyle = '#111'; g.fillRect(0,0,W,H);
+  if (!cropState.img) return;
+  const img = cropState.img, base = Math.max(W/img.width, H/img.height), sc = base * cropState.zoom;
+  const dw = img.width * sc, dh = img.height * sc;
+  g.drawImage(img, (W - dw)/2 + cropState.ox, (H - dh)/2 + cropState.oy, dw, dh);
+}
+function updCropSliders(){
+  cropState.zoom = parseFloat(document.getElementById('crop-zoom').value);
+  cropState.ox = parseFloat(document.getElementById('crop-x').value);
+  cropState.oy = parseFloat(document.getElementById('crop-y').value);
+  clampCrop(); drawCrop();
+}
+document.getElementById('crop-zoom').addEventListener('input', updCropSliders);
+document.getElementById('crop-x').addEventListener('input', updCropSliders);
+document.getElementById('crop-y').addEventListener('input', updCropSliders);
+const cc = document.getElementById('crop-canvas');
+cc.addEventListener('pointerdown', e => { if (!cropState.img) return; cropDrag = {on:true, x:e.clientX, y:e.clientY}; cc.setPointerCapture(e.pointerId); });
+cc.addEventListener('pointermove', e => {
+  if (!cropDrag.on) return;
+  const sc = 600 / cc.clientWidth;
+  cropState.ox += (e.clientX - cropDrag.x) * sc;
+  cropState.oy += (e.clientY - cropDrag.y) * sc;
+  cropDrag.x = e.clientX; cropDrag.y = e.clientY;
+  clampCrop(); drawCrop();
+});
+cc.addEventListener('pointerup', () => cropDrag.on = false);
+cc.addEventListener('pointercancel', () => cropDrag.on = false);
+
+function applyCrop(){
+  const url = document.getElementById('crop-canvas').toDataURL('image/jpeg', 0.78);
+  if (_pendingPhotoTarget === 'onb'){
+    _onbPhotoData = url;
+    const box = document.getElementById('onb-avatar-box');
+    box.style.backgroundImage = `url('${url}')`; box.innerText = '';
+  } else {
+    _setPhotoData = url;
+    const box = document.getElementById('set-avatar-box');
+    box.style.backgroundImage = `url('${url}')`; box.innerText = '';
+  }
+  closeCropModal();
+}
+function closeCropModal(){ document.getElementById('crop-modal').classList.remove('active'); cropState.img = null; _pendingPhotoTarget = null; }
+
+function onPhotoPicked(e, target){
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  startCropFromFile(f, target);
+}
+
+// --- КОМПРЕССИЯ ОБЫЧНЫХ ФОТО ---
+function compressImage(file, maxSize = 750, quality = 0.62) {
   return new Promise((resolve, reject) => {
     const rd = new FileReader();
     rd.onload = e => {
@@ -349,62 +484,20 @@ function compressImage(file, maxSize = 700, quality = 0.6) {
     rd.readAsDataURL(file);
   });
 }
-function compressAvatar(file, size = 400, quality = 0.7) {
-  return new Promise((resolve, reject) => {
-    const rd = new FileReader();
-    rd.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const s = Math.min(img.width, img.height);
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, size, size);
-        resolve(c.toDataURL('image/jpeg', quality));
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    rd.onerror = reject;
-    rd.readAsDataURL(file);
-  });
-}
 
 // --- ПРОФИЛЬ ---
 function saveMeLocal(){ try { localStorage.setItem(PROFILE_KEY, JSON.stringify(me)); } catch(e){} }
 function applyMeUI(){
-  const nm = document.getElementById('my-room-name');
-  if (nm) nm.innerText = me.name || 'Моя комната';
-  const av = document.getElementById('my-room-avatar');
-  if (av) av.style.backgroundImage = me.photoMain ? `url('${me.photoMain}')` : '';
-  const on = document.getElementById('onb-name');
-  if (on) on.value = me.name || '';
-  const oa = document.getElementById('onb-age');
-  if (oa) oa.value = me.age || '';
-  const og = document.getElementById('onb-gender');
-  if (og) og.value = me.gender || 'Парень';
-  const oc = document.getElementById('onb-city');
-  if (oc) oc.value = me.city || '';
-  const ot = document.getElementById('onb-tg');
-  if (ot) ot.value = me.tg_username || '';
+  const nm = document.getElementById('my-room-name'); if (nm) nm.innerText = me.name || 'Моя комната';
+  const av = document.getElementById('my-room-avatar'); if (av) av.style.backgroundImage = me.photoMain ? `url('${me.photoMain}')` : '';
+  const on = document.getElementById('onb-name'); if (on) on.value = me.name || '';
+  const oa = document.getElementById('onb-age'); if (oa) oa.value = me.age || '';
+  const og = document.getElementById('onb-gender'); if (og) og.value = me.gender || 'Парень';
+  const oc = document.getElementById('onb-city'); if (oc) oc.value = me.city || '';
+  const ot = document.getElementById('onb-tg'); if (ot) ot.value = me.tg_username || '';
   const ob = document.getElementById('onb-avatar-box');
   if (ob && me.photoMain){ ob.style.backgroundImage = `url('${me.photoMain}')`; ob.innerText = ''; }
 }
-
-function onPhotoPicked(e, target){
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  compressAvatar(f, 400, 0.7).then(url => {
-    if (target === 'onb'){
-      _onbPhotoData = url;
-      const ob = document.getElementById('onb-avatar-box');
-      ob.style.backgroundImage = `url('${url}')`; ob.innerText = '';
-    } else {
-      _setPhotoData = url;
-      const sb = document.getElementById('set-avatar-box');
-      sb.style.backgroundImage = `url('${url}')`; sb.innerText = '';
-    }
-  }).catch(()=>tg.showAlert('Не удалось обработать фото'));
-}
-
 function saveProfileAPI(){
   const d = {user_id: MY_USER_ID, name: me.name, age: me.age, gender: me.gender, city: me.city, photoMain: me.photoMain, tg_username: me.tg_username};
   return fetchRetry(API_URL + '/save_profile', {
@@ -412,7 +505,6 @@ function saveProfileAPI(){
     body: JSON.stringify(d), cache: 'no-store'
   }, 1, 8000).then(r => r.json());
 }
-
 async function loadMyProfile(){
   try {
     const r = await fetchRetry(API_URL + '/get_my_profile?user_id=' + MY_USER_ID, {cache:'no-store'}, 1, 5000);
@@ -431,7 +523,6 @@ async function loadMyProfile(){
   } catch(e){}
   return false;
 }
-
 function saveOnboarding(){
   me.name = (document.getElementById('onb-name').value || '').trim() || 'Аноним';
   me.age = (document.getElementById('onb-age').value || '').trim();
@@ -446,7 +537,6 @@ function saveOnboarding(){
   }).catch(() => tg.showAlert('Ошибка сети'));
 }
 
-// --- НАСТРОЙКИ ---
 function openSettings(){
   _setPhotoData = null;
   document.getElementById('set-name').value = me.name || '';
@@ -471,7 +561,7 @@ function saveSettings(){
   saveProfileAPI().then(() => closeSettings()).catch(() => { closeSettings(); tg.showAlert('Ошибка сети'); });
 }
 
-// --- БЕЙДЖИ ---
+// --- БЕЙДЖИ / ТАБЫ ---
 function setBadge(id, n){ const b = document.getElementById(id); if (!b) return; if (n > 0){ b.innerText = n > 9 ? '9+' : n; b.style.display = 'block'; } else b.style.display = 'none'; }
 function checkBadges(){
   if (!MY_USER_ID) return;
@@ -480,8 +570,6 @@ function checkBadges(){
   fetchRetry(API_URL + '/get_chats?user_id=' + MY_USER_ID, {cache:'no-store'}, 1, 4000)
     .then(r => r.json()).then(ch => { let u = 0; ch.forEach(c => u += (c.unread || 0)); setBadge('chats-badge', u); }).catch(()=>{});
 }
-
-// --- ТАБЫ ---
 function switchTab(id, el){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + (id === 'room' ? 'my-room' : id)).classList.add('active');
@@ -493,7 +581,7 @@ function switchTab(id, el){
   checkBadges();
 }
 
-// --- ЛЕНТА ---
+// --- ФИЛЬТР / РАНДОМ КОМНАТА ---
 function loadFilter(){
   try {
     const s = localStorage.getItem(FILTER_KEY);
@@ -511,19 +599,18 @@ function saveFilter(){
 }
 function startRandomRoom(){
   saveFilter();
-  const city = document.getElementById('f-city').value.trim();
-  const age = document.getElementById('f-age').value.trim();
-  const gender = document.getElementById('f-gender').value;
-  loadRandomRoom(city, age, gender, 0);
+  lastFeedExclude = 0;
+  loadRandomRoom(0);
 }
 function nextRandomRoom(){
+  const exclude = roomState ? roomState.ownerId : 0;
+  lastFeedExclude = exclude;
+  loadRandomRoom(exclude);
+}
+function loadRandomRoom(excludeId){
   const city = document.getElementById('f-city').value.trim();
   const age = document.getElementById('f-age').value.trim();
   const gender = document.getElementById('f-gender').value;
-  const exclude = roomState ? roomState.ownerId : 0;
-  loadRandomRoom(city, age, gender, exclude);
-}
-function loadRandomRoom(city, age, gender, excludeId){
   let url = API_URL + '/get_random_room?user_id=' + MY_USER_ID + '&exclude_id=' + (excludeId || 0);
   if (city) url += '&city=' + encodeURIComponent(city);
   if (age) url += '&age=' + encodeURIComponent(age);
@@ -531,20 +618,20 @@ function loadRandomRoom(city, age, gender, excludeId){
   document.getElementById('feed-status').innerText = 'Ищем комнату...';
   fetchRetry(url, {cache:'no-store'}, 1, 6000).then(r => r.json()).then(d => {
     document.getElementById('feed-status').innerText = '';
-    if (d.empty){ tg.showAlert('Пока нет подходящих комнат. Попробуй изменить фильтры или загляни позже.'); return; }
-    openRoomData(d.room, d.messages, d.participants);
+    if (d.empty){ tg.showAlert('Пока нет подходящих комнат. Попробуй изменить фильтры.'); return; }
+    openRoomData(d.room, d.messages || [], d.participants || {});
   }).catch(() => { document.getElementById('feed-status').innerText = ''; tg.showAlert('Ошибка сети'); });
 }
 
-// --- ПРОСМОТР КОМНАТЫ ---
+// --- КОМНАТА ---
 function openRoomData(room, messages, participants){
   roomState = {ownerId: room.user_id, room: room, messages: messages, participants: participants || {}, sig: ''};
   document.getElementById('screen-room-view').style.display = 'flex';
   document.getElementById('room-view-name').innerText = room.name || 'Комната';
   document.getElementById('room-view-avatar').style.backgroundImage = room.photoMain ? `url('${room.photoMain}')` : '';
-  renderRoomMessages('room-messages', messages, participants || {}, room.user_id, false);
+  renderRoomMessages('room-messages', messages, participants || {}, room.user_id, false, false);
   if (roomPoll) clearInterval(roomPoll);
-  roomPoll = setInterval(refreshRoomView, 3500);
+  roomPoll = setInterval(refreshRoomView, 3000);
 }
 function refreshRoomView(){
   if (!roomState) return;
@@ -558,7 +645,11 @@ function refreshRoomView(){
       roomState.sig = sig;
       roomState.messages = msgs;
       roomState.participants = d.participants || {};
-      if (d.room){ roomState.room = d.room; document.getElementById('room-view-name').innerText = d.room.name || 'Комната'; document.getElementById('room-view-avatar').style.backgroundImage = d.room.photoMain ? `url('${d.room.photoMain}')` : ''; }
+      if (d.room){
+        roomState.room = d.room;
+        document.getElementById('room-view-name').innerText = d.room.name || 'Комната';
+        document.getElementById('room-view-avatar').style.backgroundImage = d.room.photoMain ? `url('${d.room.photoMain}')` : '';
+      }
       renderRoomMessages('room-messages', msgs, roomState.participants, ownerId, false, true);
     }).catch(()=>{});
 }
@@ -568,11 +659,10 @@ function closeRoomView(){
   roomState = null;
 }
 
-// --- РЕНДЕР СООБЩЕНИЙ КОМНАТЫ ---
 function renderRoomMessages(containerId, msgs, participants, ownerId, isOwnerView, keepScroll){
   const box = document.getElementById(containerId);
   if (!box) return;
-  const wasBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 80;
+  const wasBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 90;
   if (!msgs.length){
     box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px 10px;font-size:14px">В комнате пока пусто.</div>';
     return;
@@ -581,9 +671,12 @@ function renderRoomMessages(containerId, msgs, participants, ownerId, isOwnerVie
   box.innerHTML = msgs.map(m => {
     const mine = m.sender_id === MY_USER_ID;
     let avatar = '', name = '', cls = 'their', extraBtn = '';
-    if (m.sender_id === DIMA_ID){ avatar = DIMA_AVATAR_URL; name = 'Дима'; cls = 'dima'; }
-    else if (m.sender_id === ownerId){ const p = (participants && (participants[String(ownerId)] || participants[ownerId])) || {}; avatar = p.photo || ''; name = p.name || 'Владелец'; cls = 'their'; }
-    else {
+    if (m.sender_id === DIMA_ID){
+      avatar = DIMA_AVATAR_URL; name = 'Дима'; cls = 'dima';
+    } else if (m.sender_id === ownerId){
+      const p = (participants && (participants[String(ownerId)] || participants[ownerId])) || {};
+      avatar = p.photo || ''; name = p.name || 'Владелец'; cls = 'their';
+    } else {
       const p = (participants && (participants[String(m.sender_id)] || participants[m.sender_id])) || {};
       avatar = p.photo || '';
       name = (p.name || 'Гость') + (m.is_guest ? ' · гость' : '');
@@ -596,16 +689,20 @@ function renderRoomMessages(containerId, msgs, participants, ownerId, isOwnerVie
     lastSender = m.sender_id;
     let content = '';
     if (m.image) content += `<img class="msg-img" src="${m.image}" onclick="openLightbox(this.src)">`;
+    if (m.audio) content += `<audio class="msg-audio" controls preload="metadata" src="${m.audio}"></audio>`;
     if (m.text) content += `<div class="msg-bubble">${esc(m.text)}</div>`;
     content += extraBtn;
     if (mine) return `<div class="msg-row my" data-msgid="${m.id}">${content}</div>`;
     const avStyle = avatar ? `background-image:url('${avatar}')` : 'background:#1a2030';
-    return `<div class="msg-row ${cls}" data-msgid="${m.id}"><div class="msg-mini-avatar" style="${avStyle}"></div><div class="msg-col">${showLabel ? `<div class="sender-label">${esc(name)}</div>` : ''}${content}</div></div>`;
+    return `<div class="msg-row ${cls}" data-msgid="${m.id}">
+      <div class="msg-mini-avatar" style="${avStyle}"></div>
+      <div class="msg-col">${showLabel ? `<div class="sender-label">${esc(name)}</div>` : ''}${content}</div>
+    </div>`;
   }).join('');
   if (wasBottom || !keepScroll) box.scrollTop = box.scrollHeight;
 }
 
-// --- ГОСТЕВОЙ КОММЕНТАРИЙ ---
+// --- ОТПРАВКА В ЧУЖУЮ КОМНАТУ ---
 function sendGuestComment(){
   if (!roomState) return;
   const inp = document.getElementById('guest-input');
@@ -613,8 +710,7 @@ function sendGuestComment(){
   if (!t) return;
   inp.value = '';
   const box = document.getElementById('room-messages');
-  const d = document.createElement('div');
-  d.className = 'msg-row my';
+  const d = document.createElement('div'); d.className = 'msg-row my';
   d.innerHTML = `<div class="msg-bubble">${esc(t)}</div>`;
   box.appendChild(d); box.scrollTop = box.scrollHeight;
   fetchRetry(API_URL + '/send_room_message', {
@@ -645,19 +741,24 @@ function loadMyRoom(){
   applyMeUI();
   refreshMyRoom();
   if (myRoomPoll) clearInterval(myRoomPoll);
-  myRoomPoll = setInterval(refreshMyRoom, 3500);
+  myRoomPoll = setInterval(refreshMyRoom, 2800);
 }
 function refreshMyRoom(){
   fetchRetry(API_URL + '/get_room_messages?owner_id=' + MY_USER_ID + '&viewer_id=' + MY_USER_ID, {cache:'no-store'}, 1, 5000)
     .then(r => r.json()).then(d => {
       const msgs = d.messages || [];
       const sig = msgs.length + ':' + (msgs.length ? msgs[msgs.length-1].id : 0);
-      if (sig === myRoomSig) return;
+      if (sig === myRoomSig) {
+        myRoomUnread = d.unread_guest_count || 0;
+        setBadge('room-badge', myRoomUnread);
+        renderBanner(myRoomUnread);
+        return;
+      }
       myRoomSig = sig;
       const box = document.getElementById('my-room-messages');
       const wasBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 80;
       if (!msgs.length){
-        box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px 10px;font-size:14px;line-height:1.4">Это твоя комната. Напиши Диме что угодно — мысли, личное, мем. Можно кинуть фото. Гости увидят твой вайб и смогут написать.</div>';
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px 10px;font-size:14px;line-height:1.45">Это твоя комната. Напиши Диме что угодно — мысли, личное, мем. Можно кинуть фото или голосовое. Гости увидят твой вайб и смогут написать.</div>';
       } else {
         renderRoomMessages('my-room-messages', msgs, d.participants || {}, MY_USER_ID, true, true);
       }
@@ -671,10 +772,8 @@ function renderBanner(n){
   const wrap = document.getElementById('my-room-banner-wrap');
   if (!wrap) return;
   if (n > 0){
-    wrap.innerHTML = `<div class="guest-banner" onclick="markRoomRead()">У тебя ${n} новых сообщений от гостей · нажми, чтобы отметить прочитанными</div>`;
-  } else {
-    wrap.innerHTML = '';
-  }
+    wrap.innerHTML = `<div class="guest-banner" onclick="markRoomRead()">Тебе написали гости: ${n} новых сообщений · нажми, чтобы прочитать</div>`;
+  } else wrap.innerHTML = '';
 }
 function markRoomRead(){
   fetchRetry(API_URL + '/mark_room_read', {
@@ -690,8 +789,7 @@ function sendMyRoomMessage(){
   if (!t) return;
   inp.value = '';
   const box = document.getElementById('my-room-messages');
-  const d = document.createElement('div');
-  d.className = 'msg-row my';
+  const d = document.createElement('div'); d.className = 'msg-row my';
   d.innerHTML = `<div class="msg-bubble">${esc(t)}</div>`;
   box.appendChild(d); box.scrollTop = box.scrollHeight;
   fetchRetry(API_URL + '/send_room_message', {
@@ -716,21 +814,6 @@ async function onRoomPhotoPicked(e){
   } catch(err){ tg.showAlert('Не удалось обработать фото'); }
 }
 
-// --- ОТКРЫТЬ ЧАТ С ГОСТЕМ ---
-function openGuestChat(guestId){
-  fetchRetry(API_URL + '/open_guest_chat', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({owner_id: MY_USER_ID, guest_id: guestId})
-  }, 1, 6000).then(r => r.json()).then(d => {
-    if (d.status === 'success'){
-      refreshMyRoom();
-      openChat(d.user_id, d.name, d.photo);
-    } else {
-      tg.showAlert('Не удалось открыть чат');
-    }
-  }).catch(() => tg.showAlert('Ошибка сети'));
-}
-
 // --- ЧАТЫ ---
 function loadChats(){
   if (!MY_USER_ID) return;
@@ -739,7 +822,7 @@ function loadChats(){
       if (chats.length){
         document.getElementById('empty-chats').style.display = 'none';
         document.getElementById('chats-list').innerHTML = chats.map(c => {
-          const badge = c.unread > 0 ? `<span style="color:#fff;background:var(--red);border-radius:10px;padding:1px 6px;font-size:10px;margin-left:5px">${c.unread}</span>` : '';
+          const badge = c.unread > 0 ? `<span style="color:#fff;background:var(--coral);border-radius:10px;padding:1px 6px;font-size:10px;margin-left:5px">${c.unread}</span>` : '';
           return `<div class="mini-profile">
             <div class="mini-photo" style="background-image:url('${c.photoMain || ''}')" onclick="event.stopPropagation();openSpecificRoom(${c.user_id})"></div>
             <div class="mini-info" onclick="openChat(${c.user_id},'${esc(c.name).replace(/'/g,"\\'")}','${c.photoMain||''}')">
@@ -756,11 +839,11 @@ function loadChats(){
     }).catch(()=>{});
 }
 function openSpecificRoom(ownerId){
+  if (!ownerId) return;
+  if (ownerId === MY_USER_ID){ switchTab('room', document.querySelectorAll('.nav-item')[2]); return; }
   fetchRetry(API_URL + '/get_room_messages?owner_id=' + ownerId + '&viewer_id=' + MY_USER_ID, {cache:'no-store'}, 1, 5000)
     .then(r => r.json()).then(d => {
-      if (d.room){
-        openRoomData(d.room, d.messages || [], d.participants || {});
-      }
+      if (d.room) openRoomData(d.room, d.messages || [], d.participants || {});
     }).catch(()=>{});
 }
 
@@ -775,7 +858,7 @@ function openChat(uid, name, photo){
   loadMsgs();
   checkTG();
   if (chatPoll) clearInterval(chatPoll);
-  chatPoll = setInterval(loadMsgs, 3500);
+  chatPoll = setInterval(loadMsgs, 3000);
 }
 function openRoomViewFromChat(){
   if (!currentChatTargetId) return;
@@ -790,6 +873,20 @@ function closeChatView(){
   checkBadges();
   if (document.getElementById('screen-chats').classList.contains('active')) loadChats();
 }
+function renderChatMsgs(msgs){
+  const box = document.getElementById('chat-messages');
+  const bottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
+  box.innerHTML = msgs.map(m => {
+    const mine = m.sender_id === MY_USER_ID;
+    let content = '';
+    if (m.image) content += `<img class="msg-img" src="${m.image}" onclick="openLightbox(this.src)">`;
+    if (m.audio) content += `<audio class="msg-audio" controls preload="metadata" src="${m.audio}"></audio>`;
+    if (m.text) content += `<div class="msg-bubble">${esc(m.text)}</div>`;
+    if (mine) return `<div class="msg-row my" data-msgid="${m.id}">${content}</div>`;
+    return `<div class="msg-row their" data-msgid="${m.id}"><div class="msg-col">${content}</div></div>`;
+  }).join('');
+  if (bottom || msgs.length <= 1) box.scrollTop = box.scrollHeight;
+}
 function loadMsgs(){
   if (!currentChatTargetId || isLoadingMsgs) return;
   isLoadingMsgs = true;
@@ -797,14 +894,9 @@ function loadMsgs(){
     .then(r => r.json()).then(msgs => {
       isLoadingMsgs = false;
       const box = document.getElementById('chat-messages');
-      const bottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
       const hasOpt = box.querySelector('[data-optimistic="true"]') !== null;
       if (!hasOpt && box.children.length === msgs.length && msgs.length && box.lastChild.dataset.msgid == msgs[msgs.length-1].id) return;
-      box.innerHTML = msgs.map(m => {
-        if (m.sender_id === MY_USER_ID) return `<div class="msg-row my" data-msgid="${m.id}"><div class="msg-bubble">${esc(m.text)}</div></div>`;
-        return `<div class="msg-row their" data-msgid="${m.id}"><div class="msg-bubble">${esc(m.text)}</div></div>`;
-      }).join('');
-      if (bottom || box.children.length <= 1) box.scrollTop = box.scrollHeight;
+      renderChatMsgs(msgs);
     }).catch(() => { isLoadingMsgs = false; });
 }
 function sendMessage(){
@@ -822,17 +914,150 @@ function sendMessage(){
     body: JSON.stringify({sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: txt})
   }, 1, 6000).then(() => loadMsgs()).catch(() => { tmp.remove(); tg.showAlert('Ошибка отправки'); });
 }
+async function onChatPhotoPicked(e){
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !currentChatTargetId) return;
+  try {
+    const img = await compressImage(f, 700, 0.6);
+    const box = document.getElementById('chat-messages');
+    const d = document.createElement('div'); d.className = 'msg-row my'; d.dataset.optimistic = 'true';
+    d.innerHTML = `<img class="msg-img" src="${img}">`;
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+    fetchRetry(API_URL + '/send_message', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sender_id: MY_USER_ID, receiver_id: currentChatTargetId, image: img})
+    }, 1, 8000).then(() => { d.remove(); loadMsgs(); }).catch(() => { d.remove(); tg.showAlert('Ошибка отправки фото'); });
+  } catch(err){ tg.showAlert('Не удалось обработать фото'); }
+}
+
+// --- ГОЛОСОВЫЕ СООБЩЕНИЯ ---
+function blobToDataURL(blob){
+  return new Promise((resolve, reject) => {
+    const rd = new FileReader();
+    rd.onload = () => resolve(rd.result);
+    rd.onerror = reject;
+    rd.readAsDataURL(blob);
+  });
+}
+function setVoiceBtnState(target, recording){
+  const btn = document.getElementById('voice-btn-' + target);
+  if (!btn) return;
+  btn.classList.toggle('recording', !!recording);
+  btn.innerText = recording ? '⏹' : '🎤';
+}
+async function toggleVoice(target){
+  if (recBusy) return;
+  if (recState && recState.target === target){
+    // ОСТАНОВИТЬ И ОТПРАВИТЬ
+    const st = recState; recState = null;
+    try {
+      st.mediaRecorder.stop();
+      await new Promise(r => { st.mediaRecorder.onstop = r; setTimeout(r, 1200); });
+      st.stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(st.chunks, {type: st.mediaRecorder.mimeType || 'audio/webm'});
+      setVoiceBtnState(target, false);
+      if (blob.size > 4.5 * 1024 * 1024) { tg.showAlert('Голосовое слишком большое'); return; }
+      const dataUrl = await blobToDataURL(blob);
+      await sendAudioData(target, dataUrl);
+    } catch(e){
+      setVoiceBtnState(target, false);
+      tg.showAlert('Ошибка записи');
+    }
+    return;
+  }
+  if (recState){ return; } // уже пишем в другом месте
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+      throw new Error('no media');
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    const mr = new MediaRecorder(stream);
+    const chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.start();
+    recState = {target, mediaRecorder: mr, chunks, stream};
+    setVoiceBtnState(target, true);
+  } catch(e){
+    // fallback: выбрать аудиофайл
+    const inp = document.getElementById('file-' + target + '-audio');
+    if (inp) inp.click();
+  }
+}
+function onAudioFilePicked(e, target){
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 4.5 * 1024 * 1024){ tg.showAlert('Файл слишком большой'); return; }
+  const rd = new FileReader();
+  rd.onload = () => sendAudioData(target, rd.result);
+  rd.onerror = () => tg.showAlert('Ошибка чтения аудио');
+  rd.readAsDataURL(f);
+}
+async function sendAudioData(target, dataUrl){
+  if (target === 'room'){
+    if (!MY_USER_ID) return;
+    const box = document.getElementById('my-room-messages');
+    const d = document.createElement('div'); d.className = 'msg-row my'; d.dataset.optimistic = 'true';
+    d.innerHTML = `<audio class="msg-audio" controls src="${dataUrl}"></audio>`;
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+    try {
+      await fetchRetry(API_URL + '/send_room_message', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({sender_id: MY_USER_ID, owner_id: MY_USER_ID, audio: dataUrl})
+      }, 1, 9000);
+      d.remove(); myRoomSig = ''; refreshMyRoom();
+    } catch(e){ d.remove(); tg.showAlert('Ошибка отправки голосового'); }
+  } else if (target === 'guest'){
+    if (!roomState) return;
+    const box = document.getElementById('room-messages');
+    const d = document.createElement('div'); d.className = 'msg-row my';
+    d.innerHTML = `<audio class="msg-audio" controls src="${dataUrl}"></audio>`;
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+    try {
+      await fetchRetry(API_URL + '/send_room_message', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({sender_id: MY_USER_ID, owner_id: roomState.ownerId, audio: dataUrl})
+      }, 1, 9000);
+      if (roomState){ roomState.sig = ''; refreshRoomView(); }
+    } catch(e){ tg.showAlert('Ошибка отправки голосового'); }
+  } else if (target === 'chat'){
+    if (!currentChatTargetId) return;
+    const box = document.getElementById('chat-messages');
+    const d = document.createElement('div'); d.className = 'msg-row my'; d.dataset.optimistic = 'true';
+    d.innerHTML = `<audio class="msg-audio" controls src="${dataUrl}"></audio>`;
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+    try {
+      await fetchRetry(API_URL + '/send_message', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({sender_id: MY_USER_ID, receiver_id: currentChatTargetId, audio: dataUrl})
+      }, 1, 9000);
+      d.remove(); loadMsgs();
+    } catch(e){ d.remove(); tg.showAlert('Ошибка отправки голосового'); }
+  }
+}
+
+// --- ОТКРЫТЬ ЧАТ С ГОСТЕМ ---
+function openGuestChat(guestId){
+  fetchRetry(API_URL + '/open_guest_chat', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({owner_id: MY_USER_ID, guest_id: guestId})
+  }, 1, 6000).then(r => r.json()).then(d => {
+    if (d.status === 'success'){
+      myRoomSig = ''; refreshMyRoom(); checkBadges();
+      openChat(d.user_id, d.name, d.photo);
+    } else tg.showAlert('Не удалось открыть чат');
+  }).catch(() => tg.showAlert('Ошибка сети'));
+}
+
+// --- ОБМЕН ТГ ---
 function checkTG(){
   if (!currentChatTargetId) return;
   fetchRetry(API_URL + '/check_tg_exchange?my_id=' + MY_USER_ID + '&target_id=' + currentChatTargetId, {cache:'no-store'}, 1, 4000)
     .then(r => r.json()).then(d => {
       const b = document.getElementById('btn-exchange');
       if (!b) return;
-      if (d.status === 2){ b.style.background = 'var(--cyan)'; b.style.color = '#0d1017'; b.style.borderColor = 'var(--cyan)'; b.innerText = d.username ? '@' + d.username : 'НЕТ ТГ'; }
+      if (d.status === 2){ b.style.background = 'var(--mint)'; b.style.color = '#06201b'; b.style.borderColor = 'var(--mint)'; b.innerText = d.username ? '@' + d.username : 'НЕТ ТГ'; }
       else if (d.status === 1){
-        if (d.i_clicked){ b.style.background = 'var(--bg-input)'; b.style.color = 'var(--muted)'; b.style.borderColor = 'var(--border)'; b.innerText = 'ЖДИ СУЧКА'; }
-        else { b.style.background = 'var(--red)'; b.style.color = '#fff'; b.style.borderColor = '#fff'; b.innerText = 'ОБМЕН ТГ 🔥'; }
-      } else { b.style.background = 'var(--bg-input)'; b.style.color = 'var(--cyan)'; b.style.borderColor = 'var(--border)'; b.innerText = 'ОБМЕН ТГ'; }
+        if (d.i_clicked){ b.style.background = 'var(--panel2)'; b.style.color = 'var(--muted)'; b.style.borderColor = 'var(--line)'; b.innerText = 'ЖДИ СУЧКА'; }
+        else { b.style.background = 'var(--coral)'; b.style.color = '#fff'; b.style.borderColor = '#fff'; b.innerText = 'ОБМЕН ТГ 🔥'; }
+      } else { b.style.background = 'var(--panel2)'; b.style.color = 'var(--mint)'; b.style.borderColor = 'var(--mint)'; b.innerText = 'ОБМЕН ТГ'; }
     }).catch(()=>{});
 }
 function exchangeTG(){
@@ -852,9 +1077,9 @@ function hideSplash(){
   const sp = document.getElementById('splash-screen');
   if (!sp) return;
   sp.style.opacity = '0';
-  setTimeout(() => { sp.style.display = 'none'; }, 300);
+  setTimeout(() => { sp.style.display = 'none'; }, 280);
 }
-setTimeout(hideSplash, 2200);
+setTimeout(hideSplash, 2100);
 window.addEventListener('error', () => setTimeout(hideSplash, 150));
 
 function finishWelcome(){
@@ -873,10 +1098,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (!wShown){ document.getElementById('welcome-modal').classList.add('show'); }
     else if (!hasProfile){ switchTab('onboarding'); }
     else { switchTab('feed', document.querySelectorAll('.nav-item')[0]); }
-  }, 500);
+  }, 450);
 
   pingOnline(); setInterval(pingOnline, 25000);
-  setInterval(checkBadges, 15000);
+  setInterval(checkBadges, 9000);
 });
 </script>
 </body>
