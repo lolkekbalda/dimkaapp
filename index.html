@@ -85,6 +85,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--mint);background:#232
 .msg-actions{display:flex;gap:6px;margin-top:4px}
 .small-btn{background:var(--panel2);border:1px solid var(--mint);color:var(--mint);font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:14px;cursor:pointer;letter-spacing:.3px;transition:transform .12s,background .2s}
 .small-btn:active{transform:scale(.95);background:rgba(62,230,196,.12)}
+.pending-bar{display:none;align-items:center;gap:10px;padding:8px 14px;background:rgba(12,14,22,.98);border-top:1px solid var(--line);flex-shrink:0}
+.pending-bar.active{display:flex}
+.pending-thumb{width:48px;height:48px;border-radius:10px;background:#1a2030 center/cover no-repeat;border:2px solid var(--amber);flex-shrink:0}
+.pending-label{flex:1;font-size:12px;color:var(--muted);font-weight:600}
+.pending-remove{background:var(--coral);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .input-area{padding:9px 11px;background:rgba(12,14,22,.98);border-top:1px solid var(--line);display:flex;gap:7px;align-items:center;flex-shrink:0;padding-bottom:calc(9px + env(safe-area-inset-bottom))}
 .input-area input{flex:1;margin-bottom:0;border-radius:22px;padding:10px 15px;min-width:0}
 .attach-btn,.send-btn,.voice-btn{width:42px;height:42px;border-radius:50%;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0;font-size:17px;border:1px solid var(--line);transition:transform .12s,background .2s}
@@ -220,6 +225,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--mint);background:#232
   </div>
   <div id="my-room-banner-wrap"></div>
   <div id="my-room-messages" class="room-messages"></div>
+  <div class="pending-bar" id="pending-bar-room">
+    <div class="pending-thumb" id="pending-thumb-room"></div>
+    <div class="pending-label">Фото прикреплено — можешь добавить подпись</div>
+    <button class="pending-remove" onclick="clearPendingPhoto('room')">✕</button>
+  </div>
   <div class="input-area">
     <button class="attach-btn" onclick="document.getElementById('file-room-photo').click()" title="Фото">📷</button>
     <button class="voice-btn" id="voice-btn-room" onclick="toggleVoice('room')" title="Голосовое">🎤</button>
@@ -238,6 +248,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--mint);background:#232
     <button class="small-btn" onclick="nextRandomRoom()">ДАЛЬШЕ</button>
   </div>
   <div id="room-messages" class="room-messages"></div>
+  <div class="pending-bar" id="pending-bar-guest">
+    <div class="pending-thumb" id="pending-thumb-guest"></div>
+    <div class="pending-label">Фото прикреплено — можешь добавить комментарий</div>
+    <button class="pending-remove" onclick="clearPendingPhoto('guest')">✕</button>
+  </div>
   <div class="input-area">
     <button class="attach-btn" onclick="document.getElementById('file-guest-photo').click()" title="Фото">📷</button>
     <button class="voice-btn" id="voice-btn-guest" onclick="toggleVoice('guest')" title="Голосовое">🎤</button>
@@ -260,6 +275,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--mint);background:#232
     </div>
   </div>
   <div id="chat-messages" class="chat-messages"></div>
+  <div class="pending-bar" id="pending-bar-chat">
+    <div class="pending-thumb" id="pending-thumb-chat"></div>
+    <div class="pending-label">Фото прикреплено — можешь добавить подпись</div>
+    <button class="pending-remove" onclick="clearPendingPhoto('chat')">✕</button>
+  </div>
   <div class="input-area">
     <button class="attach-btn" onclick="document.getElementById('file-chat-photo').click()" title="Фото">📷</button>
     <button class="voice-btn" id="voice-btn-chat" onclick="toggleVoice('chat')" title="Голосовое">🎤</button>
@@ -330,6 +350,8 @@ let pendingDelete = null;
 let lpTimer = null, lpRow = null, lpStartX = 0, lpStartY = 0;
 let suppressClickUntil = 0;
 
+const pendingPhotos = { room: null, guest: null, chat: null };
+
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function fetchRetry(url, opts = {}, retries = 1, timeout = 6000) {
@@ -371,6 +393,19 @@ function pingOnline(){
 }
 function openLightbox(u){ if(!u) return; document.getElementById('lightbox-img').src = u; document.getElementById('lightbox').classList.add('active'); }
 function closeLightbox(){ document.getElementById('lightbox').classList.remove('active'); document.getElementById('lightbox-img').src = ''; }
+
+function setPendingPhoto(target, dataUrl){
+  pendingPhotos[target] = dataUrl;
+  const bar = document.getElementById('pending-bar-' + target);
+  const th = document.getElementById('pending-thumb-' + target);
+  if (bar && th){ bar.classList.add('active'); th.style.backgroundImage = `url('${dataUrl}')`; }
+}
+function clearPendingPhoto(target){
+  pendingPhotos[target] = null;
+  const bar = document.getElementById('pending-bar-' + target);
+  const th = document.getElementById('pending-thumb-' + target);
+  if (bar && th){ bar.classList.remove('active'); th.style.backgroundImage = ''; }
+}
 
 let cropState = {img:null, zoom:1, ox:0, oy:0};
 let cropPointers = new Map();
@@ -631,6 +666,7 @@ function loadRandomRoom(excludeId){
 }
 
 function openRoomData(room, messages, participants){
+  clearPendingPhoto('guest');
   roomState = {ownerId: room.user_id, room: room, messages: messages, participants: participants || {}, sig: ''};
   document.getElementById('screen-room-view').style.display = 'flex';
   document.getElementById('room-view-name').innerText = room.name || 'Комната';
@@ -661,6 +697,7 @@ function refreshRoomView(){
 }
 function closeRoomView(){
   document.getElementById('screen-room-view').style.display = 'none';
+  clearPendingPhoto('guest');
   if (roomPoll){ clearInterval(roomPoll); roomPoll = null; }
   roomState = null;
 }
@@ -746,7 +783,6 @@ async function deleteMsg(msgId, containerId){
   } catch(e){ tg.showAlert('Ошибка сети'); }
 }
 
-// Долгое зажатие сообщений
 document.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button !== 0) return;
   const row = e.target.closest('.msg-row[data-can-delete="1"]');
@@ -786,31 +822,28 @@ function sendGuestComment(){
   if (!roomState) return;
   const inp = document.getElementById('guest-input');
   const t = inp.value.trim();
-  if (!t) return;
+  const img = pendingPhotos.guest;
+  if (!t && !img) return;
   inp.value = '';
+  clearPendingPhoto('guest');
   const box = document.getElementById('room-messages');
   const d = document.createElement('div'); d.className = 'msg-row my';
-  d.innerHTML = `<div class="msg-bubble">${esc(t)}</div>`;
+  let inner = '';
+  if (img) inner += `<img class="msg-img" src="${img}">`;
+  if (t) inner += `<div class="msg-bubble">${esc(t)}</div>`;
+  d.innerHTML = inner;
   box.appendChild(d); box.scrollTop = box.scrollHeight;
   fetchRetry(API_URL + '/send_room_message', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({sender_id: MY_USER_ID, owner_id: roomState.ownerId, text: t})
-  }, 1, 6000).then(() => { if (roomState){ roomState.sig = ''; refreshRoomView(); } })
+    body: JSON.stringify({sender_id: MY_USER_ID, owner_id: roomState.ownerId, text: t, image: img})
+  }, 1, 8000).then(() => { if (roomState){ roomState.sig = ''; refreshRoomView(); } })
     .catch(() => tg.showAlert('Ошибка отправки'));
 }
 async function onGuestPhotoPicked(e){
   const f = e.target.files[0]; e.target.value = ''; if (!f || !roomState) return;
   try {
     const img = await compressImage(f, 700, 0.6);
-    const box = document.getElementById('room-messages');
-    const d = document.createElement('div'); d.className = 'msg-row my';
-    d.innerHTML = `<img class="msg-img" src="${img}">`;
-    box.appendChild(d); box.scrollTop = box.scrollHeight;
-    fetchRetry(API_URL + '/send_room_message', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({sender_id: MY_USER_ID, owner_id: roomState.ownerId, image: img})
-    }, 1, 8000).then(() => { if (roomState){ roomState.sig = ''; refreshRoomView(); } })
-      .catch(() => tg.showAlert('Ошибка отправки фото'));
+    setPendingPhoto('guest', img);
   } catch(err){ tg.showAlert('Не удалось обработать фото'); }
 }
 
@@ -864,31 +897,28 @@ function markRoomRead(){
 function sendMyRoomMessage(){
   const inp = document.getElementById('my-room-input');
   const t = inp.value.trim();
-  if (!t) return;
+  const img = pendingPhotos.room;
+  if (!t && !img) return;
   inp.value = '';
+  clearPendingPhoto('room');
   const box = document.getElementById('my-room-messages');
-  const d = document.createElement('div'); d.className = 'msg-row my';
-  d.innerHTML = `<div class="msg-bubble">${esc(t)}</div>`;
+  const d = document.createElement('div'); d.className = 'msg-row my'; d.dataset.optimistic = 'true';
+  let inner = '';
+  if (img) inner += `<img class="msg-img" src="${img}">`;
+  if (t) inner += `<div class="msg-bubble">${esc(t)}</div>`;
+  d.innerHTML = inner;
   box.appendChild(d); box.scrollTop = box.scrollHeight;
   fetchRetry(API_URL + '/send_room_message', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({sender_id: MY_USER_ID, owner_id: MY_USER_ID, text: t})
-  }, 1, 6000).then(() => { myRoomSig = ''; refreshMyRoom(); })
-    .catch(() => tg.showAlert('Ошибка отправки'));
+    body: JSON.stringify({sender_id: MY_USER_ID, owner_id: MY_USER_ID, text: t, image: img})
+  }, 1, 8000).then(() => { d.remove(); myRoomSig = ''; refreshMyRoom(); })
+    .catch(() => { d.remove(); tg.showAlert('Ошибка отправки'); });
 }
 async function onRoomPhotoPicked(e){
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const img = await compressImage(f, 700, 0.6);
-    const box = document.getElementById('my-room-messages');
-    const d = document.createElement('div'); d.className = 'msg-row my';
-    d.innerHTML = `<img class="msg-img" src="${img}">`;
-    box.appendChild(d); box.scrollTop = box.scrollHeight;
-    fetchRetry(API_URL + '/send_room_message', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({sender_id: MY_USER_ID, owner_id: MY_USER_ID, image: img})
-    }, 1, 8000).then(() => { myRoomSig = ''; refreshMyRoom(); })
-      .catch(() => tg.showAlert('Ошибка отправки фото'));
+    setPendingPhoto('room', img);
   } catch(err){ tg.showAlert('Не удалось обработать фото'); }
 }
 
@@ -925,6 +955,7 @@ function openSpecificRoom(ownerId){
 }
 
 function openChat(uid, name, photo){
+  clearPendingPhoto('chat');
   currentChatTargetId = uid;
   document.getElementById('chat-target-name').innerText = name;
   document.getElementById('chat-target-avatar').style.backgroundImage = photo ? `url('${photo}')` : '';
@@ -944,6 +975,7 @@ function openRoomViewFromChat(){
 }
 function closeChatView(){
   document.getElementById('screen-chat-view').style.display = 'none';
+  clearPendingPhoto('chat');
   if (chatPoll){ clearInterval(chatPoll); chatPoll = null; }
   currentChatTargetId = null;
   checkBadges();
@@ -980,30 +1012,29 @@ function loadMsgs(){
 function sendMessage(){
   const inp = document.getElementById('chat-input');
   const txt = inp.value.trim();
-  if (!txt || !currentChatTargetId) return;
+  const img = pendingPhotos.chat;
+  if ((!txt && !img) || !currentChatTargetId) return;
   inp.value = '';
+  clearPendingPhoto('chat');
   const box = document.getElementById('chat-messages');
   const tmp = document.createElement('div');
   tmp.className = 'msg-row my'; tmp.dataset.msgid = 't' + Date.now(); tmp.dataset.optimistic = 'true';
-  tmp.innerHTML = `<div class="msg-bubble">${esc(txt)}</div>`;
+  let inner = '';
+  if (img) inner += `<img class="msg-img" src="${img}">`;
+  if (txt) inner += `<div class="msg-bubble">${esc(txt)}</div>`;
+  tmp.innerHTML = inner;
   box.appendChild(tmp); box.scrollTop = box.scrollHeight;
   fetchRetry(API_URL + '/send_message', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: txt})
-  }, 1, 6000).then(() => loadMsgs()).catch(() => { tmp.remove(); tg.showAlert('Ошибка отправки'); });
+    body: JSON.stringify({sender_id: MY_USER_ID, receiver_id: currentChatTargetId, text: txt, image: img})
+  }, 1, 8000).then(() => { tmp.remove(); loadMsgs(); })
+    .catch(() => { tmp.remove(); tg.showAlert('Ошибка отправки'); });
 }
 async function onChatPhotoPicked(e){
   const f = e.target.files[0]; e.target.value = ''; if (!f || !currentChatTargetId) return;
   try {
     const img = await compressImage(f, 700, 0.6);
-    const box = document.getElementById('chat-messages');
-    const d = document.createElement('div'); d.className = 'msg-row my'; d.dataset.optimistic = 'true';
-    d.innerHTML = `<img class="msg-img" src="${img}">`;
-    box.appendChild(d); box.scrollTop = box.scrollHeight;
-    fetchRetry(API_URL + '/send_message', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({sender_id: MY_USER_ID, receiver_id: currentChatTargetId, image: img})
-    }, 1, 8000).then(() => { d.remove(); loadMsgs(); }).catch(() => { d.remove(); tg.showAlert('Ошибка отправки фото'); });
+    setPendingPhoto('chat', img);
   } catch(err){ tg.showAlert('Не удалось обработать фото'); }
 }
 
